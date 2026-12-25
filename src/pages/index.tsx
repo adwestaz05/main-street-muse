@@ -41,6 +41,13 @@ const AMENITY_ICONS: { key: keyof Business; icon: string; label: string }[] = [
   { key: 'dancing', icon: '💃', label: 'Dancing' },
 ];
 
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
+  ]);
+}
+
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<any>(null);
@@ -106,37 +113,25 @@ export default function Home() {
 
       viewer.scene.globe.show = true;
 
-      setStatus('Loading 3D tiles…');
+      setStatus('Requesting 3D tiles…');
 
       let tilesetLoaded = false;
+
       try {
-        if (typeof Cesium.createGooglePhotorealistic3DTileset === 'function') {
-          const tileset = await Cesium.createGooglePhotorealistic3DTileset();
-          viewer.scene.primitives.add(tileset);
-          tilesetLoaded = true;
-          setStatus('Photorealistic 3D loaded');
-        }
-      } catch (e1) {
-        console.warn('createGooglePhotorealistic3DTileset failed', e1);
-      }
-
-      if (!tilesetLoaded) {
-        try {
-          const tileset = await Cesium.Cesium3DTileset.fromIonAssetId(GOOGLE_3D_ASSET_ID);
-          viewer.scene.primitives.add(tileset);
-          tilesetLoaded = true;
-          setStatus('Photorealistic 3D loaded');
-        } catch (e2) {
-          console.warn('fromIonAssetId failed', e2);
-          setStatus('3D tiles unavailable — add Google Photorealistic 3D Tiles to My Assets in Cesium ion');
-        }
-      }
-
-      if (tilesetLoaded) {
+        const tileset = await withTimeout(
+          Cesium.Cesium3DTileset.fromIonAssetId(GOOGLE_3D_ASSET_ID),
+          15000
+        );
+        viewer.scene.primitives.add(tileset);
+        tilesetLoaded = true;
+        setStatus('Photorealistic 3D ready');
         viewer.scene.globe.show = false;
+      } catch (e: any) {
+        console.error('Tileset error:', e);
+        setStatus(e.message === 'timeout' ? '3D tiles timed out' : '3D tiles failed: ' + (e.message || 'unknown'));
       }
 
-      viewer.camera.flyTo({
+      viewer.camera.setView({
         destination: Cesium.Cartesian3.fromDegrees(
           GALENA_CENTER.longitude,
           GALENA_CENTER.latitude,
@@ -147,14 +142,13 @@ export default function Home() {
           pitch: Cesium.Math.toRadians(-40),
           roll: 0,
         },
-        duration: 1.5,
       });
 
       viewerRef.current = viewer;
       setReady(true);
     };
 
-    script.onerror = () => setStatus('Failed to load Cesium');
+    script.onerror = () => setStatus('Failed to load Cesium script');
     document.head.appendChild(script);
 
     const link = document.createElement('link');
@@ -223,7 +217,7 @@ export default function Home() {
   return (
     <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
-      <div style={{ position: 'absolute', top: 12, left: 12, background: 'rgba(255,255,255,0.95)', padding: '8px 12px', borderRadius: 8, fontSize: 14, boxShadow: '0 2px 8px rgba(0,0,0,0.15)', zIndex: 10, maxWidth: '70%' }}>
+      <div style={{ position: 'absolute', top: 12, left: 12, background: 'rgba(255,255,255,0.95)', padding: '8px 12px', borderRadius: 8, fontSize: 14, boxShadow: '0 2px 8px rgba(0,0,0,0.15)', zIndex: 10, maxWidth: '75%' }}>
         Main Street Muse · Galena<br />
         <span style={{ fontSize: 12, color: '#555' }}>{status}</span>
       </div>
