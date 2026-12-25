@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 const GALENA_CENTER = { longitude: -90.4269, latitude: 42.4167, height: 400 };
 const CESIUM_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjdTX0VhaS1nV3ExdXEwalEiLCJqdGkiOiI5ZmQwZDhkNy0xYzY5LTQ4ODctOWM5OC1kMzk5OTRmZjFkMmUiLCJpZCI6NTc0Nzk1LCJpc3MiOiJodHRwczovL2FwaS5jZXNpdW0uY29tIiwiYXVkIjoidW5kZWZpbmVkX2RlZmF1bHQiLCJpYXQiOjE3OTgxNzg0NTF9.k85NFdB83ld3ibTv8J418lGWfqm_sr0nCVtQDMZrphc';
 const GOOGLE_3D_ASSET_ID = 2275207;
-const CESIUM_CDN = 'https://cdn.jsdelivr.net/npm/cesium@1.125/Build/Cesium/';
+const CESIUM_CDN = 'https://cdn.jsdelivr.net/npm/cesium@1.120/Build/Cesium/';
 
 interface Business {
   id: string;
@@ -85,7 +85,6 @@ export default function Home() {
 
     setDomStatus('Loading Cesium…');
 
-    // Set base URL before loading Cesium so workers/assets resolve
     (window as any).CESIUM_BASE_URL = CESIUM_CDN;
 
     const link = document.createElement('link');
@@ -108,7 +107,6 @@ export default function Home() {
         setDomStatus('Creating viewer…');
 
         const viewer = new Cesium.Viewer(containerRef.current, {
-          terrain: false,
           baseLayerPicker: false,
           geocoder: false,
           homeButton: false,
