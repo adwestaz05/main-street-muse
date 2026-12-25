@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
+import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 
 const GALENA_CENTER: [number, number] = [-90.4269, 42.4167];
@@ -15,31 +16,6 @@ interface Business {
   accessible: boolean | null;
   photoUrl?: string;
 }
-
-const FALLBACK: Business[] = [
-  {
-    id: '1',
-    slug: 'galena-coffee-co',
-    name: 'Galena Coffee Co.',
-    lat: 42.4172,
-    lng: -90.4265,
-    category: 'Cafe',
-    special: '20% off any drink today',
-    accessible: true,
-    photoUrl: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400',
-  },
-  {
-    id: '2',
-    slug: 'main-street-antiques',
-    name: 'Main Street Antiques',
-    lat: 42.4160,
-    lng: -90.4275,
-    category: 'Shopping',
-    special: 'Free shipping on orders over $50',
-    accessible: null,
-    photoUrl: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400',
-  },
-];
 
 function distanceMeters(a: [number, number], b: [number, number]) {
   const R = 6371000;
@@ -63,8 +39,8 @@ export default function Home() {
         .from('businesses')
         .select('id, slug, name, lat, lng, category, special, accessible');
 
-      if (error || !data || data.length === 0) {
-        setBusinesses(FALLBACK);
+      if (error || !data) {
+        setBusinesses([]);
         return;
       }
 
@@ -76,7 +52,7 @@ export default function Home() {
             .eq('business_id', b.id)
             .eq('is_primary', true)
             .limit(1);
-          return { ...b, photoUrl: photos?.[0]?.url };
+          return { ...b, photoUrl: photos?.[0]?.url || 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=200' };
         })
       );
       setBusinesses(withPhotos);
@@ -85,7 +61,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (map.current || !mapContainer.current || businesses.length === 0) return;
+    if (!mapContainer.current || map.current) return;
 
     map.current = new maplibregl.Map({
       container: mapContainer.current,
@@ -104,29 +80,42 @@ export default function Home() {
       }),
       'top-right'
     );
+  }, []);
 
+  useEffect(() => {
+    if (!map.current || businesses.length === 0) return;
+
+    // Clear existing markers by re-creating layer approach — simple re-add
     businesses.forEach((biz) => {
       const el = document.createElement('div');
-      el.style.width = '40px';
-      el.style.height = '40px';
-      el.style.backgroundImage = `url(${biz.photoUrl || ''})`;
-      el.style.backgroundSize = 'cover';
+      el.style.width = '48px';
+      el.style.height = '48px';
       el.style.borderRadius = '50%';
+      el.style.overflow = 'hidden';
       el.style.border = '3px solid white';
-      el.style.boxShadow = '0 2px 8px rgba(0,0,0,0.3)';
+      el.style.boxShadow = '0 2px 10px rgba(0,0,0,0.4)';
       el.style.cursor = 'pointer';
+      el.style.background = '#ddd';
+
+      const img = document.createElement('img');
+      img.src = biz.photoUrl || '';
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.objectFit = 'cover';
+      img.alt = biz.name;
+      el.appendChild(img);
 
       const accessLabel =
         biz.accessible === true
-          ? '<span class="accessibility-badge">Accessible entrance</span>'
+          ? '<span style="display:inline-block;background:#1E4A3C;color:white;font-size:11px;padding:2px 6px;border-radius:4px">Accessible</span>'
           : biz.accessible === false
           ? '<span style="font-size:11px;color:#888">Limited access</span>'
           : '<span style="font-size:11px;color:#888">Accessibility not reported</span>';
 
       const popup = new maplibregl.Popup({ offset: 25, closeButton: false }).setHTML(`
-        <div class="callout">
-          ${biz.photoUrl ? `<img src="${biz.photoUrl}" alt="${biz.name}" />` : ''}
-          <strong>${biz.name}</strong>
+        <div style="font-family:system-ui;max-width:220px">
+          ${biz.photoUrl ? `<img src="${biz.photoUrl}" style="width:100%;height:100px;object-fit:cover;border-radius:8px" alt="${biz.name}" />` : ''}
+          <strong style="display:block;margin-top:6px">${biz.name}</strong>
           <div style="font-size:13px;color:#555;margin:4px 0">${biz.category || ''}</div>
           ${biz.special ? `<div style="font-size:13px;color:#A3542F;font-weight:500">${biz.special}</div>` : ''}
           ${accessLabel}
@@ -134,7 +123,7 @@ export default function Home() {
         </div>
       `);
 
-      new maplibregl.Marker(el).setLngLat([biz.lng, biz.lat]).setPopup(popup).addTo(map.current!);
+      new maplibregl.Marker({ element: el }).setLngLat([biz.lng, biz.lat]).setPopup(popup).addTo(map.current!);
     });
 
     if (navigator.geolocation) {
@@ -154,9 +143,12 @@ export default function Home() {
   return (
     <div>
       <div ref={mapContainer} className="map-container" />
-      <div style={{ position: 'absolute', top: 12, left: 12, background: 'rgba(255,255,255,0.92)', padding: '8px 12px', borderRadius: 8, fontSize: 14 }}>
+      <div style={{ position: 'absolute', top: 12, left: 12, background: 'rgba(255,255,255,0.95)', padding: '8px 12px', borderRadius: 8, fontSize: 14, boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }}>
         Main Street Muse · Galena
       </div>
+      <Link href="/add" style={{ position: 'absolute', bottom: 24, right: 12, background: '#1E4A3C', color: 'white', padding: '12px 16px', borderRadius: 24, textDecoration: 'none', fontSize: 14, boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }}>
+        + Add business
+      </Link>
     </div>
   );
 }
