@@ -4,7 +4,6 @@ import { supabase } from '../lib/supabase';
 
 // Downtown Main Street heart of Galena
 const MAIN_STREET = { lng: -90.4290, lat: 42.4167 };
-// Add your free Mapbox token from account.mapbox.com as NEXT_PUBLIC_MAPBOX_TOKEN
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
 
 interface Business {
@@ -113,19 +112,23 @@ export default function Home() {
           container: containerRef.current,
           style: 'mapbox://styles/mapbox/standard',
           center: [MAIN_STREET.lng, MAIN_STREET.lat],
-          zoom: 16.5,
-          pitch: 55,
-          bearing: 10,
+          zoom: 16.8,
+          pitch: 60,
+          bearing: 5,
           antialias: true,
         });
 
         map.on('load', () => {
           try {
+            // Warm daylight closer to brick tones
+            map.setConfigProperty('basemap', 'lightPreset', 'day');
             map.setConfigProperty('basemap', 'show3dObjects', true);
             map.setConfigProperty('basemap', 'showPlaceLabels', true);
             map.setConfigProperty('basemap', 'showRoadLabels', true);
+            map.setConfigProperty('basemap', 'showTrees', true);
+            map.setConfigProperty('basemap', 'showPedestrianRoads', true);
           } catch (e) {
-            console.log('3D config not available');
+            console.log('Some config properties not available', e);
           }
 
           mapRef.current = map;
