@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 
-const GALENA_CENTER = { longitude: -90.4269, latitude: 42.4167, height: 280 };
+const GALENA_CENTER = { longitude: -90.4269, latitude: 42.4167, height: 350 };
 const CESIUM_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjdTX0VhaS1nV3ExdXEwalEiLCJqdGkiOiI5ZmQwZDhkNy0xYzY5LTQ4ODctOWM5OC1kMzk5OTRmZjFkMmUiLCJpZCI6NTc0Nzk1LCJpc3MiOiJodHRwczovL2FwaS5jZXNpdW0uY29tIiwiYXVkIjoidW5kZWZpbmVkX2RlZmF1bHQiLCJpYXQiOjE3OTgxNzg0NTF9.k85NFdB83ld3ibTv8J418lGWfqm_sr0nCVtQDMZrphc';
 const GOOGLE_3D_ASSET_ID = 2275207;
 
@@ -46,6 +46,7 @@ export default function Home() {
   const viewerRef = useRef<any>(null);
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [ready, setReady] = useState(false);
+  const [status, setStatus] = useState('Loading map…');
 
   useEffect(() => {
     async function loadBusinesses() {
@@ -81,7 +82,10 @@ export default function Home() {
     script.async = true;
     script.onload = async () => {
       const Cesium = (window as any).Cesium;
-      if (!Cesium) return;
+      if (!Cesium) {
+        setStatus('Cesium failed to load');
+        return;
+      }
 
       Cesium.Ion.defaultAccessToken = CESIUM_TOKEN;
 
@@ -98,38 +102,59 @@ export default function Home() {
         vrButton: false,
         infoBox: false,
         selectionIndicator: false,
-        creditContainer: document.createElement('div'),
       });
 
-      viewer.scene.globe.show = false;
-      viewer.scene.skyBox.show = false;
-      viewer.scene.skyAtmosphere.show = false;
+      viewer.scene.globe.show = true;
 
+      setStatus('Loading 3D tiles…');
+
+      let tilesetLoaded = false;
       try {
-        const tileset = await Cesium.Cesium3DTileset.fromIonAssetId(GOOGLE_3D_ASSET_ID);
-        viewer.scene.primitives.add(tileset);
-
-        viewer.camera.flyTo({
-          destination: Cesium.Cartesian3.fromDegrees(
-            GALENA_CENTER.longitude,
-            GALENA_CENTER.latitude,
-            GALENA_CENTER.height
-          ),
-          orientation: {
-            heading: Cesium.Math.toRadians(-25),
-            pitch: Cesium.Math.toRadians(-35),
-            roll: 0,
-          },
-          duration: 0,
-        });
-      } catch (e) {
-        console.error('Failed to load 3D tiles', e);
+        if (typeof Cesium.createGooglePhotorealistic3DTileset === 'function') {
+          const tileset = await Cesium.createGooglePhotorealistic3DTileset();
+          viewer.scene.primitives.add(tileset);
+          tilesetLoaded = true;
+          setStatus('Photorealistic 3D loaded');
+        }
+      } catch (e1) {
+        console.warn('createGooglePhotorealistic3DTileset failed', e1);
       }
+
+      if (!tilesetLoaded) {
+        try {
+          const tileset = await Cesium.Cesium3DTileset.fromIonAssetId(GOOGLE_3D_ASSET_ID);
+          viewer.scene.primitives.add(tileset);
+          tilesetLoaded = true;
+          setStatus('Photorealistic 3D loaded');
+        } catch (e2) {
+          console.warn('fromIonAssetId failed', e2);
+          setStatus('3D tiles unavailable — add Google Photorealistic 3D Tiles to My Assets in Cesium ion');
+        }
+      }
+
+      if (tilesetLoaded) {
+        viewer.scene.globe.show = false;
+      }
+
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(
+          GALENA_CENTER.longitude,
+          GALENA_CENTER.latitude,
+          GALENA_CENTER.height
+        ),
+        orientation: {
+          heading: Cesium.Math.toRadians(-20),
+          pitch: Cesium.Math.toRadians(-40),
+          roll: 0,
+        },
+        duration: 1.5,
+      });
 
       viewerRef.current = viewer;
       setReady(true);
     };
 
+    script.onerror = () => setStatus('Failed to load Cesium');
     document.head.appendChild(script);
 
     const link = document.createElement('link');
@@ -151,7 +176,7 @@ export default function Home() {
     const viewer = viewerRef.current;
 
     businesses.forEach((biz) => {
-      const position = Cesium.Cartesian3.fromDegrees(biz.lng, biz.lat, 20);
+      const position = Cesium.Cartesian3.fromDegrees(biz.lng, biz.lat, 30);
 
       const icons = AMENITY_ICONS.filter(a => biz[a.key] === true);
       const iconHtml = icons.length
@@ -188,7 +213,7 @@ export default function Home() {
           width: 48,
           height: 48,
           verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
-          scaleByDistance: new Cesium.NearFarScalar(100, 1.2, 2000, 0.4),
+          scaleByDistance: new Cesium.NearFarScalar(50, 1.2, 1500, 0.3),
         },
         description,
       });
@@ -198,8 +223,9 @@ export default function Home() {
   return (
     <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
-      <div style={{ position: 'absolute', top: 12, left: 12, background: 'rgba(255,255,255,0.95)', padding: '8px 12px', borderRadius: 8, fontSize: 14, boxShadow: '0 2px 8px rgba(0,0,0,0.15)', zIndex: 10 }}>
-        Main Street Muse · Galena
+      <div style={{ position: 'absolute', top: 12, left: 12, background: 'rgba(255,255,255,0.95)', padding: '8px 12px', borderRadius: 8, fontSize: 14, boxShadow: '0 2px 8px rgba(0,0,0,0.15)', zIndex: 10, maxWidth: '70%' }}>
+        Main Street Muse · Galena<br />
+        <span style={{ fontSize: 12, color: '#555' }}>{status}</span>
       </div>
       <Link
         href="/add"
