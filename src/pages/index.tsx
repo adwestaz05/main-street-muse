@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 
-// Downtown Main Street heart of Galena
 const MAIN_STREET = { lng: -90.4290, lat: 42.4167 };
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
 
@@ -120,7 +119,6 @@ export default function Home() {
 
         map.on('load', () => {
           try {
-            // Warm daylight closer to brick tones
             map.setConfigProperty('basemap', 'lightPreset', 'day');
             map.setConfigProperty('basemap', 'show3dObjects', true);
             map.setConfigProperty('basemap', 'showPlaceLabels', true);
@@ -164,13 +162,14 @@ export default function Home() {
     businesses.forEach((biz) => {
       if (!biz.lat || !biz.lng) return;
 
+      // Larger photo marker
       const el = document.createElement('div');
-      el.style.width = '56px';
-      el.style.height = '56px';
+      el.style.width = '72px';
+      el.style.height = '72px';
       el.style.borderRadius = '50%';
       el.style.overflow = 'hidden';
-      el.style.border = '3px solid white';
-      el.style.boxShadow = '0 2px 8px rgba(0,0,0,0.3)';
+      el.style.border = '4px solid white';
+      el.style.boxShadow = '0 4px 12px rgba(0,0,0,0.35)';
       el.style.cursor = 'pointer';
       el.style.backgroundImage = `url(${biz.photoUrl})`;
       el.style.backgroundSize = 'cover';
@@ -178,33 +177,34 @@ export default function Home() {
 
       const icons = AMENITY_ICONS.filter(a => biz[a.key] === true);
       const iconHtml = icons.length
-        ? `<div style="display:flex;gap:6px;margin:8px 0;font-size:16px">${icons.map(a => `<span title="${a.label}">${a.icon}</span>`).join('')}</div>`
+        ? `<div style="display:flex;gap:8px;margin:10px 0;font-size:18px">${icons.map(a => `<span title="${a.label}">${a.icon}</span>`).join('')}</div>`
         : '';
 
       const contactLines = [
-        biz.hours ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Hours:</strong> ${biz.hours}</div>` : '',
-        biz.phone ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Phone:</strong> <a href="tel:${biz.phone}" style="color:#1E4A3C">${biz.phone}</a></div>` : '',
-        biz.email ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Email:</strong> <a href="mailto:${biz.email}" style="color:#1E4A3C">${biz.email}</a></div>` : '',
-        biz.website ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Web:</strong> <a href="${biz.website}" target="_blank" rel="noopener" style="color:#1E4A3C">${biz.website.replace(/^https?:\/\//, '')}</a></div>` : '',
+        biz.hours ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Hours:</strong> ${biz.hours}</div>` : '',
+        biz.phone ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Phone:</strong> <a href="tel:${biz.phone}" style="color:#1E4A3C">${biz.phone}</a></div>` : '',
+        biz.email ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Email:</strong> <a href="mailto:${biz.email}" style="color:#1E4A3C">${biz.email}</a></div>` : '',
+        biz.website ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Web:</strong> <a href="${biz.website}" target="_blank" rel="noopener" style="color:#1E4A3C">${biz.website.replace(/^https?:\/\//, '')}</a></div>` : '',
       ].filter(Boolean).join('');
 
+      // Photo-first card
       const popupHtml = `
-        <div style="font-family:system-ui,-apple-system,sans-serif;max-width:280px">
-          <img src="${biz.photoUrl}" style="width:100%;height:120px;object-fit:cover;border-radius:8px" alt="${biz.name}" />
-          <div style="margin-top:8px">
-            <strong style="font-size:15px">${biz.name}</strong>
-            <div style="font-size:12px;color:#666;margin-top:2px">${biz.category || ''}</div>
-            ${biz.special ? `<div style="font-size:12px;color:#A3542F;margin-top:4px">${biz.special}</div>` : ''}
+        <div style="font-family:system-ui,-apple-system,sans-serif;width:320px;margin:-10px">
+          <img src="${biz.photoUrl}" style="width:100%;height:180px;object-fit:cover;border-radius:12px 12px 0 0" alt="${biz.name}" />
+          <div style="padding:12px 14px 14px">
+            <strong style="font-size:17px;display:block">${biz.name}</strong>
+            <div style="font-size:13px;color:#666;margin-top:2px">${biz.category || ''}</div>
+            ${biz.special ? `<div style="font-size:13px;color:#A3542F;margin-top:6px;font-weight:500">${biz.special}</div>` : ''}
             ${iconHtml}
             ${contactLines}
-            <div style="margin-top:10px">
-              <a href="/business/${biz.slug}" style="display:inline-block;background:#1E4A3C;color:white;text-decoration:none;padding:6px 12px;border-radius:6px;font-size:12px">View details</a>
+            <div style="margin-top:12px">
+              <a href="/business/${biz.slug}" style="display:inline-block;background:#1E4A3C;color:white;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">View details</a>
             </div>
           </div>
         </div>
       `;
 
-      const popup = new mapboxgl.Popup({ offset: 25, maxWidth: '300px' }).setHTML(popupHtml);
+      const popup = new mapboxgl.Popup({ offset: 36, maxWidth: '340px', closeButton: true }).setHTML(popupHtml);
 
       new mapboxgl.Marker({ element: el, anchor: 'bottom' })
         .setLngLat([biz.lng, biz.lat])
