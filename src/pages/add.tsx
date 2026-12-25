@@ -3,6 +3,17 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { supabase } from '../lib/supabase';
 
+const AMENITIES = [
+  { key: 'accessible', label: 'Accessible entrance' },
+  { key: 'family_friendly', label: 'Family / kid friendly' },
+  { key: 'vegetarian', label: 'Vegetarian options' },
+  { key: 'gluten_free', label: 'Gluten free options' },
+  { key: 'alcohol', label: 'Serves alcohol' },
+  { key: 'happy_hour', label: 'Happy hour' },
+  { key: 'music', label: 'Live music' },
+  { key: 'dancing', label: 'Dancing' },
+];
+
 export default function AddBusiness() {
   const router = useRouter();
   const [form, setForm] = useState({
@@ -12,10 +23,10 @@ export default function AddBusiness() {
     description: '',
     lat: '42.4167',
     lng: '-90.4269',
-    accessible: '',
     hours: '',
     accessibility_notes: '',
   });
+  const [amenities, setAmenities] = useState<Record<string, boolean>>({});
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -24,28 +35,35 @@ export default function AddBusiness() {
     return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   }
 
+  function toggleAmenity(key: string) {
+    setAmenities(prev => ({ ...prev, [key]: !prev[key] }));
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     setError('');
 
     const slug = slugify(form.name) || 'business-' + Date.now();
-    const accessible = form.accessible === 'yes' ? true : form.accessible === 'no' ? false : null;
+
+    const payload: any = {
+      slug,
+      name: form.name,
+      description: form.description || null,
+      lat: parseFloat(form.lat),
+      lng: parseFloat(form.lng),
+      category: form.category,
+      special: form.special || null,
+      hours: form.hours || null,
+      accessibility_notes: form.accessibility_notes || null,
+    };
+    AMENITIES.forEach(a => {
+      payload[a.key] = !!amenities[a.key];
+    });
 
     const { data: inserted, error: err } = await supabase
       .from('businesses')
-      .insert({
-        slug,
-        name: form.name,
-        description: form.description || null,
-        lat: parseFloat(form.lat),
-        lng: parseFloat(form.lng),
-        category: form.category,
-        special: form.special || null,
-        accessible,
-        hours: form.hours || null,
-        accessibility_notes: form.accessibility_notes || null,
-      })
+      .insert(payload)
       .select('id')
       .single();
 
@@ -77,9 +95,6 @@ export default function AddBusiness() {
     <div style={{ maxWidth: 480, margin: '0 auto', padding: 16 }}>
       <Link href="/" style={{ color: '#1E4A3C', fontSize: 14 }}>← Back to map</Link>
       <h1 style={{ fontSize: 24, margin: '12px 0' }}>Add a business</h1>
-      <p style={{ color: '#555', fontSize: 14, marginBottom: 16 }}>
-        List a Galena business. Coordinates default to Main Street center — adjust if needed.
-      </p>
       <form onSubmit={submit}>
         <label style={{ display: 'block', marginBottom: 12 }}>
           Name *<br />
@@ -117,14 +132,17 @@ export default function AddBusiness() {
             <input value={form.lng} onChange={e => setForm({ ...form, lng: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }} />
           </label>
         </div>
-        <label style={{ display: 'block', marginBottom: 12 }}>
-          Accessible entrance?<br />
-          <select value={form.accessible} onChange={e => setForm({ ...form, accessible: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }}>
-            <option value="">Not reported</option>
-            <option value="yes">Yes</option>
-            <option value="no">Limited / No</option>
-          </select>
-        </label>
+        <div style={{ marginBottom: 12 }}>
+          <strong>Amenities</strong>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+            {AMENITIES.map(a => (
+              <label key={a.key} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 14 }}>
+                <input type="checkbox" checked={!!amenities[a.key]} onChange={() => toggleAmenity(a.key)} />
+                {a.label}
+              </label>
+            ))}
+          </div>
+        </div>
         <label style={{ display: 'block', marginBottom: 12 }}>
           Accessibility notes<br />
           <textarea value={form.accessibility_notes} onChange={e => setForm({ ...form, accessibility_notes: e.target.value })} rows={2} style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }} />

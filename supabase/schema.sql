@@ -1,5 +1,4 @@
--- Small Town USA Explorer / Main Street Muse – Initial Schema
--- Run this in the Supabase SQL editor
+-- Main Street Muse schema
 
 create table if not exists businesses (
   id uuid primary key default gen_random_uuid(),
@@ -13,6 +12,13 @@ create table if not exists businesses (
   accessible boolean,
   accessibility_notes text,
   hours text,
+  family_friendly boolean,
+  vegetarian boolean,
+  gluten_free boolean,
+  alcohol boolean,
+  happy_hour boolean,
+  music boolean,
+  dancing boolean,
   created_at timestamptz default now()
 );
 
@@ -28,3 +34,5 @@ alter table business_photos enable row level security;
 
 create policy "Public read businesses" on businesses for select using (true);
 create policy "Public read photos" on business_photos for select using (true);
+create policy "Public insert businesses" on businesses for insert with check (true);
+create policy "Public insert photos" on business_photos for insert with check (true);

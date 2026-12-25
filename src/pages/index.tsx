@@ -14,8 +14,26 @@ interface Business {
   category: string | null;
   special: string | null;
   accessible: boolean | null;
+  family_friendly?: boolean | null;
+  vegetarian?: boolean | null;
+  gluten_free?: boolean | null;
+  alcohol?: boolean | null;
+  happy_hour?: boolean | null;
+  music?: boolean | null;
+  dancing?: boolean | null;
   photoUrl?: string;
 }
+
+const AMENITY_ICONS: { key: keyof Business; icon: string; label: string }[] = [
+  { key: 'accessible', icon: '♿', label: 'Accessible' },
+  { key: 'family_friendly', icon: '👪', label: 'Family friendly' },
+  { key: 'vegetarian', icon: '🥗', label: 'Vegetarian' },
+  { key: 'gluten_free', icon: '🌾', label: 'Gluten free' },
+  { key: 'alcohol', icon: '🍺', label: 'Alcohol' },
+  { key: 'happy_hour', icon: '🍻', label: 'Happy hour' },
+  { key: 'music', icon: '🎵', label: 'Live music' },
+  { key: 'dancing', icon: '💃', label: 'Dancing' },
+];
 
 export default function Home() {
   const mapContainer = useRef<HTMLDivElement>(null);
@@ -27,7 +45,7 @@ export default function Home() {
     async function load() {
       const { data, error } = await supabase
         .from('businesses')
-        .select('id, slug, name, lat, lng, category, special, accessible');
+        .select('*');
 
       if (error || !data) {
         setBusinesses([]);
@@ -83,16 +101,21 @@ export default function Home() {
       markersRef.current = [];
 
       businesses.forEach((biz) => {
+        const wrapper = document.createElement('div');
+        wrapper.style.display = 'flex';
+        wrapper.style.flexDirection = 'column';
+        wrapper.style.alignItems = 'center';
+        wrapper.style.cursor = 'pointer';
+
+        // Circular photo
         const el = document.createElement('div');
-        el.style.width = '52px';
-        el.style.height = '52px';
+        el.style.width = '48px';
+        el.style.height = '48px';
         el.style.borderRadius = '50%';
         el.style.overflow = 'hidden';
         el.style.border = '3px solid #fff';
         el.style.boxShadow = '0 3px 12px rgba(0,0,0,0.45)';
         el.style.background = '#1E4A3C';
-        el.style.cursor = 'pointer';
-        el.style.position = 'relative';
 
         const img = document.createElement('img');
         img.src = biz.photoUrl || '';
@@ -103,45 +126,40 @@ export default function Home() {
         img.style.display = 'block';
         img.onerror = () => { img.style.display = 'none'; };
         el.appendChild(img);
+        wrapper.appendChild(el);
 
-        if (biz.accessible === true) {
-          const badge = document.createElement('div');
-          badge.textContent = '♿';
-          badge.style.position = 'absolute';
-          badge.style.bottom = '-4px';
-          badge.style.right = '-4px';
-          badge.style.background = '#1E4A3C';
-          badge.style.color = 'white';
-          badge.style.borderRadius = '50%';
-          badge.style.width = '20px';
-          badge.style.height = '20px';
-          badge.style.display = 'flex';
-          badge.style.alignItems = 'center';
-          badge.style.justifyContent = 'center';
-          badge.style.fontSize = '12px';
-          badge.style.border = '2px solid white';
-          el.appendChild(badge);
+        // Icons row under the circle
+        const icons = AMENITY_ICONS.filter(a => biz[a.key] === true);
+        if (icons.length > 0) {
+          const row = document.createElement('div');
+          row.style.display = 'flex';
+          row.style.gap = '2px';
+          row.style.marginTop = '2px';
+          row.style.background = 'rgba(255,255,255,0.95)';
+          row.style.borderRadius = '10px';
+          row.style.padding = '1px 4px';
+          row.style.fontSize = '11px';
+          row.style.lineHeight = '1';
+          icons.forEach(a => {
+            const s = document.createElement('span');
+            s.textContent = a.icon;
+            s.title = a.label;
+            row.appendChild(s);
+          });
+          wrapper.appendChild(row);
         }
 
-        const accessLabel =
-          biz.accessible === true
-            ? '<span style="display:inline-block;background:#1E4A3C;color:white;font-size:11px;padding:2px 6px;border-radius:4px">♿ Accessible</span>'
-            : biz.accessible === false
-            ? '<span style="font-size:11px;color:#888">Limited access</span>'
-            : '<span style="font-size:11px;color:#888">Accessibility not reported</span>';
-
-        const popup = new maplibregl.Popup({ offset: 28, closeButton: false }).setHTML(`
+        const popup = new maplibregl.Popup({ offset: 30, closeButton: false }).setHTML(`
           <div style="font-family:system-ui;max-width:220px">
             <img src="${biz.photoUrl}" style="width:100%;height:110px;object-fit:cover;border-radius:8px" alt="${biz.name}" />
-            <strong style="display:block;margin-top:6px">${biz.name} ${biz.accessible === true ? '♿' : ''}</strong>
+            <strong style="display:block;margin-top:6px">${biz.name}</strong>
             <div style="font-size:13px;color:#555;margin:4px 0">${biz.category || ''}</div>
             ${biz.special ? `<div style="font-size:13px;color:#A3542F;font-weight:500">${biz.special}</div>` : ''}
-            ${accessLabel}
             <div style="margin-top:8px"><a href="/business/${biz.slug}" style="color:#1E4A3C;font-size:13px">View details →</a></div>
           </div>
         `);
 
-        const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
+        const marker = new maplibregl.Marker({ element: wrapper, anchor: 'bottom' })
           .setLngLat([biz.lng, biz.lat])
           .setPopup(popup)
           .addTo(map.current!);
