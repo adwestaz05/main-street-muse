@@ -78,9 +78,10 @@ export default function Home() {
       container: mapContainer.current,
       style: 'https://tiles.openfreemap.org/styles/liberty',
       center: GALENA_CENTER,
-      zoom: 16,
-      pitch: 45,
-      bearing: -20,
+      zoom: 16.5,
+      pitch: 60,
+      bearing: -25,
+      maxPitch: 70,
     });
     map.current.addControl(new maplibregl.NavigationControl(), 'top-right');
     map.current.addControl(
@@ -100,7 +101,6 @@ export default function Home() {
       markersRef.current = [];
 
       businesses.forEach((biz) => {
-        // Clean circular photo only
         const el = document.createElement('div');
         el.style.width = '48px';
         el.style.height = '48px';
