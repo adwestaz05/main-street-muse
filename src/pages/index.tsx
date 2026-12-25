@@ -122,7 +122,6 @@ export default function Home() {
           selectionIndicator: true,
         });
 
-        // Start right on Main Street
         viewer.camera.setView({
           destination: Cesium.Cartesian3.fromDegrees(
             MAIN_STREET.longitude,
@@ -175,7 +174,8 @@ export default function Home() {
     businesses.forEach((biz) => {
       if (!biz.lat || !biz.lng) return;
 
-      const position = Cesium.Cartesian3.fromDegrees(biz.lng, biz.lat, 25);
+      // No absolute height — clamp to ground so marker stays put when zooming
+      const position = Cesium.Cartesian3.fromDegrees(biz.lng, biz.lat);
 
       const icons = AMENITY_ICONS.filter(a => biz[a.key] === true);
       const iconHtml = icons.length
@@ -210,16 +210,10 @@ export default function Home() {
         position,
         billboard: {
           image: biz.photoUrl,
-          width: 64,
-          height: 64,
+          width: 56,
+          height: 56,
           verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
-          disableDepthTestDistance: Number.POSITIVE_INFINITY,
-        },
-        point: {
-          pixelSize: 14,
-          color: Cesium.Color.fromCssColorString('#1E4A3C'),
-          outlineColor: Cesium.Color.WHITE,
-          outlineWidth: 2,
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
           disableDepthTestDistance: Number.POSITIVE_INFINITY,
         },
         description,
@@ -227,14 +221,13 @@ export default function Home() {
       added++;
     });
 
-    // Fly to the markers so the user lands right on the businesses
     if (added > 0) {
       viewer.flyTo(viewer.entities, {
         duration: 2.5,
         offset: new Cesium.HeadingPitchRange(
           Cesium.Math.toRadians(15),
           Cesium.Math.toRadians(-50),
-          180
+          160
         ),
       });
       setDomStatus(`Main Street · ${added} businesses`);
