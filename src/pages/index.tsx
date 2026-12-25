@@ -13,6 +13,11 @@ interface Business {
   lng: number;
   category: string | null;
   special: string | null;
+  description: string | null;
+  hours: string | null;
+  phone: string | null;
+  email: string | null;
+  website: string | null;
   accessible: boolean | null;
   family_friendly?: boolean | null;
   vegetarian?: boolean | null;
@@ -43,15 +48,11 @@ export default function Home() {
 
   useEffect(() => {
     async function load() {
-      const { data, error } = await supabase
-        .from('businesses')
-        .select('*');
-
+      const { data, error } = await supabase.from('businesses').select('*');
       if (error || !data) {
         setBusinesses([]);
         return;
       }
-
       const withPhotos = await Promise.all(
         data.map(async (b: any) => {
           const { data: photos } = await supabase
@@ -62,7 +63,7 @@ export default function Home() {
             .limit(1);
           return {
             ...b,
-            photoUrl: photos?.[0]?.url || 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=300',
+            photoUrl: photos?.[0]?.url || 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400',
           };
         })
       );
@@ -73,7 +74,6 @@ export default function Home() {
 
   useEffect(() => {
     if (!mapContainer.current || map.current) return;
-
     map.current = new maplibregl.Map({
       container: mapContainer.current,
       style: 'https://tiles.openfreemap.org/styles/liberty',
@@ -82,7 +82,6 @@ export default function Home() {
       pitch: 45,
       bearing: -20,
     });
-
     map.current.addControl(new maplibregl.NavigationControl(), 'top-right');
     map.current.addControl(
       new maplibregl.GeolocateControl({
@@ -101,21 +100,16 @@ export default function Home() {
       markersRef.current = [];
 
       businesses.forEach((biz) => {
-        const wrapper = document.createElement('div');
-        wrapper.style.display = 'flex';
-        wrapper.style.flexDirection = 'column';
-        wrapper.style.alignItems = 'center';
-        wrapper.style.cursor = 'pointer';
-
-        // Circular photo
+        // Clean circular photo only
         const el = document.createElement('div');
         el.style.width = '48px';
         el.style.height = '48px';
         el.style.borderRadius = '50%';
         el.style.overflow = 'hidden';
         el.style.border = '3px solid #fff';
-        el.style.boxShadow = '0 3px 12px rgba(0,0,0,0.45)';
+        el.style.boxShadow = '0 3px 12px rgba(0,0,0,0.4)';
         el.style.background = '#1E4A3C';
+        el.style.cursor = 'pointer';
 
         const img = document.createElement('img');
         img.src = biz.photoUrl || '';
@@ -126,40 +120,36 @@ export default function Home() {
         img.style.display = 'block';
         img.onerror = () => { img.style.display = 'none'; };
         el.appendChild(img);
-        wrapper.appendChild(el);
 
-        // Icons row under the circle
         const icons = AMENITY_ICONS.filter(a => biz[a.key] === true);
-        if (icons.length > 0) {
-          const row = document.createElement('div');
-          row.style.display = 'flex';
-          row.style.gap = '2px';
-          row.style.marginTop = '2px';
-          row.style.background = 'rgba(255,255,255,0.95)';
-          row.style.borderRadius = '10px';
-          row.style.padding = '1px 4px';
-          row.style.fontSize = '11px';
-          row.style.lineHeight = '1';
-          icons.forEach(a => {
-            const s = document.createElement('span');
-            s.textContent = a.icon;
-            s.title = a.label;
-            row.appendChild(s);
-          });
-          wrapper.appendChild(row);
-        }
+        const iconHtml = icons.length
+          ? `<div style="display:flex;gap:6px;margin:8px 0;font-size:16px">${icons.map(a => `<span title="${a.label}">${a.icon}</span>`).join('')}</div>`
+          : '';
 
-        const popup = new maplibregl.Popup({ offset: 30, closeButton: false }).setHTML(`
-          <div style="font-family:system-ui;max-width:220px">
-            <img src="${biz.photoUrl}" style="width:100%;height:110px;object-fit:cover;border-radius:8px" alt="${biz.name}" />
-            <strong style="display:block;margin-top:6px">${biz.name}</strong>
-            <div style="font-size:13px;color:#555;margin:4px 0">${biz.category || ''}</div>
-            ${biz.special ? `<div style="font-size:13px;color:#A3542F;font-weight:500">${biz.special}</div>` : ''}
-            <div style="margin-top:8px"><a href="/business/${biz.slug}" style="color:#1E4A3C;font-size:13px">View details →</a></div>
+        const contactLines = [
+          biz.hours ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Hours:</strong> ${biz.hours}</div>` : '',
+          biz.phone ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Phone:</strong> <a href="tel:${biz.phone}" style="color:#1E4A3C">${biz.phone}</a></div>` : '',
+          biz.email ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Email:</strong> <a href="mailto:${biz.email}" style="color:#1E4A3C">${biz.email}</a></div>` : '',
+          biz.website ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Web:</strong> <a href="${biz.website}" target="_blank" rel="noopener" style="color:#1E4A3C">${biz.website.replace(/^https?:\/\//, '')}</a></div>` : '',
+        ].filter(Boolean).join('');
+
+        const popup = new maplibregl.Popup({ offset: 20, closeButton: true, maxWidth: '320px' }).setHTML(`
+          <div style="font-family:system-ui,-apple-system,sans-serif;max-width:300px;padding:4px">
+            <img src="${biz.photoUrl}" style="width:100%;height:140px;object-fit:cover;border-radius:10px" alt="${biz.name}" />
+            <div style="margin-top:10px">
+              <strong style="font-size:16px;display:block">${biz.name}</strong>
+              <div style="font-size:13px;color:#666;margin-top:2px">${biz.category || ''}</div>
+              ${biz.special ? `<div style="font-size:13px;color:#A3542F;font-weight:500;margin-top:4px">${biz.special}</div>` : ''}
+              ${iconHtml}
+              ${contactLines}
+              <div style="margin-top:12px">
+                <a href="/business/${biz.slug}" style="display:inline-block;background:#1E4A3C;color:white;text-decoration:none;padding:8px 14px;border-radius:6px;font-size:13px">View details</a>
+              </div>
+            </div>
           </div>
         `);
 
-        const marker = new maplibregl.Marker({ element: wrapper, anchor: 'bottom' })
+        const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
           .setLngLat([biz.lng, biz.lat])
           .setPopup(popup)
           .addTo(map.current!);

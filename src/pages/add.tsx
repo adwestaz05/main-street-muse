@@ -24,6 +24,9 @@ export default function AddBusiness() {
     lat: '42.4167',
     lng: '-90.4269',
     hours: '',
+    phone: '',
+    email: '',
+    website: '',
     accessibility_notes: '',
   });
   const [amenities, setAmenities] = useState<Record<string, boolean>>({});
@@ -45,7 +48,6 @@ export default function AddBusiness() {
     setError('');
 
     const slug = slugify(form.name) || 'business-' + Date.now();
-
     const payload: any = {
       slug,
       name: form.name,
@@ -55,6 +57,9 @@ export default function AddBusiness() {
       category: form.category,
       special: form.special || null,
       hours: form.hours || null,
+      phone: form.phone || null,
+      email: form.email || null,
+      website: form.website || null,
       accessibility_notes: form.accessibility_notes || null,
     };
     AMENITIES.forEach(a => {
@@ -121,6 +126,18 @@ export default function AddBusiness() {
         <label style={{ display: 'block', marginBottom: 12 }}>
           Hours<br />
           <input value={form.hours} onChange={e => setForm({ ...form, hours: e.target.value })} placeholder="e.g. 10am – 6pm" style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }} />
+        </label>
+        <label style={{ display: 'block', marginBottom: 12 }}>
+          Phone<br />
+          <input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }} />
+        </label>
+        <label style={{ display: 'block', marginBottom: 12 }}>
+          Email<br />
+          <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }} />
+        </label>
+        <label style={{ display: 'block', marginBottom: 12 }}>
+          Website<br />
+          <input value={form.website} onChange={e => setForm({ ...form, website: e.target.value })} placeholder="https://" style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }} />
         </label>
         <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
           <label style={{ flex: 1 }}>
