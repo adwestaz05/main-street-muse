@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 
-const GALENA_CENTER = { longitude: -90.4269, latitude: 42.4167, height: 350 };
+const GALENA_CENTER = { longitude: -90.4269, latitude: 42.4167, height: 400 };
 const CESIUM_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjdTX0VhaS1nV3ExdXEwalEiLCJqdGkiOiI5ZmQwZDhkNy0xYzY5LTQ4ODctOWM5OC1kMzk5OTRmZjFkMmUiLCJpZCI6NTc0Nzk1LCJpc3MiOiJodHRwczovL2FwaS5jZXNpdW0uY29tIiwiYXVkIjoidW5kZWZpbmVkX2RlZmF1bHQiLCJpYXQiOjE3OTgxNzg0NTF9.k85NFdB83ld3ibTv8J418lGWfqm_sr0nCVtQDMZrphc';
 const GOOGLE_3D_ASSET_ID = 2275207;
 
@@ -41,19 +41,12 @@ const AMENITY_ICONS: { key: keyof Business; icon: string; label: string }[] = [
   { key: 'dancing', icon: '💃', label: 'Dancing' },
 ];
 
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return Promise.race([
-    promise,
-    new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
-  ]);
-}
-
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<any>(null);
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [ready, setReady] = useState(false);
-  const [status, setStatus] = useState('Loading map…');
+  const [status, setStatus] = useState('Starting…');
 
   useEffect(() => {
     async function loadBusinesses() {
@@ -84,13 +77,15 @@ export default function Home() {
   useEffect(() => {
     if (!containerRef.current || viewerRef.current) return;
 
+    setStatus('Loading Cesium…');
+
     const script = document.createElement('script');
     script.src = 'https://cdn.jsdelivr.net/npm/cesium@1.125/Build/Cesium/Cesium.js';
     script.async = true;
-    script.onload = async () => {
+    script.onload = () => {
       const Cesium = (window as any).Cesium;
       if (!Cesium) {
-        setStatus('Cesium failed to load');
+        setStatus('Cesium not available');
         return;
       }
 
@@ -111,26 +106,6 @@ export default function Home() {
         selectionIndicator: false,
       });
 
-      viewer.scene.globe.show = true;
-
-      setStatus('Requesting 3D tiles…');
-
-      let tilesetLoaded = false;
-
-      try {
-        const tileset = await withTimeout(
-          Cesium.Cesium3DTileset.fromIonAssetId(GOOGLE_3D_ASSET_ID),
-          15000
-        );
-        viewer.scene.primitives.add(tileset);
-        tilesetLoaded = true;
-        setStatus('Photorealistic 3D ready');
-        viewer.scene.globe.show = false;
-      } catch (e: any) {
-        console.error('Tileset error:', e);
-        setStatus(e.message === 'timeout' ? '3D tiles timed out' : '3D tiles failed: ' + (e.message || 'unknown'));
-      }
-
       viewer.camera.setView({
         destination: Cesium.Cartesian3.fromDegrees(
           GALENA_CENTER.longitude,
@@ -146,9 +121,22 @@ export default function Home() {
 
       viewerRef.current = viewer;
       setReady(true);
+      setStatus('Map ready — loading 3D…');
+
+      // Load 3D tiles in background
+      Cesium.Cesium3DTileset.fromIonAssetId(GOOGLE_3D_ASSET_ID)
+        .then((tileset: any) => {
+          viewer.scene.primitives.add(tileset);
+          viewer.scene.globe.show = false;
+          setStatus('Photorealistic 3D ready');
+        })
+        .catch((err: any) => {
+          console.error(err);
+          setStatus('3D failed: ' + (err.message || 'check token/asset'));
+        });
     };
 
-    script.onerror = () => setStatus('Failed to load Cesium script');
+    script.onerror = () => setStatus('Cesium script failed');
     document.head.appendChild(script);
 
     const link = document.createElement('link');
