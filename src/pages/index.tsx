@@ -43,10 +43,15 @@ const AMENITY_ICONS: { key: keyof Business; icon: string; label: string }[] = [
 
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const statusRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<any>(null);
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [ready, setReady] = useState(false);
-  const [status, setStatus] = useState('Starting…');
+
+  const setDomStatus = (msg: string) => {
+    if (statusRef.current) statusRef.current.innerText = msg;
+    console.log('[Muse]', msg);
+  };
 
   useEffect(() => {
     async function loadBusinesses() {
@@ -77,66 +82,70 @@ export default function Home() {
   useEffect(() => {
     if (!containerRef.current || viewerRef.current) return;
 
-    setStatus('Loading Cesium…');
+    setDomStatus('Loading Cesium script…');
 
     const script = document.createElement('script');
     script.src = 'https://cdn.jsdelivr.net/npm/cesium@1.125/Build/Cesium/Cesium.js';
     script.async = true;
     script.onload = () => {
-      const Cesium = (window as any).Cesium;
-      if (!Cesium) {
-        setStatus('Cesium not available');
-        return;
-      }
+      try {
+        const Cesium = (window as any).Cesium;
+        if (!Cesium) {
+          setDomStatus('Cesium missing after script');
+          return;
+        }
 
-      Cesium.Ion.defaultAccessToken = CESIUM_TOKEN;
+        Cesium.Ion.defaultAccessToken = CESIUM_TOKEN;
+        setDomStatus('Creating viewer…');
 
-      const viewer = new Cesium.Viewer(containerRef.current, {
-        terrain: false,
-        baseLayerPicker: false,
-        geocoder: false,
-        homeButton: false,
-        sceneModePicker: false,
-        navigationHelpButton: false,
-        animation: false,
-        timeline: false,
-        fullscreenButton: false,
-        vrButton: false,
-        infoBox: false,
-        selectionIndicator: false,
-      });
-
-      viewer.camera.setView({
-        destination: Cesium.Cartesian3.fromDegrees(
-          GALENA_CENTER.longitude,
-          GALENA_CENTER.latitude,
-          GALENA_CENTER.height
-        ),
-        orientation: {
-          heading: Cesium.Math.toRadians(-20),
-          pitch: Cesium.Math.toRadians(-40),
-          roll: 0,
-        },
-      });
-
-      viewerRef.current = viewer;
-      setReady(true);
-      setStatus('Map ready — loading 3D…');
-
-      // Load 3D tiles in background
-      Cesium.Cesium3DTileset.fromIonAssetId(GOOGLE_3D_ASSET_ID)
-        .then((tileset: any) => {
-          viewer.scene.primitives.add(tileset);
-          viewer.scene.globe.show = false;
-          setStatus('Photorealistic 3D ready');
-        })
-        .catch((err: any) => {
-          console.error(err);
-          setStatus('3D failed: ' + (err.message || 'check token/asset'));
+        const viewer = new Cesium.Viewer(containerRef.current, {
+          terrain: false,
+          baseLayerPicker: false,
+          geocoder: false,
+          homeButton: false,
+          sceneModePicker: false,
+          navigationHelpButton: false,
+          animation: false,
+          timeline: false,
+          fullscreenButton: false,
+          vrButton: false,
+          infoBox: false,
+          selectionIndicator: false,
         });
+
+        viewer.camera.setView({
+          destination: Cesium.Cartesian3.fromDegrees(
+            GALENA_CENTER.longitude,
+            GALENA_CENTER.latitude,
+            GALENA_CENTER.height
+          ),
+          orientation: {
+            heading: Cesium.Math.toRadians(-20),
+            pitch: Cesium.Math.toRadians(-40),
+            roll: 0,
+          },
+        });
+
+        viewerRef.current = viewer;
+        setReady(true);
+        setDomStatus('Viewer ready. Loading 3D tiles…');
+
+        Cesium.Cesium3DTileset.fromIonAssetId(GOOGLE_3D_ASSET_ID)
+          .then((tileset: any) => {
+            viewer.scene.primitives.add(tileset);
+            viewer.scene.globe.show = false;
+            setDomStatus('Photorealistic 3D loaded');
+          })
+          .catch((err: any) => {
+            console.error(err);
+            setDomStatus('3D error: ' + (err && err.message ? err.message : String(err)));
+          });
+      } catch (e: any) {
+        setDomStatus('Init error: ' + (e && e.message ? e.message : String(e)));
+      }
     };
 
-    script.onerror = () => setStatus('Cesium script failed');
+    script.onerror = () => setDomStatus('Script load failed');
     document.head.appendChild(script);
 
     const link = document.createElement('link');
@@ -205,9 +214,9 @@ export default function Home() {
   return (
     <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
-      <div style={{ position: 'absolute', top: 12, left: 12, background: 'rgba(255,255,255,0.95)', padding: '8px 12px', borderRadius: 8, fontSize: 14, boxShadow: '0 2px 8px rgba(0,0,0,0.15)', zIndex: 10, maxWidth: '75%' }}>
+      <div style={{ position: 'absolute', top: 12, left: 12, background: 'rgba(255,255,255,0.95)', padding: '8px 12px', borderRadius: 8, fontSize: 14, boxShadow: '0 2px 8px rgba(0,0,0,0.15)', zIndex: 10, maxWidth: '80%' }}>
         Main Street Muse · Galena<br />
-        <span style={{ fontSize: 12, color: '#555' }}>{status}</span>
+        <span ref={statusRef} style={{ fontSize: 12, color: '#555' }}>Starting…</span>
       </div>
       <Link
         href="/add"
