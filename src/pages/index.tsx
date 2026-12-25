@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import maplibregl from 'maplibre-gl';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 
-const GALENA_CENTER: [number, number] = [-90.4269, 42.4167];
+const GALENA_CENTER = { longitude: -90.4269, latitude: 42.4167, height: 280 };
+const CESIUM_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjdTX0VhaS1nV3ExdXEwalEiLCJqdGkiOiI5ZmQwZDhkNy0xYzY5LTQ4ODctOWM5OC1kMzk5OTRmZjFkMmUiLCJpZCI6NTc0Nzk1LCJpc3MiOiJodHRwczovL2FwaS5jZXNpdW0uY29tIiwiYXVkIjoidW5kZWZpbmVkX2RlZmF1bHQiLCJpYXQiOjE3OTgxNzg0NTF9.k85NFdB83ld3ibTv8J418lGWfqm_sr0nCVtQDMZrphc';
+const GOOGLE_3D_ASSET_ID = 2275207;
 
 interface Business {
   id: string;
@@ -41,13 +42,13 @@ const AMENITY_ICONS: { key: keyof Business; icon: string; label: string }[] = [
 ];
 
 export default function Home() {
-  const mapContainer = useRef<HTMLDivElement>(null);
-  const map = useRef<maplibregl.Map | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const viewerRef = useRef<any>(null);
   const [businesses, setBusinesses] = useState<Business[]>([]);
-  const markersRef = useRef<maplibregl.Marker[]>([]);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    async function load() {
+    async function loadBusinesses() {
       const { data, error } = await supabase.from('businesses').select('*');
       if (error || !data) {
         setBusinesses([]);
@@ -69,105 +70,134 @@ export default function Home() {
       );
       setBusinesses(withPhotos);
     }
-    load();
+    loadBusinesses();
   }, []);
 
   useEffect(() => {
-    if (!mapContainer.current || map.current) return;
-    map.current = new maplibregl.Map({
-      container: mapContainer.current,
-      style: 'https://tiles.openfreemap.org/styles/liberty',
-      center: GALENA_CENTER,
-      zoom: 16.5,
-      pitch: 60,
-      bearing: -25,
-      maxPitch: 70,
-    });
-    map.current.addControl(new maplibregl.NavigationControl(), 'top-right');
-    map.current.addControl(
-      new maplibregl.GeolocateControl({
-        positionOptions: { enableHighAccuracy: true },
-        trackUserLocation: true,
-      }),
-      'top-right'
-    );
-  }, []);
+    if (!containerRef.current || viewerRef.current) return;
 
-  useEffect(() => {
-    if (!map.current || businesses.length === 0) return;
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/cesium@1.125/Build/Cesium/Cesium.js';
+    script.async = true;
+    script.onload = async () => {
+      const Cesium = (window as any).Cesium;
+      if (!Cesium) return;
 
-    const addMarkers = () => {
-      markersRef.current.forEach(m => m.remove());
-      markersRef.current = [];
+      Cesium.Ion.defaultAccessToken = CESIUM_TOKEN;
 
-      businesses.forEach((biz) => {
-        const el = document.createElement('div');
-        el.style.width = '48px';
-        el.style.height = '48px';
-        el.style.borderRadius = '50%';
-        el.style.overflow = 'hidden';
-        el.style.border = '3px solid #fff';
-        el.style.boxShadow = '0 3px 12px rgba(0,0,0,0.4)';
-        el.style.background = '#1E4A3C';
-        el.style.cursor = 'pointer';
-
-        const img = document.createElement('img');
-        img.src = biz.photoUrl || '';
-        img.alt = biz.name;
-        img.style.width = '100%';
-        img.style.height = '100%';
-        img.style.objectFit = 'cover';
-        img.style.display = 'block';
-        img.onerror = () => { img.style.display = 'none'; };
-        el.appendChild(img);
-
-        const icons = AMENITY_ICONS.filter(a => biz[a.key] === true);
-        const iconHtml = icons.length
-          ? `<div style="display:flex;gap:6px;margin:8px 0;font-size:16px">${icons.map(a => `<span title="${a.label}">${a.icon}</span>`).join('')}</div>`
-          : '';
-
-        const contactLines = [
-          biz.hours ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Hours:</strong> ${biz.hours}</div>` : '',
-          biz.phone ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Phone:</strong> <a href="tel:${biz.phone}" style="color:#1E4A3C">${biz.phone}</a></div>` : '',
-          biz.email ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Email:</strong> <a href="mailto:${biz.email}" style="color:#1E4A3C">${biz.email}</a></div>` : '',
-          biz.website ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Web:</strong> <a href="${biz.website}" target="_blank" rel="noopener" style="color:#1E4A3C">${biz.website.replace(/^https?:\/\//, '')}</a></div>` : '',
-        ].filter(Boolean).join('');
-
-        const popup = new maplibregl.Popup({ offset: 20, closeButton: true, maxWidth: '320px' }).setHTML(`
-          <div style="font-family:system-ui,-apple-system,sans-serif;max-width:300px;padding:4px">
-            <img src="${biz.photoUrl}" style="width:100%;height:140px;object-fit:cover;border-radius:10px" alt="${biz.name}" />
-            <div style="margin-top:10px">
-              <strong style="font-size:16px;display:block">${biz.name}</strong>
-              <div style="font-size:13px;color:#666;margin-top:2px">${biz.category || ''}</div>
-              ${biz.special ? `<div style="font-size:13px;color:#A3542F;font-weight:500;margin-top:4px">${biz.special}</div>` : ''}
-              ${iconHtml}
-              ${contactLines}
-              <div style="margin-top:12px">
-                <a href="/business/${biz.slug}" style="display:inline-block;background:#1E4A3C;color:white;text-decoration:none;padding:8px 14px;border-radius:6px;font-size:13px">View details</a>
-              </div>
-            </div>
-          </div>
-        `);
-
-        const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
-          .setLngLat([biz.lng, biz.lat])
-          .setPopup(popup)
-          .addTo(map.current!);
-
-        markersRef.current.push(marker);
+      const viewer = new Cesium.Viewer(containerRef.current, {
+        terrain: false,
+        baseLayerPicker: false,
+        geocoder: false,
+        homeButton: false,
+        sceneModePicker: false,
+        navigationHelpButton: false,
+        animation: false,
+        timeline: false,
+        fullscreenButton: false,
+        vrButton: false,
+        infoBox: false,
+        selectionIndicator: false,
+        creditContainer: document.createElement('div'),
       });
+
+      viewer.scene.globe.show = false;
+      viewer.scene.skyBox.show = false;
+      viewer.scene.skyAtmosphere.show = false;
+
+      try {
+        const tileset = await Cesium.Cesium3DTileset.fromIonAssetId(GOOGLE_3D_ASSET_ID);
+        viewer.scene.primitives.add(tileset);
+
+        viewer.camera.flyTo({
+          destination: Cesium.Cartesian3.fromDegrees(
+            GALENA_CENTER.longitude,
+            GALENA_CENTER.latitude,
+            GALENA_CENTER.height
+          ),
+          orientation: {
+            heading: Cesium.Math.toRadians(-25),
+            pitch: Cesium.Math.toRadians(-35),
+            roll: 0,
+          },
+          duration: 0,
+        });
+      } catch (e) {
+        console.error('Failed to load 3D tiles', e);
+      }
+
+      viewerRef.current = viewer;
+      setReady(true);
     };
 
-    if (map.current.isStyleLoaded()) {
-      addMarkers();
-    } else {
-      map.current.on('load', addMarkers);
-    }
-  }, [businesses]);
+    document.head.appendChild(script);
+
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://cdn.jsdelivr.net/npm/cesium@1.125/Build/Cesium/Widgets/widgets.css';
+    document.head.appendChild(link);
+
+    return () => {
+      if (viewerRef.current) {
+        viewerRef.current.destroy();
+        viewerRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!ready || !viewerRef.current || businesses.length === 0) return;
+    const Cesium = (window as any).Cesium;
+    const viewer = viewerRef.current;
+
+    businesses.forEach((biz) => {
+      const position = Cesium.Cartesian3.fromDegrees(biz.lng, biz.lat, 20);
+
+      const icons = AMENITY_ICONS.filter(a => biz[a.key] === true);
+      const iconHtml = icons.length
+        ? `<div style="display:flex;gap:6px;margin:8px 0;font-size:16px">${icons.map(a => `<span title="${a.label}">${a.icon}</span>`).join('')}</div>`
+        : '';
+
+      const contactLines = [
+        biz.hours ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Hours:</strong> ${biz.hours}</div>` : '',
+        biz.phone ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Phone:</strong> <a href="tel:${biz.phone}" style="color:#1E4A3C">${biz.phone}</a></div>` : '',
+        biz.email ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Email:</strong> <a href="mailto:${biz.email}" style="color:#1E4A3C">${biz.email}</a></div>` : '',
+        biz.website ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Web:</strong> <a href="${biz.website}" target="_blank" rel="noopener" style="color:#1E4A3C">${biz.website.replace(/^https?:\/\//, '')}</a></div>` : '',
+      ].filter(Boolean).join('');
+
+      const description = `
+        <div style="font-family:system-ui,-apple-system,sans-serif;max-width:280px">
+          <img src="${biz.photoUrl}" style="width:100%;height:120px;object-fit:cover;border-radius:8px" alt="${biz.name}" />
+          <div style="margin-top:8px">
+            <strong style="font-size:15px">${biz.name}</strong>
+            <div style="font-size:12px;color:#666;margin-top:2px">${biz.category || ''}</div>
+            ${biz.special ? `<div style="font-size:12px;color:#A3542F;margin-top:4px">${biz.special}</div>` : ''}
+            ${iconHtml}
+            ${contactLines}
+            <div style="margin-top:10px">
+              <a href="/business/${biz.slug}" style="display:inline-block;background:#1E4A3C;color:white;text-decoration:none;padding:6px 12px;border-radius:6px;font-size:12px">View details</a>
+            </div>
+          </div>
+        </div>
+      `;
+
+      viewer.entities.add({
+        position,
+        billboard: {
+          image: biz.photoUrl,
+          width: 48,
+          height: 48,
+          verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+          scaleByDistance: new Cesium.NearFarScalar(100, 1.2, 2000, 0.4),
+        },
+        description,
+      });
+    });
+  }, [ready, businesses]);
 
   return (
-    <div>
-      <div ref={mapContainer} className="map-container" />
+    <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
+      <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
       <div style={{ position: 'absolute', top: 12, left: 12, background: 'rgba(255,255,255,0.95)', padding: '8px 12px', borderRadius: 8, fontSize: 14, boxShadow: '0 2px 8px rgba(0,0,0,0.15)', zIndex: 10 }}>
         Main Street Muse · Galena
       </div>
