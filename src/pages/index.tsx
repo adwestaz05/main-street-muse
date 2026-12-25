@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 
-const GALENA_CENTER = { longitude: -90.4269, latitude: 42.4167, height: 90 };
+const GALENA_CENTER = { longitude: -90.4269, latitude: 42.4167, height: 120 };
 const CESIUM_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjdTX0VhaS1nV3ExdXEwalEiLCJqdGkiOiI5ZmQwZDhkNy0xYzY5LTQ4ODctOWM5OC1kMzk5OTRmZjFkMmUiLCJpZCI6NTc0Nzk1LCJpc3MiOiJodHRwczovL2FwaS5jZXNpdW0uY29tIiwiYXVkIjoidW5kZWZpbmVkX2RlZmF1bHQiLCJpYXQiOjE3OTgxNzg0NTF9.k85NFdB83ld3ibTv8J418lGWfqm_sr0nCVtQDMZrphc';
 const GOOGLE_3D_ASSET_ID = 2275207;
 const CESIUM_CDN = 'https://cdn.jsdelivr.net/npm/cesium@1.120/Build/Cesium/';
@@ -59,6 +59,7 @@ export default function Home() {
       const { data, error } = await supabase.from('businesses').select('*');
       if (error || !data) {
         setBusinesses([]);
+        setDomStatus('No businesses loaded');
         return;
       }
       const withPhotos = await Promise.all(
@@ -76,6 +77,7 @@ export default function Home() {
         })
       );
       setBusinesses(withPhotos);
+      setDomStatus(`Loaded ${withPhotos.length} businesses`);
     }
     loadBusinesses();
   }, []);
@@ -116,8 +118,8 @@ export default function Home() {
           timeline: false,
           fullscreenButton: false,
           vrButton: false,
-          infoBox: false,
-          selectionIndicator: false,
+          infoBox: true,
+          selectionIndicator: true,
         });
 
         viewer.camera.setView({
@@ -128,7 +130,7 @@ export default function Home() {
           ),
           orientation: {
             heading: Cesium.Math.toRadians(-15),
-            pitch: Cesium.Math.toRadians(-50),
+            pitch: Cesium.Math.toRadians(-45),
             roll: 0,
           },
         });
@@ -168,8 +170,11 @@ export default function Home() {
     const Cesium = (window as any).Cesium;
     const viewer = viewerRef.current;
 
+    let added = 0;
     businesses.forEach((biz) => {
-      const position = Cesium.Cartesian3.fromDegrees(biz.lng, biz.lat, 15);
+      if (!biz.lat || !biz.lng) return;
+
+      const position = Cesium.Cartesian3.fromDegrees(biz.lng, biz.lat, 40);
 
       const icons = AMENITY_ICONS.filter(a => biz[a.key] === true);
       const iconHtml = icons.length
@@ -200,17 +205,29 @@ export default function Home() {
       `;
 
       viewer.entities.add({
+        name: biz.name,
         position,
         billboard: {
           image: biz.photoUrl,
-          width: 48,
-          height: 48,
+          width: 56,
+          height: 56,
           verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
-          scaleByDistance: new Cesium.NearFarScalar(20, 1.2, 800, 0.4),
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
+          scale: 1.0,
+        },
+        point: {
+          pixelSize: 12,
+          color: Cesium.Color.fromCssColorString('#1E4A3C'),
+          outlineColor: Cesium.Color.WHITE,
+          outlineWidth: 2,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
         },
         description,
       });
+      added++;
     });
+
+    setDomStatus(`Photorealistic 3D · ${added} markers`);
   }, [ready, businesses]);
 
   return (
