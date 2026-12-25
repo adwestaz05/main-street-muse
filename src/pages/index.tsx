@@ -3,10 +3,9 @@ import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 
 // Downtown Main Street heart of Galena
-const MAIN_STREET = { longitude: -90.4290, latitude: 42.4167, height: 90 };
-const CESIUM_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjdTX0VhaS1nV3ExdXEwalEiLCJqdGkiOiI5ZmQwZDhkNy0xYzY5LTQ4ODctOWM5OC1kMzk5OTRmZjFkMmUiLCJpZCI6NTc0Nzk1LCJpc3MiOiJodHRwczovL2FwaS5jZXNpdW0uY29tIiwiYXVkIjoidW5kZWZpbmVkX2RlZmF1bHQiLCJpYXQiOjE3OTgxNzg0NTF9.k85NFdB83ld3ibTv8J418lGWfqm_sr0nCVtQDMZrphc';
-const GOOGLE_3D_ASSET_ID = 2275207;
-const CESIUM_CDN = 'https://cdn.jsdelivr.net/npm/cesium@1.120/Build/Cesium/';
+const MAIN_STREET = { lng: -90.4290, lat: 42.4167 };
+// Add your free Mapbox token from account.mapbox.com as NEXT_PUBLIC_MAPBOX_TOKEN
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
 
 interface Business {
   id: string;
@@ -46,7 +45,7 @@ const AMENITY_ICONS: { key: keyof Business; icon: string; label: string }[] = [
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
-  const viewerRef = useRef<any>(null);
+  const mapRef = useRef<any>(null);
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [ready, setReady] = useState(false);
 
@@ -83,136 +82,96 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!containerRef.current || viewerRef.current) return;
+    if (!containerRef.current || mapRef.current) return;
 
-    setDomStatus('Loading Cesium…');
+    if (!MAPBOX_TOKEN) {
+      setDomStatus('Add Mapbox token');
+      return;
+    }
 
-    (window as any).CESIUM_BASE_URL = CESIUM_CDN;
+    setDomStatus('Loading map…');
 
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = CESIUM_CDN + 'Widgets/widgets.css';
+    link.href = 'https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.css';
     document.head.appendChild(link);
 
     const script = document.createElement('script');
-    script.src = CESIUM_CDN + 'Cesium.js';
+    script.src = 'https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.js';
     script.async = true;
     script.onload = () => {
       try {
-        const Cesium = (window as any).Cesium;
-        if (!Cesium) {
-          setDomStatus('Cesium missing');
+        const mapboxgl = (window as any).mapboxgl;
+        if (!mapboxgl) {
+          setDomStatus('Mapbox missing');
           return;
         }
 
-        Cesium.Ion.defaultAccessToken = CESIUM_TOKEN;
-        setDomStatus('Creating viewer…');
+        mapboxgl.accessToken = MAPBOX_TOKEN;
 
-        const viewer = new Cesium.Viewer(containerRef.current, {
-          baseLayerPicker: false,
-          geocoder: false,
-          homeButton: false,
-          sceneModePicker: false,
-          navigationHelpButton: false,
-          animation: false,
-          timeline: false,
-          fullscreenButton: false,
-          vrButton: false,
-          infoBox: true,
-          selectionIndicator: true,
-          terrainProvider: undefined,
+        const map = new mapboxgl.Map({
+          container: containerRef.current,
+          style: 'mapbox://styles/mapbox/standard',
+          center: [MAIN_STREET.lng, MAIN_STREET.lat],
+          zoom: 16.5,
+          pitch: 55,
+          bearing: 10,
+          antialias: true,
         });
 
-        // Soft sky color so it is never pure black while tiles load
-        viewer.scene.backgroundColor = Cesium.Color.fromCssColorString('#1a1a1a');
-        viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString('#2a2a2a');
+        map.on('load', () => {
+          try {
+            map.setConfigProperty('basemap', 'show3dObjects', true);
+            map.setConfigProperty('basemap', 'showPlaceLabels', true);
+            map.setConfigProperty('basemap', 'showRoadLabels', true);
+          } catch (e) {
+            console.log('3D config not available');
+          }
 
-        viewer.camera.setView({
-          destination: Cesium.Cartesian3.fromDegrees(
-            MAIN_STREET.longitude,
-            MAIN_STREET.latitude,
-            MAIN_STREET.height
-          ),
-          orientation: {
-            heading: Cesium.Math.toRadians(10),
-            pitch: Cesium.Math.toRadians(-45),
-            roll: 0,
-          },
+          mapRef.current = map;
+          setReady(true);
+          setDomStatus('Map ready');
         });
 
-        viewerRef.current = viewer;
-        setReady(true);
-        setDomStatus('On Main Street. Loading 3D…');
-
-        Cesium.Cesium3DTileset.fromIonAssetId(GOOGLE_3D_ASSET_ID)
-          .then((tileset: any) => {
-            viewer.scene.primitives.add(tileset);
-            setDomStatus('Tileset added. Waiting for tiles…');
-
-            // Only hide globe after tiles are actually ready
-            const hideGlobe = () => {
-              viewer.scene.globe.show = false;
-              setDomStatus('Photorealistic 3D ready');
-              // Reframe once tiles are present
-              viewer.camera.flyTo({
-                destination: Cesium.Cartesian3.fromDegrees(
-                  MAIN_STREET.longitude,
-                  MAIN_STREET.latitude,
-                  120
-                ),
-                orientation: {
-                  heading: Cesium.Math.toRadians(15),
-                  pitch: Cesium.Math.toRadians(-40),
-                  roll: 0,
-                },
-                duration: 1.5,
-              });
-            };
-
-            if (tileset.ready) {
-              hideGlobe();
-            } else {
-              tileset.readyEvent.addEventListener(hideGlobe);
-              // Fallback timeout in case readyEvent never fires on mobile
-              setTimeout(() => {
-                if (viewer.scene.globe.show) {
-                  setDomStatus('Tiles slow — showing anyway');
-                  hideGlobe();
-                }
-              }, 8000);
-            }
-          })
-          .catch((err: any) => {
-            console.error(err);
-            setDomStatus('3D error: ' + (err && err.message ? err.message : String(err)));
-            // Keep globe visible on failure
-          });
+        map.on('error', (e: any) => {
+          console.error(e);
+          setDomStatus('Map error');
+        });
       } catch (e: any) {
-        setDomStatus('Init error: ' + (e && e.message ? e.message : String(e)));
+        setDomStatus('Init error: ' + (e?.message || String(e)));
       }
     };
 
-    script.onerror = () => setDomStatus('Cesium script failed to load');
+    script.onerror = () => setDomStatus('Map script failed');
     document.head.appendChild(script);
 
     return () => {
-      if (viewerRef.current) {
-        viewerRef.current.destroy();
-        viewerRef.current = null;
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
       }
     };
   }, []);
 
   useEffect(() => {
-    if (!ready || !viewerRef.current || businesses.length === 0) return;
-    const Cesium = (window as any).Cesium;
-    const viewer = viewerRef.current;
+    if (!ready || !mapRef.current || businesses.length === 0) return;
+    const map = mapRef.current;
+    const mapboxgl = (window as any).mapboxgl;
 
-    let added = 0;
     businesses.forEach((biz) => {
       if (!biz.lat || !biz.lng) return;
 
-      const position = Cesium.Cartesian3.fromDegrees(biz.lng, biz.lat, 15);
+      const el = document.createElement('div');
+      el.style.width = '56px';
+      el.style.height = '56px';
+      el.style.borderRadius = '50%';
+      el.style.overflow = 'hidden';
+      el.style.border = '3px solid white';
+      el.style.boxShadow = '0 2px 8px rgba(0,0,0,0.3)';
+      el.style.cursor = 'pointer';
+      el.style.backgroundImage = `url(${biz.photoUrl})`;
+      el.style.backgroundSize = 'cover';
+      el.style.backgroundPosition = 'center';
 
       const icons = AMENITY_ICONS.filter(a => biz[a.key] === true);
       const iconHtml = icons.length
@@ -226,7 +185,7 @@ export default function Home() {
         biz.website ? `<div style="font-size:13px;color:#333;margin:2px 0"><strong>Web:</strong> <a href="${biz.website}" target="_blank" rel="noopener" style="color:#1E4A3C">${biz.website.replace(/^https?:\/\//, '')}</a></div>` : '',
       ].filter(Boolean).join('');
 
-      const description = `
+      const popupHtml = `
         <div style="font-family:system-ui,-apple-system,sans-serif;max-width:280px">
           <img src="${biz.photoUrl}" style="width:100%;height:120px;object-fit:cover;border-radius:8px" alt="${biz.name}" />
           <div style="margin-top:8px">
@@ -242,31 +201,19 @@ export default function Home() {
         </div>
       `;
 
-      viewer.entities.add({
-        name: biz.name,
-        position,
-        billboard: {
-          image: biz.photoUrl,
-          width: 56,
-          height: 56,
-          verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
-          heightReference: Cesium.HeightReference.RELATIVE_TO_GROUND,
-          disableDepthTestDistance: Number.POSITIVE_INFINITY,
-        },
-        description,
-      });
-      added++;
+      const popup = new mapboxgl.Popup({ offset: 25, maxWidth: '300px' }).setHTML(popupHtml);
+
+      new mapboxgl.Marker({ element: el, anchor: 'bottom' })
+        .setLngLat([biz.lng, biz.lat])
+        .setPopup(popup)
+        .addTo(map);
     });
 
-    if (added > 0) {
-      setDomStatus(`Main Street · ${added} businesses`);
-    } else {
-      setDomStatus('No businesses with coordinates');
-    }
+    setDomStatus(`Main Street · ${businesses.length} businesses`);
   }, [ready, businesses]);
 
   return (
-    <div style={{ width: '100%', height: '100vh', position: 'relative', background: '#111' }}>
+    <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
       <div style={{ position: 'absolute', top: 12, left: 12, background: 'rgba(255,255,255,0.95)', padding: '8px 12px', borderRadius: 8, fontSize: 14, boxShadow: '0 2px 8px rgba(0,0,0,0.15)', zIndex: 10, maxWidth: '80%' }}>
         Main Street Muse · Galena<br />
