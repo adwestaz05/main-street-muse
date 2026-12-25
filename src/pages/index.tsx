@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 
-const GALENA_CENTER = { longitude: -90.4269, latitude: 42.4167, height: 400 };
+const GALENA_CENTER = { longitude: -90.4269, latitude: 42.4167, height: 90 };
 const CESIUM_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjdTX0VhaS1nV3ExdXEwalEiLCJqdGkiOiI5ZmQwZDhkNy0xYzY5LTQ4ODctOWM5OC1kMzk5OTRmZjFkMmUiLCJpZCI6NTc0Nzk1LCJpc3MiOiJodHRwczovL2FwaS5jZXNpdW0uY29tIiwiYXVkIjoidW5kZWZpbmVkX2RlZmF1bHQiLCJpYXQiOjE3OTgxNzg0NTF9.k85NFdB83ld3ibTv8J418lGWfqm_sr0nCVtQDMZrphc';
 const GOOGLE_3D_ASSET_ID = 2275207;
 const CESIUM_CDN = 'https://cdn.jsdelivr.net/npm/cesium@1.120/Build/Cesium/';
@@ -127,8 +127,8 @@ export default function Home() {
             GALENA_CENTER.height
           ),
           orientation: {
-            heading: Cesium.Math.toRadians(-20),
-            pitch: Cesium.Math.toRadians(-40),
+            heading: Cesium.Math.toRadians(-15),
+            pitch: Cesium.Math.toRadians(-50),
             roll: 0,
           },
         });
@@ -169,7 +169,7 @@ export default function Home() {
     const viewer = viewerRef.current;
 
     businesses.forEach((biz) => {
-      const position = Cesium.Cartesian3.fromDegrees(biz.lng, biz.lat, 30);
+      const position = Cesium.Cartesian3.fromDegrees(biz.lng, biz.lat, 15);
 
       const icons = AMENITY_ICONS.filter(a => biz[a.key] === true);
       const iconHtml = icons.length
@@ -206,7 +206,7 @@ export default function Home() {
           width: 48,
           height: 48,
           verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
-          scaleByDistance: new Cesium.NearFarScalar(50, 1.2, 1500, 0.3),
+          scaleByDistance: new Cesium.NearFarScalar(20, 1.2, 800, 0.4),
         },
         description,
       });
