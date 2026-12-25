@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 
-const GALENA_CENTER = { longitude: -90.4269, latitude: 42.4167, height: 120 };
+// Downtown Main Street heart of Galena
+const MAIN_STREET = { longitude: -90.4290, latitude: 42.4167, height: 70 };
 const CESIUM_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjdTX0VhaS1nV3ExdXEwalEiLCJqdGkiOiI5ZmQwZDhkNy0xYzY5LTQ4ODctOWM5OC1kMzk5OTRmZjFkMmUiLCJpZCI6NTc0Nzk1LCJpc3MiOiJodHRwczovL2FwaS5jZXNpdW0uY29tIiwiYXVkIjoidW5kZWZpbmVkX2RlZmF1bHQiLCJpYXQiOjE3OTgxNzg0NTF9.k85NFdB83ld3ibTv8J418lGWfqm_sr0nCVtQDMZrphc';
 const GOOGLE_3D_ASSET_ID = 2275207;
 const CESIUM_CDN = 'https://cdn.jsdelivr.net/npm/cesium@1.120/Build/Cesium/';
@@ -77,7 +78,6 @@ export default function Home() {
         })
       );
       setBusinesses(withPhotos);
-      setDomStatus(`Loaded ${withPhotos.length} businesses`);
     }
     loadBusinesses();
   }, []);
@@ -122,22 +122,23 @@ export default function Home() {
           selectionIndicator: true,
         });
 
+        // Start right on Main Street
         viewer.camera.setView({
           destination: Cesium.Cartesian3.fromDegrees(
-            GALENA_CENTER.longitude,
-            GALENA_CENTER.latitude,
-            GALENA_CENTER.height
+            MAIN_STREET.longitude,
+            MAIN_STREET.latitude,
+            MAIN_STREET.height
           ),
           orientation: {
-            heading: Cesium.Math.toRadians(-15),
-            pitch: Cesium.Math.toRadians(-45),
+            heading: Cesium.Math.toRadians(10),
+            pitch: Cesium.Math.toRadians(-55),
             roll: 0,
           },
         });
 
         viewerRef.current = viewer;
         setReady(true);
-        setDomStatus('Viewer ready. Loading 3D…');
+        setDomStatus('On Main Street. Loading 3D…');
 
         Cesium.Cesium3DTileset.fromIonAssetId(GOOGLE_3D_ASSET_ID)
           .then((tileset: any) => {
@@ -174,7 +175,7 @@ export default function Home() {
     businesses.forEach((biz) => {
       if (!biz.lat || !biz.lng) return;
 
-      const position = Cesium.Cartesian3.fromDegrees(biz.lng, biz.lat, 40);
+      const position = Cesium.Cartesian3.fromDegrees(biz.lng, biz.lat, 25);
 
       const icons = AMENITY_ICONS.filter(a => biz[a.key] === true);
       const iconHtml = icons.length
@@ -209,14 +210,13 @@ export default function Home() {
         position,
         billboard: {
           image: biz.photoUrl,
-          width: 56,
-          height: 56,
+          width: 64,
+          height: 64,
           verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
           disableDepthTestDistance: Number.POSITIVE_INFINITY,
-          scale: 1.0,
         },
         point: {
-          pixelSize: 12,
+          pixelSize: 14,
           color: Cesium.Color.fromCssColorString('#1E4A3C'),
           outlineColor: Cesium.Color.WHITE,
           outlineWidth: 2,
@@ -227,7 +227,20 @@ export default function Home() {
       added++;
     });
 
-    setDomStatus(`Photorealistic 3D · ${added} markers`);
+    // Fly to the markers so the user lands right on the businesses
+    if (added > 0) {
+      viewer.flyTo(viewer.entities, {
+        duration: 2.5,
+        offset: new Cesium.HeadingPitchRange(
+          Cesium.Math.toRadians(15),
+          Cesium.Math.toRadians(-50),
+          180
+        ),
+      });
+      setDomStatus(`Main Street · ${added} businesses`);
+    } else {
+      setDomStatus('No businesses with coordinates');
+    }
   }, [ready, businesses]);
 
   return (
