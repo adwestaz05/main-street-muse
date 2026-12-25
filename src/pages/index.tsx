@@ -79,22 +79,29 @@ export default function Home() {
     if (!map.current || businesses.length === 0) return;
 
     const addMarkers = () => {
-      // Remove old markers
       markersRef.current.forEach(m => m.remove());
       markersRef.current = [];
 
       businesses.forEach((biz) => {
         const el = document.createElement('div');
-        el.className = 'photo-marker';
         el.style.width = '52px';
         el.style.height = '52px';
         el.style.borderRadius = '50%';
-        el.style.backgroundImage = `url(${biz.photoUrl})`;
-        el.style.backgroundSize = 'cover';
-        el.style.backgroundPosition = 'center';
+        el.style.overflow = 'hidden';
         el.style.border = '3px solid #fff';
         el.style.boxShadow = '0 3px 12px rgba(0,0,0,0.45)';
+        el.style.background = '#1E4A3C';
         el.style.cursor = 'pointer';
+
+        const img = document.createElement('img');
+        img.src = biz.photoUrl || '';
+        img.alt = biz.name;
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'cover';
+        img.style.display = 'block';
+        img.onerror = () => { img.style.display = 'none'; };
+        el.appendChild(img);
 
         const accessLabel =
           biz.accessible === true
