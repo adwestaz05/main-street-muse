@@ -13,7 +13,10 @@ export default function AddBusiness() {
     lat: '42.4167',
     lng: '-90.4269',
     accessible: '',
+    hours: '',
+    accessibility_notes: '',
   });
+  const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -29,22 +32,44 @@ export default function AddBusiness() {
     const slug = slugify(form.name) || 'business-' + Date.now();
     const accessible = form.accessible === 'yes' ? true : form.accessible === 'no' ? false : null;
 
-    const { error: err } = await supabase.from('businesses').insert({
-      slug,
-      name: form.name,
-      description: form.description || null,
-      lat: parseFloat(form.lat),
-      lng: parseFloat(form.lng),
-      category: form.category,
-      special: form.special || null,
-      accessible,
-    });
+    const { data: inserted, error: err } = await supabase
+      .from('businesses')
+      .insert({
+        slug,
+        name: form.name,
+        description: form.description || null,
+        lat: parseFloat(form.lat),
+        lng: parseFloat(form.lng),
+        category: form.category,
+        special: form.special || null,
+        accessible,
+        hours: form.hours || null,
+        accessibility_notes: form.accessibility_notes || null,
+      })
+      .select('id')
+      .single();
 
-    setSaving(false);
-    if (err) {
-      setError(err.message);
+    if (err || !inserted) {
+      setSaving(false);
+      setError(err?.message || 'Could not save business');
       return;
     }
+
+    if (file) {
+      const ext = file.name.split('.').pop() || 'jpg';
+      const path = `${inserted.id}/${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from('business-photos').upload(path, file);
+      if (!upErr) {
+        const { data: pub } = supabase.storage.from('business-photos').getPublicUrl(path);
+        await supabase.from('business_photos').insert({
+          business_id: inserted.id,
+          url: pub.publicUrl,
+          is_primary: true,
+        });
+      }
+    }
+
+    setSaving(false);
     router.push('/');
   }
 
@@ -78,6 +103,10 @@ export default function AddBusiness() {
           Description<br />
           <textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} rows={3} style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }} />
         </label>
+        <label style={{ display: 'block', marginBottom: 12 }}>
+          Hours<br />
+          <input value={form.hours} onChange={e => setForm({ ...form, hours: e.target.value })} placeholder="e.g. 10am – 6pm" style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }} />
+        </label>
         <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
           <label style={{ flex: 1 }}>
             Latitude<br />
@@ -88,13 +117,21 @@ export default function AddBusiness() {
             <input value={form.lng} onChange={e => setForm({ ...form, lng: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }} />
           </label>
         </div>
-        <label style={{ display: 'block', marginBottom: 16 }}>
+        <label style={{ display: 'block', marginBottom: 12 }}>
           Accessible entrance?<br />
           <select value={form.accessible} onChange={e => setForm({ ...form, accessible: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }}>
             <option value="">Not reported</option>
             <option value="yes">Yes</option>
             <option value="no">Limited / No</option>
           </select>
+        </label>
+        <label style={{ display: 'block', marginBottom: 12 }}>
+          Accessibility notes<br />
+          <textarea value={form.accessibility_notes} onChange={e => setForm({ ...form, accessibility_notes: e.target.value })} rows={2} style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }} />
+        </label>
+        <label style={{ display: 'block', marginBottom: 16 }}>
+          Storefront photo<br />
+          <input type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] || null)} style={{ marginTop: 4 }} />
         </label>
         {error && <p style={{ color: 'crimson', fontSize: 14 }}>{error}</p>}
         <button disabled={saving} type="submit" style={{ background: '#1E4A3C', color: 'white', border: 'none', padding: '12px 20px', borderRadius: 8, cursor: 'pointer' }}>

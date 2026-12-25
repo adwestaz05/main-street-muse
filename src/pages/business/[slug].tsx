@@ -51,7 +51,7 @@ export default function BusinessPage() {
   }
 
   const accessLabel =
-    biz.accessible === true ? 'Accessible entrance' : biz.accessible === false ? 'Limited access' : 'Not reported';
+    biz.accessible === true ? '♿ Accessible entrance' : biz.accessible === false ? 'Limited access' : 'Accessibility not reported';
 
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', padding: 16 }}>
@@ -59,8 +59,10 @@ export default function BusinessPage() {
       {biz.photoUrl && (
         <img src={biz.photoUrl} alt={biz.name} style={{ width: '100%', height: 240, objectFit: 'cover', borderRadius: 12, margin: '12px 0' }} />
       )}
-      <h1 style={{ fontSize: 28, marginBottom: 4 }}>{biz.name}</h1>
-      <p style={{ color: '#555', marginBottom: 12 }}>{biz.description}</p>
+      <h1 style={{ fontSize: 28, marginBottom: 4 }}>
+        {biz.name} {biz.accessible === true && <span title="Accessible" style={{ fontSize: 22 }}>♿</span>}
+      </h1>
+      <p style={{ color: '#555', marginBottom: 12 }}>{biz.description || 'No description yet.'}</p>
       {biz.special && (
         <div style={{ background: '#F4EFE6', padding: 12, borderRadius: 8, marginBottom: 12, color: '#A3542F', fontWeight: 500 }}>
           Today’s special: {biz.special}
@@ -73,11 +75,14 @@ export default function BusinessPage() {
         <strong>Accessibility:</strong> {accessLabel}
         <p style={{ fontSize: 14, color: '#555', marginTop: 4 }}>{biz.accessibility_notes || 'No additional notes.'}</p>
       </div>
-      <div style={{ marginBottom: 16 }}>
-        <strong>Coupon:</strong> (coming soon)
+      <div style={{ marginBottom: 16, padding: 12, background: '#f8f8f8', borderRadius: 8 }}>
+        <strong>Coupon / Offer</strong>
+        <p style={{ fontSize: 14, color: '#555', margin: '6px 0' }}>
+          {biz.special ? biz.special : 'Show this page to the business for any posted special.'}
+        </p>
         <button
           onClick={() => setRedeemed(true)}
-          style={{ marginLeft: 12, background: redeemed ? '#888' : '#1E4A3C', color: 'white', border: 'none', padding: '8px 16px', borderRadius: 8, cursor: 'pointer' }}
+          style={{ background: redeemed ? '#888' : '#1E4A3C', color: 'white', border: 'none', padding: '8px 16px', borderRadius: 8, cursor: 'pointer' }}
         >
           {redeemed ? 'Marked redeemed' : 'Mark redeemed (business)'}
         </button>
