@@ -347,6 +347,7 @@ export default function Home() {
         <button type="button" onClick={locateMe} style={chip(!!userLoc)}>
           {locating ? 'Locating…' : '📍 Near me'}
         </button>
+        <Link href="/plan" style={{ ...chip(false), textDecoration: 'none' }}>✨ Plan my day</Link>
       </div>
       {userLoc && nearest.length > 0 && (
         <div style={{ position: 'absolute', left: 12, bottom: 28, zIndex: 10, background: 'rgba(255,255,255,0.97)', borderRadius: 12, boxShadow: '0 4px 14px rgba(0,0,0,0.25)', padding: '10px 12px', maxWidth: 'min(320px, 72vw)' }}>
