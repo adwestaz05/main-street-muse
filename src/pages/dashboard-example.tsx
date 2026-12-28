@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Link from 'next/link';
 import { LogoMark } from '../components/Logo';
 
@@ -21,7 +22,20 @@ const ROWS = [
   ['MSM-6H8S3F', 'Free cinnamon roll with any entrée', 'Expired', 'Dec 18', 'Dec 25'],
 ];
 
+const DAYS = [
+  { day: 'Mon Dec 22', views: 142, issued: 11, redeemed: 7, plans: 24 },
+  { day: 'Tue Dec 23', views: 168, issued: 13, redeemed: 9, plans: 29 },
+  { day: 'Wed Dec 24', views: 121, issued: 8, redeemed: 6, plans: 18 },
+  { day: 'Thu Dec 25', views: 64, issued: 3, redeemed: 2, plans: 9 },
+  { day: 'Fri Dec 26', views: 214, issued: 19, redeemed: 14, plans: 38 },
+  { day: 'Sat Dec 27', views: 286, issued: 24, redeemed: 17, plans: 52 },
+  { day: 'Sun Dec 28', views: 289, issued: 18, redeemed: 10, plans: 42 },
+];
+
 export default function DashboardExample() {
+  const [selDay, setSelDay] = useState<string | null>(null);
+  const [showSheet, setShowSheet] = useState(false);
+  const maxViews = Math.max(...DAYS.map((d) => d.views));
   function exportCsv() {
     const csv = ['Code,Offer,Status,Issued,Redeemed/Expires', ...ROWS.map((r) => r.join(','))].join('\n');
     const a = document.createElement('a');
@@ -53,11 +67,40 @@ export default function DashboardExample() {
         </div>
 
         <section style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 18, padding: 20, marginTop: 16 }}>
+          <h2 style={{ fontFamily: serif, color: NAVY, fontSize: 22, margin: '0 0 4px' }}>By day — tap a day for detail</h2>
+          <p style={{ color: SLATE, fontSize: 14, margin: '0 0 14px' }}>Last 7 days. Weekends are your money days: Saturday views run 2× a weekday.</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 8, alignItems: 'end' }}>
+            {DAYS.map((d) => (
+              <button key={d.day} type="button" onClick={() => setSelDay(selDay === d.day ? null : d.day)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontFamily: 'inherit' }}>
+                <div style={{ height: 110, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+                  <div style={{ width: '72%', height: `${Math.max(12, (d.views / maxViews) * 100)}%`, background: selDay === d.day ? COPPER : NAVY, borderRadius: '6px 6px 0 0' }} />
+                </div>
+                <div style={{ fontSize: 11, fontWeight: 800, color: selDay === d.day ? COPPER : SLATE, marginTop: 6 }}>{d.day.split(' ')[0]}</div>
+                <div style={{ fontSize: 11, color: SLATE }}>{d.views}</div>
+              </button>
+            ))}
+          </div>
+          {selDay && (() => { const d = DAYS.find((x) => x.day === selDay)!; return (
+            <div style={{ background: BG, borderRadius: 14, padding: 16, marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(120px,1fr))', gap: 12, textAlign: 'center' }}>
+              {[['Page views', d.views], ['Coupons issued', d.issued], ['Redeemed', d.redeemed], ['In day plans', d.plans]].map(([l, v]) => (
+                <div key={l as string}><div style={{ fontFamily: serif, fontSize: 26, color: NAVY }}>{v}</div><div style={{ fontSize: 12, color: SLATE, fontWeight: 700 }}>{l}</div></div>
+              ))}
+              <div style={{ gridColumn: '1 / -1', fontSize: 13, color: SLATE }}>{d.day} · redemption rate {d.issued ? Math.round((d.redeemed / d.issued) * 100) : 0}%</div>
+            </div> ); })()}
+        </section>
+
+        <section style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 18, padding: 20, marginTop: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-            <h2 style={{ fontFamily: serif, color: NAVY, fontSize: 22, margin: 0 }}>🎟️ Coupon activity</h2>
-            <button type="button" onClick={exportCsv} style={{ background: NAVY, color: 'white', border: 'none', padding: '11px 18px', borderRadius: 24, fontWeight: 800, cursor: 'pointer' }}>
-              ⬇ Export CSV (opens in Sheets/Excel)
+            <h2 style={{ fontFamily: serif, color: NAVY, fontSize: 22, margin: 0 }}>Coupon activity</h2>
+            <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" onClick={() => setShowSheet(true)} style={{ background: 'white', color: NAVY, border: `1.5px solid ${NAVY}`, padding: '10px 16px', borderRadius: 24, fontWeight: 800, cursor: 'pointer' }}>
+              View spreadsheet
             </button>
+            <button type="button" onClick={exportCsv} style={{ background: NAVY, color: 'white', border: 'none', padding: '11px 18px', borderRadius: 24, fontWeight: 800, cursor: 'pointer' }}>
+              Export CSV
+            </button>
+            </span>
           </div>
           <div style={{ overflowX: 'auto', marginTop: 14 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, minWidth: 560 }}>
@@ -80,6 +123,29 @@ export default function DashboardExample() {
             Export anytime for your books or your chamber report.
           </p>
         </section>
+        {showSheet && (
+          <div role="dialog" aria-label="View-only spreadsheet" style={{ position: 'fixed', inset: 0, background: 'rgba(16,26,46,0.6)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={() => setShowSheet(false)}>
+            <div style={{ background: 'white', borderRadius: 18, maxWidth: 760, width: '100%', maxHeight: '86vh', overflow: 'auto', padding: 20 }} onClick={(e) => e.stopPropagation()}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h3 style={{ fontFamily: serif, color: NAVY, margin: 0 }}>Your data — view only</h3>
+                <button type="button" onClick={() => setShowSheet(false)} aria-label="Close" style={{ background: BG, border: 'none', width: 36, height: 36, borderRadius: '50%', fontSize: 17, cursor: 'pointer' }}>✕</button>
+              </div>
+              <p style={{ color: SLATE, fontSize: 13 }}>Read-only so nothing can be changed by accident. Export CSV to work with it in Sheets or Excel.</p>
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 620, fontFamily: 'ui-monospace,monospace' }}>
+                  <thead><tr>{['', 'A · Day', 'B · Views', 'C · Issued', 'D · Redeemed', 'E · In plans'].map((h) => (
+                    <th key={h} style={{ background: BG, border: '1px solid #D5DEE8', padding: '7px 9px', textAlign: 'left', color: SLATE }}>{h}</th>))}</tr></thead>
+                  <tbody>{DAYS.map((d, i) => (
+                    <tr key={d.day}>
+                      <td style={{ background: BG, border: '1px solid #D5DEE8', padding: '7px 9px', color: SLATE, textAlign: 'center' }}>{i + 1}</td>
+                      {[d.day, d.views, d.issued, d.redeemed, d.plans].map((v, j) => (
+                        <td key={j} style={{ border: '1px solid #D5DEE8', padding: '7px 9px' }}>{v}</td>))}
+                    </tr>))}</tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
         <p style={{ textAlign: 'center', marginTop: 22 }}>
           <Link href="/pricing" style={{ color: COPPER, fontWeight: 800 }}>Get this dashboard with Premium →</Link>
         </p>
