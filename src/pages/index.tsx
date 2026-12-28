@@ -44,6 +44,18 @@ function safePhotoUrl(value: string | undefined): string {
 function safeTel(value: string): string { return value.replace(/[^+0-9]/g, ''); }
 function safeEmail(value: string): string | null { return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(value) ? value : null; }
 
+function distanceMeters(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const R = 6371000, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function formatDistance(m: number): string {
+  if (m < 160) return `${Math.round(m * 3.281)} ft`;
+  const mi = m / 1609.34;
+  return mi < 10 ? `${mi.toFixed(1)} mi` : `${Math.round(mi)} mi`;
+}
+
 const AMENITY_ICONS: { key: keyof Business; icon: string; label: string }[] = [
   { key: 'accessible', icon: '♿', label: 'Accessible' },
   { key: 'family_friendly', icon: '👪', label: 'Family friendly' },
@@ -61,6 +73,11 @@ export default function Home() {
   const mapRef = useRef<any>(null);
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [ready, setReady] = useState(false);
+  const [accessibleOnly, setAccessibleOnly] = useState(false);
+  const [userLoc, setUserLoc] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const markersRef = useRef<Record<string, { marker: any; el: HTMLDivElement; biz: Business }>>({});
+  const userMarkerRef = useRef<any>(null);
 
   const setDomStatus = (msg: string) => {
     if (statusRef.current) statusRef.current.innerText = msg;
@@ -226,10 +243,11 @@ export default function Home() {
 
       const popup = new mapboxgl.Popup({ offset: 36, maxWidth: '340px', closeButton: true }).setHTML(popupHtml);
 
-      new mapboxgl.Marker({ element: el, anchor: 'bottom' })
+      const marker = new mapboxgl.Marker({ element: el, anchor: 'bottom' })
         .setLngLat([biz.lng, biz.lat])
         .setPopup(popup)
         .addTo(map);
+      markersRef.current[biz.id] = { marker, el, biz };
     });
 
     const bounds = new mapboxgl.LngLatBounds();
@@ -240,6 +258,68 @@ export default function Home() {
     setDomStatus(`Main Street · ${businesses.length} businesses`);
   }, [ready, businesses]);
 
+  const shown = businesses.filter((b) => !accessibleOnly || b.accessible === true);
+  const nearest = userLoc
+    ? [...shown].map((b) => ({ biz: b, dist: distanceMeters(userLoc, b) })).sort((x, y) => x.dist - y.dist).slice(0, 5)
+    : [];
+
+  useEffect(() => {
+    Object.values(markersRef.current).forEach(({ el, biz }) => {
+      el.style.display = !accessibleOnly || biz.accessible === true ? '' : 'none';
+    });
+    if (businesses.length) {
+      setDomStatus(accessibleOnly
+        ? `♿ Accessible · ${shown.length} of ${businesses.length} businesses`
+        : `Main Street · ${businesses.length} businesses`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accessibleOnly, businesses, ready]);
+
+  function locateMe() {
+    if (!('geolocation' in navigator)) { setDomStatus('Location not available on this device'); return; }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setUserLoc(loc);
+        const map = mapRef.current;
+        const mapboxgl = (window as any).mapboxgl;
+        if (map && mapboxgl) {
+          if (userMarkerRef.current) userMarkerRef.current.remove();
+          const dot = document.createElement('div');
+          dot.style.cssText = 'width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid white;box-shadow:0 0 0 6px rgba(37,99,235,0.25)';
+          dot.setAttribute('aria-label', 'Your location');
+          userMarkerRef.current = new mapboxgl.Marker({ element: dot }).setLngLat([loc.lng, loc.lat]).addTo(map);
+          const distToMain = distanceMeters(loc, MAIN_STREET);
+          if (distToMain < 8000) {
+            map.flyTo({ center: [loc.lng, loc.lat], zoom: 17, pitch: 55 });
+            setDomStatus('You are here · nearest below');
+          } else {
+            setDomStatus(`You're ${formatDistance(distToMain)} from Galena Main Street`);
+          }
+        }
+      },
+      () => { setLocating(false); setDomStatus('Location permission denied — tap 📍 to retry'); },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  function focusBusiness(biz: Business) {
+    const entry = markersRef.current[biz.id];
+    const map = mapRef.current;
+    if (!entry || !map) return;
+    map.flyTo({ center: [biz.lng, biz.lat], zoom: 17.5, pitch: 55 });
+    entry.marker.togglePopup();
+  }
+
+  const chip = (active: boolean): React.CSSProperties => ({
+    background: active ? '#1E4A3C' : 'rgba(255,255,255,0.95)',
+    color: active ? 'white' : '#1E4A3C',
+    border: '1px solid #1E4A3C', padding: '8px 12px', borderRadius: 20,
+    fontSize: 13, fontWeight: 600, cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+  });
+
   return (
     <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
@@ -247,6 +327,26 @@ export default function Home() {
         Main Street Muse · Galena<br />
         <span ref={statusRef} style={{ fontSize: 12, color: '#555' }}>Starting…</span>
       </div>
+      <div style={{ position: 'absolute', top: 76, left: 12, display: 'flex', gap: 8, zIndex: 10 }}>
+        <button type="button" aria-pressed={accessibleOnly} onClick={() => setAccessibleOnly(!accessibleOnly)} style={chip(accessibleOnly)}>
+          ♿ Accessible only
+        </button>
+        <button type="button" onClick={locateMe} style={chip(!!userLoc)}>
+          {locating ? 'Locating…' : '📍 Near me'}
+        </button>
+      </div>
+      {userLoc && nearest.length > 0 && (
+        <div style={{ position: 'absolute', left: 12, bottom: 28, zIndex: 10, background: 'rgba(255,255,255,0.97)', borderRadius: 12, boxShadow: '0 4px 14px rgba(0,0,0,0.25)', padding: '10px 12px', maxWidth: 'min(320px, 72vw)' }}>
+          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Nearest to you{accessibleOnly ? ' · ♿' : ''}</div>
+          {nearest.map(({ biz, dist }) => (
+            <button key={biz.id} type="button" onClick={() => focusBusiness(biz)}
+              style={{ display: 'flex', justifyContent: 'space-between', gap: 12, width: '100%', background: 'none', border: 'none', borderTop: '1px solid #eee', padding: '7px 0', fontSize: 13, cursor: 'pointer', textAlign: 'left' }}>
+              <span>{biz.accessible === true ? '♿ ' : ''}{biz.name}</span>
+              <span style={{ color: '#666', whiteSpace: 'nowrap' }}>{formatDistance(dist)}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <Link
         href="/add"
         style={{
