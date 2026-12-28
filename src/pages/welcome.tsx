@@ -40,7 +40,7 @@ export default function Welcome() {
           </p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <Link href="/" style={{ background: GOLD, color: '#2E3440', textDecoration: 'none', padding: '14px 24px', borderRadius: 28, fontWeight: 800, fontSize: 16 }}>
-              🗺️ Explore Galena, IL
+              🗺️ Explore the map
             </Link>
             <Link href="/plan" style={{ background: 'rgba(255,255,255,0.14)', color: 'white', border: '1.5px solid white', textDecoration: 'none', padding: '14px 24px', borderRadius: 28, fontWeight: 700, fontSize: 16 }}>
               ✨ Plan my day
@@ -183,7 +183,7 @@ export default function Welcome() {
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}><LogoSeal size={72} /></div>
         <div style={{ fontFamily: serif, fontSize: 22, color: 'white' }}>Main Street Muse</div>
         <p style={{ lineHeight: 1.6, maxWidth: 520, margin: '8px auto' }}>
-          Small towns, beautifully easy to explore. Launching in Galena, Illinois — more main streets soon.
+          Small towns, beautifully easy to explore — one guide, many main streets.
         </p>
         <p style={{ fontSize: 14 }}>
           <Link href="/" style={{ color: GOLD }}>Map</Link> · <Link href="/plan" style={{ color: GOLD }}>Plan my day</Link> ·{' '}

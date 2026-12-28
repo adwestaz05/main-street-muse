@@ -40,14 +40,14 @@ const TIERS: Tier[] = [
   {
     name: 'Premium Plus', price: '$99.99', per: 'per month', promo: 'First 3 months — then $149.99/mo', featured: true,
     tagline: 'For anchors of Main Street who want to lead the town.',
-    cta: 'Talk to us', href: '/chamber',
+    cta: 'Talk to us', href: '/claim',
     features: [
       'Everything in Premium, plus:',
       'Featured placement in the day planner & town page',
       'Featured events on the town calendar',
-      'Seasonal special campaigns (holidays, festivals, slow Tuesdays)',
-      'Monthly foot-traffic & redemption report',
-      'Priority support and page updates done for you',
+      'Seasonal campaign templates you launch in minutes (holidays, festivals, slow Tuesdays)',
+      'Automated monthly foot-traffic & redemption report',
+      'Priority support + up to 2 done-for-you page updates a month',
       'First access to new towns as we expand',
     ],
   },
@@ -58,7 +58,7 @@ const COMPARE: [string, string, string, string][] = [
   ['Coupon QR specials', '✓', '✓ + controls', '✓ + campaigns'],
   ['Day planner inclusion', '✓', '✓', '★ Featured'],
   ['Mini-website (story, menu, photos)', '—', '✓', '✓'],
-  ['Self-edit from your phone', '—', '✓', '✓ + done-for-you'],
+  ['Self-edit from your phone', '—', '✓', '✓ + 2 updates/mo'],
   ['Gold premium marker', '—', '✓', '✓'],
   ['Reviews on your page', '—', '✓', '✓'],
   ['Redemption reporting', 'Town totals', 'Your counts', 'Monthly report'],
@@ -180,7 +180,6 @@ export default function Pricing() {
             <span className="no-print">
               <Link href="/welcome" style={{ color: BRICK, fontWeight: 700 }}>About</Link> ·{' '}
               <Link href="/town/galena" style={{ color: BRICK, fontWeight: 700 }}>Visit Galena</Link> ·{' '}
-              <Link href="/chamber" style={{ color: BRICK, fontWeight: 700 }}>Chamber partners</Link> ·{' '}
               <Link href="/add" style={{ color: BRICK, fontWeight: 700 }}>List free</Link>
             </span>
           </p>

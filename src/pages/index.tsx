@@ -363,7 +363,7 @@ export default function Home() {
             map.flyTo({ center: [loc.lng, loc.lat], zoom: 17, pitch: 55 });
             setDomStatus('You are here · nearest below');
           } else {
-            setDomStatus(`You're ${formatDistance(distToMain)} from Galena Main Street`);
+            setDomStatus(`You're ${formatDistance(distToMain)} from ${town.name} Main Street`);
           }
         }
       },

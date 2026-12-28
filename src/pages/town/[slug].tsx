@@ -87,7 +87,6 @@ export default function TownPage() {
             [`/services?town=${town.slug}`, '🔧', `${counts.services} local services`, 'Plumbers, mechanics, realtors…'],
             [`/churches?town=${town.slug}`, '⛪', `${counts.churches} churches`, 'Worship & community'],
             [`/plan?town=${town.slug}`, '✨', 'Plan my day', 'A walkable itinerary'],
-            [`/chamber?town=${town.slug}`, '🤝', 'Chamber of Commerce', 'Partners & referrals'],
           ].map(([href, icon, title, sub]) => (
             <Link key={href} href={href} style={{ textDecoration: 'none', color: 'inherit' }}>
               <div style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, height: '100%', boxSizing: 'border-box' }}>

@@ -13,8 +13,8 @@ export default function App({ Component, pageProps }: AppProps) {
   return (
     <>
       <Head>
-        <title>Main Street Muse — Galena, IL</title>
-        <meta name="description" content="Explore Galena's Main Street: shops, coupon specials, history, accessibility, and a day planner." />
+        <title>Main Street Muse — Small towns, beautifully easy to explore</title>
+        <meta name="description" content="Explore small-town main streets: shops, coupon specials, history, accessibility, and a day planner." />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#1B2A4A" />
         <link rel="manifest" href="/manifest.webmanifest" />
