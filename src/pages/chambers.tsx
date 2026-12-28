@@ -1,0 +1,67 @@
+import Link from 'next/link';
+import { LogoSeal } from '../components/Logo';
+
+const NAVY = '#1B2A4A', DEEP = '#101A2E', COPPER = '#C0682F', BRASS = '#C9973F', BG = '#F2F5F8', SLATE = '#3D4A5C';
+const serif = "Georgia, 'Times New Roman', serif";
+
+const BENEFITS = [
+  { icon: '🗺️', title: 'A visitor guide your town deserves', body: 'Interactive map with real shop photos, a talk-to-it day planner, historic markers, events, churches, and services — free for visitors, no app download, works on any phone.' },
+  { icon: '📈', title: 'Numbers you can report', body: 'QR coupons redeemed in-store give you countable foot traffic — real numbers for your board, your city, and your grant reports, not impressions.' },
+  { icon: '🏪', title: 'Member value you can point to', body: 'Every member lists free forever. Shops without websites get a premium mini-website they control. Churches and nonprofits always free.' },
+  { icon: '♿', title: 'Accessible by design', body: 'Step-free filtering and accessible-only planning — a guide every visitor can use, including the ones other guides forget.' },
+  { icon: '🤝', title: 'Founding-town partnership', body: 'We seed your town, verify listings by hand, and keep events current weekly. You introduce us to members — we do the work.' },
+  { icon: '💵', title: '$50 finder’s fee, every time', body: 'For every business you refer that becomes a paying Premium member, your chamber earns a $50 finder’s fee. Your recommendation pays your organization back.' },
+];
+
+export default function Chambers() {
+  return (
+    <div style={{ background: BG, minHeight: '100vh', fontFamily: 'system-ui,-apple-system,sans-serif', color: '#2E3440' }}>
+      <header style={{ background: `linear-gradient(135deg,${DEEP},${NAVY})`, color: 'white', padding: '44px 20px 38px', textAlign: 'center', borderBottom: `3px solid ${BRASS}` }}>
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}><LogoSeal size={76} /></div>
+        <p style={{ letterSpacing: 3, fontSize: 12, fontWeight: 800, color: '#FFD9A8', margin: '0 0 8px' }}>FOR CHAMBERS & ECONOMIC DEVELOPMENT</p>
+        <h1 style={{ fontFamily: serif, fontSize: 38, lineHeight: 1.15, margin: '0 auto 12px', maxWidth: 640 }}>Your town, beautifully easy to explore.</h1>
+        <p style={{ color: '#D7E1EE', lineHeight: 1.65, maxWidth: 600, margin: '0 auto 22px', fontSize: 17 }}>
+          Main Street Muse is a free visitor guide built for small towns — and a measurable foot-traffic engine for the shops on your main street. No cost to your chamber. Ever.
+        </p>
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <Link href="/welcome" style={{ background: BRASS, color: '#2E3440', textDecoration: 'none', padding: '14px 26px', borderRadius: 28, fontWeight: 900 }}>See a live town guide</Link>
+          <Link href="/contact" style={{ background: 'transparent', color: 'white', border: '2px solid #8FA5C0', textDecoration: 'none', padding: '12px 24px', borderRadius: 28, fontWeight: 800 }}>Book a 15-minute walkthrough</Link>
+        </div>
+      </header>
+
+      <main style={{ maxWidth: 980, margin: '0 auto', padding: '34px 20px 10px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(270px,1fr))', gap: 16 }}>
+          {BENEFITS.map((b) => (
+            <section key={b.title} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 18, padding: 22, display: 'flex', flexDirection: 'column' }}>
+              <div style={{ fontSize: 30, marginBottom: 8 }}>{b.icon}</div>
+              <h2 style={{ fontFamily: serif, color: NAVY, fontSize: 21, margin: '0 0 8px' }}>{b.title}</h2>
+              <p style={{ color: SLATE, lineHeight: 1.65, margin: 0 }}>{b.body}</p>
+            </section>
+          ))}
+        </div>
+
+        <section style={{ background: NAVY, color: 'white', borderRadius: 20, padding: '30px 26px', margin: '26px 0', textAlign: 'center' }}>
+          <h2 style={{ fontFamily: serif, fontSize: 28, margin: '0 0 10px' }}>How the partnership works</h2>
+          <p style={{ color: '#D7E1EE', lineHeight: 1.7, maxWidth: 680, margin: '0 auto 18px' }}>
+            1. We build your town guide and seed verified listings. &nbsp;2. You link to it from your visitor page and introduce member shops. &nbsp;3. Visitors plan days and redeem coupons in-store. &nbsp;4. You get redemption numbers — and a $50 finder’s fee for every referred shop that goes Premium.
+          </p>
+          <Link href="/pricing" style={{ color: '#FFD9A8', fontWeight: 800 }}>See what shops pay (free listing forever) →</Link>
+        </section>
+
+        <section style={{ textAlign: 'center', padding: '6px 0 36px' }}>
+          <h2 style={{ fontFamily: serif, color: NAVY, fontSize: 26, margin: '0 0 8px' }}>Founding towns are onboarding now</h2>
+          <p style={{ color: SLATE, lineHeight: 1.65, maxWidth: 560, margin: '0 auto 18px' }}>Galena, Illinois · Fredericksburg, Texas · Cottonwood, Arizona — and room for yours. A person answers, usually our founder.</p>
+          <Link href="/contact" style={{ background: COPPER, color: 'white', textDecoration: 'none', padding: '14px 28px', borderRadius: 28, fontWeight: 900, display: 'inline-block' }}>Bring Main Street Muse to your town</Link>
+        </section>
+      </main>
+
+      <footer style={{ background: DEEP, color: '#B9C7D8', padding: '26px 20px', textAlign: 'center', fontSize: 14 }}>
+        <p style={{ margin: 0 }}>
+          <Link href="/welcome" style={{ color: '#FFD9A8' }}>Home</Link> · <Link href="/about" style={{ color: '#FFD9A8' }}>About</Link> ·{' '}
+          <Link href="/pricing" style={{ color: '#FFD9A8' }}>Pricing</Link> · <Link href="/contact" style={{ color: '#FFD9A8' }}>Contact</Link> ·{' '}
+          <Link href="/privacy" style={{ color: '#FFD9A8' }}>Privacy</Link> · <Link href="/terms" style={{ color: '#FFD9A8' }}>Terms</Link>
+        </p>
+      </footer>
+    </div>
+  );
+}
