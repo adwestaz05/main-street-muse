@@ -330,15 +330,16 @@ export default function Home() {
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', `Historic site: ${h.name}`);
       const popup = new mapboxgl.Popup({ offset: 26, maxWidth: '320px' }).setHTML(`
-        <div style="font-family:system-ui,-apple-system,sans-serif;width:280px;margin:-10px">
-          ${h.photo ? `<img src="${h.photo}" style="width:100%;height:150px;object-fit:cover;border-radius:12px 12px 0 0" alt="${h.name}" />` : ''}
-          <div style="padding:12px 14px 14px">
-          <div style="font-size:12px;font-weight:700;color:#C0682F;letter-spacing:1px">🏛️ HISTORIC · ${h.year}</div>
-          <strong style="font-size:17px;display:block;margin-top:2px">${h.name}</strong>
-          <div style="font-size:13px;color:#666">${h.address}</div>
-          <p style="font-size:14px;line-height:1.5;color:#333;margin:8px 0">${h.blurb}</p>
-          <a href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}" target="_blank" rel="noopener noreferrer"
-             style="display:block;text-align:center;background:#C0682F;color:white;text-decoration:none;padding:11px 14px;border-radius:24px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(192,104,47,0.4)">🧭 Directions</a>
+        <div style="font-family:Georgia,'Times New Roman',serif;width:284px;margin:-10px;background:linear-gradient(180deg,#F7F0DC,#EFE3C4);border:3px double #8A6D3B;border-radius:6px;box-shadow:inset 0 0 24px rgba(138,109,59,0.25)">
+          ${h.photo ? `<img src="${h.photo}" style="width:100%;height:140px;object-fit:cover;display:block;filter:sepia(0.55) contrast(1.05) brightness(0.97);border-bottom:2px solid #8A6D3B" alt="${h.name}" />` : ''}
+          <div style="padding:12px 16px 14px;text-align:center">
+            <div style="font-size:10.5px;font-weight:700;color:#8A6D3B;letter-spacing:3px">✦ HISTORIC MARKER ✦</div>
+            <strong style="font-size:19px;display:block;margin-top:4px;color:#2E2417;line-height:1.2">${h.name}</strong>
+            <div style="font-size:12px;color:#6B5836;font-style:italic;margin-top:3px">Erected ${h.year} · ${h.address}</div>
+            <div style="border-top:1px solid #B49B62;border-bottom:1px solid #B49B62;height:3px;margin:10px 24px"></div>
+            <p style="font-size:13.5px;line-height:1.55;color:#3D3222;margin:0;text-align:justify">${h.blurb}</p>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}" target="_blank" rel="noopener noreferrer"
+               style="display:block;margin-top:12px;background:#4A3A22;color:#F7F0DC;text-decoration:none;padding:10px 14px;border-radius:4px;font-size:13px;font-weight:700;letter-spacing:1.5px;border:1px solid #8A6D3B">🧭 DIRECTIONS</a>
           </div>
         </div>`);
       const marker = new mapboxgl.Marker({ element: el }).setLngLat([h.lng, h.lat]).setPopup(popup).addTo(map);
