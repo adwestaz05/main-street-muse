@@ -3,90 +3,142 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
 
+const AMENITIES: [string, string][] = [
+  ['accessible', '♿ Accessible entrance'], ['family_friendly', '👪 Family friendly'],
+  ['vegetarian', '🥗 Vegetarian'], ['gluten_free', '🌾 Gluten free'],
+  ['alcohol', '🍺 Serves alcohol'], ['happy_hour', '🍻 Happy hour'],
+  ['music', '🎵 Live music'], ['dancing', '💃 Dancing'],
+];
+const SAMPLE_MENU = [
+  { section: 'Favorites', name: 'House Special', description: 'Your signature item, described in your words.', price: '$12' },
+  { section: 'Favorites', name: 'Seasonal Offering', description: 'Rotate specials whenever you like — you edit this page.', price: '$9' },
+  { section: 'More', name: 'Gift Cards & Merch', description: 'List products, services, or experiences here.', price: 'From $25' },
+];
+
 export default function BusinessPage() {
   const router = useRouter();
-  const { slug } = router.query;
+  const { slug, preview } = router.query;
   const [biz, setBiz] = useState<any>(null);
+  const [photos, setPhotos] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [redeemed, setRedeemed] = useState(false);
+  const [shared, setShared] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
-
-    async function load() {
-      const { data, error } = await supabase
-        .from('businesses')
-        .select('*')
-        .eq('slug', slug)
-        .single();
-
-      if (error || !data || data.approved === false) {
-        setBiz(null);
-        setLoading(false);
-        return;
-      }
-
-      const { data: photos } = await supabase
-        .from('business_photos')
-        .select('url')
-        .eq('business_id', data.id)
-        .eq('is_primary', true)
-        .limit(1);
-
-      const rawPhoto = photos?.[0]?.url; const photoUrl = rawPhoto && /^https:\/\//.test(rawPhoto) ? rawPhoto : undefined;
-      setBiz({ ...data, photoUrl });
+    (async () => {
+      const { data, error } = await supabase.from('businesses').select('*').eq('slug', slug).single();
+      if (error || !data || data.approved === false) { setBiz(null); setLoading(false); return; }
+      const { data: rows } = await supabase.from('business_photos').select('url,is_primary').eq('business_id', data.id);
+      const urls = (rows || []).filter((r: any) => /^https:\/\//.test(r.url || ''))
+        .sort((a: any, b: any) => Number(b.is_primary) - Number(a.is_primary)).map((r: any) => r.url);
+      setPhotos(urls);
+      setBiz(data);
       setLoading(false);
-    }
-    load();
+    })();
   }, [slug]);
 
   if (loading) return <div style={{ padding: 24 }}>Loading…</div>;
+  if (!biz) return (<div style={{ padding: 24 }}><p>Business not found.</p><Link href="/">← Back to map</Link></div>);
 
-  if (!biz) {
-    return (
-      <div style={{ padding: 24 }}>
-        <p>Business not found.</p>
-        <Link href="/">← Back to map</Link>
-      </div>
-    );
+  const premium = biz.tier === 'premium' || preview === 'premium';
+  const hero = photos[0];
+  const menu = Array.isArray(biz.menu_items) && biz.menu_items.length ? biz.menu_items : (preview === 'premium' ? SAMPLE_MENU : []);
+  const sections: string[] = Array.from(new Set<string>(menu.map((m: any) => m.section || 'Menu')));
+  const website = biz.website && /^https:\/\//.test(biz.website) ? biz.website : null;
+  const accessLabel = biz.accessible === true ? '♿ Accessible entrance' : biz.accessible === false ? 'Limited access' : 'Accessibility not reported';
+  const btn: React.CSSProperties = { display: 'inline-block', background: '#1E4A3C', color: 'white', textDecoration: 'none', padding: '10px 16px', borderRadius: 24, fontSize: 14, fontWeight: 600, border: 'none', cursor: 'pointer' };
+  const card: React.CSSProperties = { background: 'white', border: '1px solid #e7e0d2', borderRadius: 14, padding: 16, marginBottom: 14 };
+
+  async function share() {
+    const url = window.location.href.split('?')[0];
+    try {
+      if (navigator.share) await navigator.share({ title: biz.name, url });
+      else { await navigator.clipboard.writeText(url); setShared(true); }
+    } catch { /* user cancelled */ }
   }
 
-  const accessLabel =
-    biz.accessible === true ? '♿ Accessible entrance' : biz.accessible === false ? 'Limited access' : 'Accessibility not reported';
-
   return (
-    <div style={{ maxWidth: 640, margin: '0 auto', padding: 16 }}>
-      <Link href="/" style={{ color: '#1E4A3C', fontSize: 14 }}>← Back to map</Link>
-      {biz.photoUrl && (
-        <img src={biz.photoUrl} alt={biz.name} style={{ width: '100%', height: 240, objectFit: 'cover', borderRadius: 12, margin: '12px 0' }} />
-      )}
-      <h1 style={{ fontSize: 28, marginBottom: 4 }}>
-        {biz.name} {biz.accessible === true && <span title="Accessible" style={{ fontSize: 22 }}>♿</span>}
-      </h1>
-      <p style={{ color: '#555', marginBottom: 12 }}>{biz.description || 'No description yet.'}</p>
-      {biz.special && (
-        <div style={{ background: '#F4EFE6', padding: 12, borderRadius: 8, marginBottom: 12, color: '#A3542F', fontWeight: 500 }}>
-          Today’s special: {biz.special}
+    <div style={{ background: '#faf7f0', minHeight: '100vh' }}>
+      <div style={{ maxWidth: 720, margin: '0 auto', padding: 16 }}>
+        <Link href="/" style={{ color: '#1E4A3C', fontSize: 14 }}>← Back to map</Link>
+        {preview === 'premium' && biz.tier !== 'premium' && (
+          <div style={{ background: '#1E4A3C', color: 'white', borderRadius: 10, padding: '10px 14px', margin: '12px 0', fontSize: 14 }}>
+            Preview: this is how the <strong>Premium page</strong> looks — a full mini-website for shops without one.
+          </div>
+        )}
+        {hero && <img src={hero} alt={biz.name} style={{ width: '100%', height: premium ? 320 : 240, objectFit: 'cover', borderRadius: 16, margin: '12px 0' }} />}
+        <h1 style={{ fontSize: 32, margin: '4px 0' }}>{biz.name} {biz.accessible === true && <span title="Accessible" style={{ fontSize: 22 }}>♿</span>}</h1>
+        <p style={{ color: '#666', margin: '0 0 12px' }}>{biz.category || 'Local business'} · Galena, IL{premium ? ' · ★ Premium page' : ''}</p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
+          {biz.phone && <a href={`tel:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={btn}>📞 Call</a>}
+          <a href={`https://www.google.com/maps/dir/?api=1&destination=${biz.lat},${biz.lng}`} target="_blank" rel="noopener noreferrer" style={btn}>🧭 Directions</a>
+          {website && <a href={website} target="_blank" rel="noopener noreferrer" style={btn}>🌐 Website</a>}
+          <button type="button" onClick={share} style={{ ...btn, background: 'white', color: '#1E4A3C', border: '1px solid #1E4A3C' }}>{shared ? 'Link copied ✓' : 'Share'}</button>
         </div>
-      )}
-      <div style={{ marginBottom: 12 }}>
-        <strong>Hours:</strong> {biz.hours || 'Not listed'}
-      </div>
-      <div style={{ marginBottom: 16 }}>
-        <strong>Accessibility:</strong> {accessLabel}
-        <p style={{ fontSize: 14, color: '#555', marginTop: 4 }}>{biz.accessibility_notes || 'No additional notes.'}</p>
-      </div>
-      <div style={{ marginBottom: 16, padding: 12, background: '#f8f8f8', borderRadius: 8 }}>
-        <strong>Coupon / Offer</strong>
-        <p style={{ fontSize: 14, color: '#555', margin: '6px 0' }}>
-          {biz.special ? biz.special : 'Show this page to the business for any posted special.'}
-        </p>
-        <button
-          onClick={() => setRedeemed(true)}
-          style={{ background: redeemed ? '#888' : '#1E4A3C', color: 'white', border: 'none', padding: '8px 16px', borderRadius: 8, cursor: 'pointer' }}
-        >
-          {redeemed ? 'Marked redeemed' : 'Mark redeemed (business)'}
-        </button>
+
+        {biz.special && (
+          <div style={{ ...card, background: '#F4EFE6', color: '#A3542F' }}>
+            <strong>Today’s special:</strong> {biz.special}
+            <div style={{ marginTop: 10 }}>
+              <button type="button" onClick={() => setRedeemed(true)} style={{ ...btn, background: redeemed ? '#888' : '#A3542F' }}>
+                {redeemed ? 'Marked redeemed ✓' : 'Mark redeemed (business)'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div style={card}>
+          <h2 style={{ marginTop: 0, fontSize: 20 }}>{premium ? 'Our story' : 'About'}</h2>
+          <p style={{ color: '#444', lineHeight: 1.55 }}>{biz.story || biz.description || 'No description yet.'}</p>
+          <p><strong>Hours:</strong> {biz.hours || 'Not listed'}</p>
+          <p><strong>Accessibility:</strong> {accessLabel}</p>
+          {biz.accessibility_notes && <p style={{ color: '#555', fontSize: 14 }}>{biz.accessibility_notes}</p>}
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {AMENITIES.filter(([k]) => biz[k] === true).map(([, label]) => (
+              <span key={label} style={{ background: '#eef4f0', borderRadius: 16, padding: '4px 10px', fontSize: 13 }}>{label}</span>
+            ))}
+          </div>
+        </div>
+
+        {premium && menu.length > 0 && (
+          <div style={card}>
+            <h2 style={{ marginTop: 0, fontSize: 20 }}>{['Restaurant', 'Cafe', 'Winery'].includes(biz.category) ? 'Menu' : 'Offerings'}</h2>
+            {sections.map((sec: string) => (
+              <div key={sec}>
+                <h3 style={{ color: '#A3542F', marginBottom: 4 }}>{sec}</h3>
+                {menu.filter((m: any) => (m.section || 'Menu') === sec).map((m: any, i: number) => (
+                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '8px 0', borderTop: '1px solid #f0ead9' }}>
+                    <div><strong>{m.name}</strong>{m.description && <div style={{ color: '#666', fontSize: 14 }}>{m.description}</div>}</div>
+                    {m.price && <div style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{m.price}</div>}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {premium && photos.length > 1 && (
+          <div style={card}>
+            <h2 style={{ marginTop: 0, fontSize: 20 }}>Photos</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: 8 }}>
+              {photos.map((u) => <img key={u} src={u} alt={biz.name} style={{ width: '100%', height: 140, objectFit: 'cover', borderRadius: 10 }} />)}
+            </div>
+          </div>
+        )}
+
+        {!premium && (
+          <div style={{ ...card, background: '#1E4A3C', color: 'white' }}>
+            <h2 style={{ marginTop: 0, fontSize: 20 }}>Own {biz.name}? This page could be your website.</h2>
+            <p style={{ lineHeight: 1.55 }}>Premium pages include your story, photo gallery, menu or offerings, specials, and an edit link so you can update it yourself — no website needed. <Link href={`/business/${biz.slug}?preview=premium`} style={{ color: '#ffd9a8' }}>See the premium preview →</Link></p>
+            <Link href={`/claim?slug=${encodeURIComponent(biz.slug)}`} style={{ ...btn, background: 'white', color: '#1E4A3C' }}>Claim this page</Link>
+          </div>
+        )}
+        {premium && (
+          <p style={{ color: '#888', fontSize: 13, textAlign: 'center' }}>
+            Page by Main Street Muse · <Link href={`/edit/${biz.slug}`} style={{ color: '#1E4A3C' }}>Owner? Edit your page</Link>
+          </p>
+        )}
       </div>
     </div>
   );

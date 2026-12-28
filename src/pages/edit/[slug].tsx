@@ -1,0 +1,92 @@
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
+import Link from 'next/link';
+import { supabase } from '../../lib/supabase';
+
+type Item = { section: string; name: string; description: string; price: string };
+const input: React.CSSProperties = { width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginTop: 4, boxSizing: 'border-box' };
+const label: React.CSSProperties = { display: 'block', marginBottom: 12, fontSize: 14, fontWeight: 600 };
+
+export default function EditBusiness() {
+  const router = useRouter();
+  const { slug } = router.query;
+  const [name, setName] = useState('');
+  const [form, setForm] = useState<any>({});
+  const [menu, setMenu] = useState<Item[]>([]);
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [token, setToken] = useState('');
+  const [msg, setMsg] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!slug) return;
+    (async () => {
+      const { data } = await supabase.from('businesses').select('*').eq('slug', slug).single();
+      if (!data) { setMsg('Business not found.'); return; }
+      setName(data.name);
+      setForm({ description: data.description || '', story: data.story || '', special: data.special || '',
+        hours: data.hours || '', phone: data.phone || '', email: data.email || '', website: data.website || '',
+        accessibility_notes: data.accessibility_notes || '', accessible: data.accessible === true });
+      setMenu(Array.isArray(data.menu_items) ? data.menu_items : []);
+    })();
+  }, [slug]);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!token.trim()) { setMsg('Enter your owner edit code — it was sent when your premium page was set up.'); return; }
+    if (form.website && !/^https:\/\//.test(form.website)) { setMsg('Website must start with https://'); return; }
+    if (photoUrl && !/^https:\/\//.test(photoUrl)) { setMsg('Photo link must start with https://'); return; }
+    setSaving(true); setMsg('');
+    const fields = { ...form, menu_items: menu.filter((m) => m.name.trim()), photo_url: photoUrl || null };
+    const { data, error } = await supabase.rpc('update_business_page', { p_slug: slug, p_token: token.trim(), p_fields: fields });
+    setSaving(false);
+    if (error) setMsg('Could not save yet — premium editing may not be activated for this page. Contact Main Street Muse.');
+    else if (data !== true) setMsg('That edit code did not match this page. Check it and try again.');
+    else { setMsg('Saved ✓ Your page is updated.'); setPhotoUrl(''); }
+  }
+
+  const setItem = (i: number, k: keyof Item, v: string) => setMenu(menu.map((m, j) => (j === i ? { ...m, [k]: v } : m)));
+
+  return (
+    <div style={{ maxWidth: 640, margin: '0 auto', padding: 16 }}>
+      <Link href={slug ? `/business/${slug}` : '/'} style={{ color: '#1E4A3C', fontSize: 14 }}>← View page</Link>
+      <h1 style={{ fontSize: 26 }}>Edit {name || 'your page'}</h1>
+      <p style={{ color: '#555' }}>Premium owners: update your story, specials, menu/offerings, and photos. Changes go live when you save.</p>
+      <form onSubmit={save}>
+        <label style={label}>Owner edit code *<input type="password" value={token} onChange={(e) => setToken(e.target.value)} style={input} autoComplete="off" /></label>
+        <label style={label}>Short description<textarea rows={2} value={form.description || ''} onChange={(e) => setForm({ ...form, description: e.target.value })} style={input} /></label>
+        <label style={label}>Our story<textarea rows={5} value={form.story || ''} onChange={(e) => setForm({ ...form, story: e.target.value })} style={input} placeholder="Tell visitors who you are, how long you've been on Main Street, what you're known for…" /></label>
+        <label style={label}>Today’s special<input value={form.special || ''} onChange={(e) => setForm({ ...form, special: e.target.value })} style={input} /></label>
+        <label style={label}>Hours<input value={form.hours || ''} onChange={(e) => setForm({ ...form, hours: e.target.value })} style={input} placeholder="e.g. Mon–Sat 10am–6pm, Sun 11am–4pm" /></label>
+        <label style={label}>Phone<input value={form.phone || ''} onChange={(e) => setForm({ ...form, phone: e.target.value })} style={input} /></label>
+        <label style={label}>Email<input type="email" value={form.email || ''} onChange={(e) => setForm({ ...form, email: e.target.value })} style={input} /></label>
+        <label style={label}>Website (if you have one)<input value={form.website || ''} onChange={(e) => setForm({ ...form, website: e.target.value })} style={input} placeholder="https://" /></label>
+        <label style={{ ...label, fontWeight: 400 }}><input type="checkbox" checked={!!form.accessible} onChange={(e) => setForm({ ...form, accessible: e.target.checked })} /> ♿ Accessible entrance</label>
+        <label style={label}>Accessibility notes<textarea rows={2} value={form.accessibility_notes || ''} onChange={(e) => setForm({ ...form, accessibility_notes: e.target.value })} style={input} placeholder="Step-free entry, accessible restroom, parking…" /></label>
+
+        <h2 style={{ fontSize: 20 }}>Menu / offerings</h2>
+        {menu.map((m, i) => (
+          <div key={i} style={{ border: '1px solid #e7e0d2', borderRadius: 10, padding: 10, marginBottom: 10 }}>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <input placeholder="Section (e.g. Favorites)" value={m.section} onChange={(e) => setItem(i, 'section', e.target.value)} style={input} />
+              <input placeholder="Price" value={m.price} onChange={(e) => setItem(i, 'price', e.target.value)} style={{ ...input, maxWidth: 110 }} />
+            </div>
+            <input placeholder="Item name *" value={m.name} onChange={(e) => setItem(i, 'name', e.target.value)} style={input} />
+            <input placeholder="Description" value={m.description} onChange={(e) => setItem(i, 'description', e.target.value)} style={input} />
+            <button type="button" onClick={() => setMenu(menu.filter((_, j) => j !== i))} style={{ marginTop: 6, background: 'none', border: 'none', color: '#b00', cursor: 'pointer' }}>Remove item</button>
+          </div>
+        ))}
+        <button type="button" onClick={() => setMenu([...menu, { section: '', name: '', description: '', price: '' }])}
+          style={{ background: 'white', border: '1px solid #1E4A3C', color: '#1E4A3C', padding: '9px 14px', borderRadius: 20, fontWeight: 600, cursor: 'pointer', marginBottom: 16 }}>
+          + Add menu item
+        </button>
+
+        <label style={label}>Add a photo (paste an https photo link)<input value={photoUrl} onChange={(e) => setPhotoUrl(e.target.value)} style={input} placeholder="https://…" /></label>
+        {msg && <p style={{ color: msg.startsWith('Saved') ? '#1E4A3C' : '#b00' }}>{msg}</p>}
+        <button disabled={saving} type="submit" style={{ background: '#1E4A3C', color: 'white', border: 'none', padding: '13px 22px', borderRadius: 24, fontWeight: 700, cursor: 'pointer' }}>
+          {saving ? 'Saving…' : 'Save my page'}
+        </button>
+      </form>
+    </div>
+  );
+}
