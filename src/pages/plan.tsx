@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
+import { townFromUrl } from '../lib/towns';
 
 // Smart day planner: builds a timed, walkable itinerary from live Main Street
 // data (hours, specials/coupons, accessibility, distance). Runs free in the
@@ -48,6 +49,7 @@ const fmt = (min: number) => {
 };
 
 export default function Plan() {
+  const [town] = useState(() => townFromUrl());
   const [bizs, setBizs] = useState<Biz[]>([]);
   const [start, setStart] = useState('10:00');
   const [hoursAvail, setHoursAvail] = useState(4);
@@ -59,7 +61,7 @@ export default function Plan() {
 
   useEffect(() => {
     supabase.from('businesses').select('*').then(({ data }) => {
-      setBizs(((data as Biz[]) || []).filter((b: any) => b.approved !== false));
+      setBizs(((data as Biz[]) || []).filter((b: any) => b.approved !== false && (b.town || 'galena') === town.slug));
     });
   }, []);
 
@@ -123,11 +125,11 @@ export default function Plan() {
   const coupons = stops.filter((s) => s.biz.special && s.biz.coupon_enabled !== false).length;
 
   async function sharePlan() {
-    const text = `My Galena Main Street plan:\n` + stops.map((s) =>
+    const text = `My ${town.name} Main Street plan:\n` + stops.map((s) =>
       `${fmt(s.start)} ${s.biz.name}${s.biz.special ? ` — ${s.biz.special}` : ''}`).join('\n') +
       `\nPlanned with Main Street Muse`;
     try {
-      if (navigator.share) await navigator.share({ title: 'My Galena day plan', text });
+      if (navigator.share) await navigator.share({ title: `My ${town.name} day plan`, text });
       else { await navigator.clipboard.writeText(text); setCopied(true); }
     } catch { /* cancelled */ }
   }
@@ -143,7 +145,7 @@ export default function Plan() {
     <div style={{ background: '#faf7f0', minHeight: '100vh' }}>
       <div style={{ maxWidth: 640, margin: '0 auto', padding: 16 }}>
         <Link href="/" style={{ color: '#1E4A3C', fontSize: 14 }}>← Back to map</Link>
-        <h1 style={{ fontSize: 30, margin: '10px 0 4px' }}>✨ Plan my Galena day</h1>
+        <h1 style={{ fontSize: 30, margin: '10px 0 4px' }}>✨ Plan my {town.name} day</h1>
         <p style={{ color: '#555', lineHeight: 1.55, marginTop: 0 }}>
           Tell us your time, interests, and budget — we build a walkable Main Street
           itinerary around opening hours, coupon specials, and accessibility.

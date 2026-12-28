@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
+import { LogoLockup } from '../components/Logo';
+import { townFromUrl, TOWNS } from '../lib/towns';
 
-const MAIN_STREET = { lng: -90.4290, lat: 42.4167 };
+
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
 
 interface Business {
@@ -69,23 +71,10 @@ const AMENITY_ICONS: { key: keyof Business; icon: string; label: string }[] = [
 ];
 
 
-// Galena historic sites (facts/addresses cross-checked 2026-12-27; coords via OpenStreetMap)
-const HISTORY: { name: string; year: string; lat: number; lng: number; address: string; blurb: string }[] = [
-  { name: 'Dowling House', year: '1826', lat: 42.4171047, lng: -90.4269886, address: '220 Diagonal St',
-    blurb: "Galena's oldest building — a limestone trading post and miner's home from the lead-boom days." },
-  { name: 'Old Market House', year: '1845', lat: 42.4157466, lng: -90.4273898, address: '123 N Commerce St',
-    blurb: 'One of the Midwest\'s oldest market houses: farmers sold produce here, city offices sat upstairs, and the basement was the jail.' },
-  { name: 'DeSoto House Hotel', year: '1855', lat: 42.4146594, lng: -90.4297195, address: '230 S Main St',
-    blurb: "Illinois' oldest operating hotel. Lincoln and Douglas spoke from its balcony; Grant ran his 1868 presidential campaign from rooms 209 and 211." },
-  { name: 'Galena History Museum', year: '1858', lat: 42.4155656, lng: -90.4303199, address: '211 S Bench St',
-    blurb: 'Merchant Daniel Barrows\' Italianate mansion, now the Galena & U.S. Grant Museum — lead mining, the Civil War, and nine generals from one small town.' },
-  { name: 'Ulysses S. Grant Home', year: '1860', lat: 42.4112570, lng: -90.4243948, address: '500 Bouthillier St',
-    blurb: 'Galena citizens gave this Italianate home to General Grant in 1865 when he returned from the Civil War; preserved as a state historic site.' },
-  { name: 'Elihu B. Washburne House', year: '1843', lat: 42.4105051, lng: -90.4271103, address: '908 Third St',
-    blurb: 'Home of congressman and Secretary of State Elihu Washburne, Grant\'s political mentor and neighbor.' },
-];
 
 export default function Home() {
+  const [town] = useState(() => townFromUrl());
+  const MAIN_STREET = town.center;
   const containerRef = useRef<HTMLDivElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
@@ -128,7 +117,7 @@ export default function Home() {
         setDomStatus('No businesses loaded');
         return;
       }
-      const visible = data.filter((b: any) => b.approved !== false);
+      const visible = data.filter((b: any) => b.approved !== false && (b.town || 'galena') === town.slug);
       const withPhotos = await Promise.all(
         visible.map(async (b: any) => {
           const { data: photos } = await supabase
@@ -189,6 +178,9 @@ export default function Home() {
         map.on('load', () => {
           try {
             map.setConfigProperty('basemap', 'lightPreset', 'day');
+            map.setConfigProperty('basemap', 'theme', 'faded');
+            map.setConfigProperty('basemap', 'showTransitLabels', false);
+            map.setConfigProperty('basemap', 'showPointOfInterestLabels', false);
             map.setConfigProperty('basemap', 'show3dObjects', true);
             map.setConfigProperty('basemap', 'showPlaceLabels', true);
             map.setConfigProperty('basemap', 'showRoadLabels', true);
@@ -313,7 +305,7 @@ export default function Home() {
     historyMarkersRef.current.forEach((m) => m.remove());
     historyMarkersRef.current = [];
     if (!showHistory) return;
-    HISTORY.forEach((h) => {
+    town.history.forEach((h) => {
       const el = document.createElement('div');
       el.textContent = '🏛️';
       el.style.cssText = 'width:40px;height:40px;border-radius:50%;background:#F4EFE6;border:3px solid #A3542F;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;box-shadow:0 3px 9px rgba(0,0,0,0.35)';
@@ -389,7 +381,7 @@ export default function Home() {
   }
 
   const chip = (active: boolean): React.CSSProperties => ({
-    background: active ? '#1E4A3C' : 'rgba(255,255,255,0.95)',
+    background: active ? '#1E4A3C' : 'rgba(250,247,240,0.96)',
     color: active ? 'white' : '#1E4A3C',
     border: '1px solid #1E4A3C', padding: '8px 12px', borderRadius: 20,
     fontSize: 13, fontWeight: 600, cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
@@ -398,11 +390,25 @@ export default function Home() {
   return (
     <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
-      <div style={{ position: 'absolute', top: 12, left: 12, background: 'rgba(255,255,255,0.95)', padding: '8px 12px', borderRadius: 8, fontSize: 14, boxShadow: '0 2px 8px rgba(0,0,0,0.15)', zIndex: 10, maxWidth: '80%' }}>
-        Main Street Muse · Galena<br />
-        <span ref={statusRef} style={{ fontSize: 12, color: '#555' }}>Starting…</span>
+      <div style={{ position: 'absolute', top: 12, left: 12, background: 'rgba(250,247,240,0.96)', padding: '9px 14px 9px 10px', borderRadius: 16, boxShadow: '0 4px 16px rgba(30,50,40,0.22)', zIndex: 10, maxWidth: '86%', border: '1px solid #e7e0d2' }}>
+        <Link href="/welcome" style={{ textDecoration: 'none' }} aria-label="About Main Street Muse">
+          <LogoLockup size={38} subtitle={`${town.name}, ${town.state} · ${town.tagline}`} />
+        </Link>
+        <div ref={statusRef} style={{ fontSize: 12, color: '#7a6a55', marginTop: 4 }}>Starting…</div>
+        {TOWNS.filter((t) => !t.comingSoon).length > 1 && (
+          <div style={{ display: 'flex', gap: 6, marginTop: 7, flexWrap: 'wrap' }}>
+            {TOWNS.filter((t) => !t.comingSoon).map((t) => (
+              <a key={t.slug} href={`/?town=${t.slug}`}
+                style={{ fontSize: 12.5, fontWeight: 700, textDecoration: 'none', padding: '4px 10px', borderRadius: 14,
+                  background: t.slug === town.slug ? '#1E4A3C' : 'white', color: t.slug === town.slug ? 'white' : '#1E4A3C',
+                  border: '1px solid #1E4A3C' }}>
+                {t.name}, {t.state}
+              </a>
+            ))}
+          </div>
+        )}
       </div>
-      <div style={{ position: 'absolute', top: 76, left: 12, display: 'flex', gap: 8, zIndex: 10, flexWrap: 'wrap', maxWidth: '94vw' }}>
+      <div style={{ position: 'absolute', top: 118, left: 12, display: 'flex', gap: 8, zIndex: 10, flexWrap: 'wrap', maxWidth: '94vw' }}>
         <button type="button" aria-pressed={accessibleOnly} onClick={() => setAccessibleOnly(!accessibleOnly)} style={chip(accessibleOnly)}>
           ♿ Accessible only
         </button>
@@ -418,7 +424,7 @@ export default function Home() {
         )}
       </div>
       {userLoc && nearest.length > 0 && (
-        <div style={{ position: 'absolute', left: 12, bottom: 28, zIndex: 10, background: 'rgba(255,255,255,0.97)', borderRadius: 12, boxShadow: '0 4px 14px rgba(0,0,0,0.25)', padding: '10px 12px', maxWidth: 'min(320px, 72vw)' }}>
+        <div style={{ position: 'absolute', left: 12, bottom: 92, zIndex: 10, background: 'rgba(250,247,240,0.97)', borderRadius: 12, boxShadow: '0 4px 14px rgba(0,0,0,0.25)', padding: '10px 12px', maxWidth: 'min(320px, 72vw)' }}>
           <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Nearest to you{accessibleOnly ? ' · ♿' : ''}</div>
           {nearest.map(({ biz, dist }) => (
             <button key={biz.id} type="button" onClick={() => focusBusiness(biz)}
@@ -430,32 +436,31 @@ export default function Home() {
         </div>
       )}
       {showIosInstall && !installed && (
-        <div style={{ position: 'absolute', left: 12, right: 12, bottom: 96, zIndex: 11, background: 'white', borderRadius: 14, boxShadow: '0 6px 20px rgba(0,0,0,0.3)', padding: 16, fontSize: 15, lineHeight: 1.55 }}>
+        <div style={{ position: 'absolute', left: 12, right: 12, bottom: 92, zIndex: 11, background: 'white', borderRadius: 14, boxShadow: '0 6px 20px rgba(0,0,0,0.3)', padding: 16, fontSize: 15, lineHeight: 1.55 }}>
           <strong>📲 Add Main Street Muse to your home screen</strong>
           <p style={{ margin: '6px 0' }}>Tap the <strong>Share</strong> button in Safari, then <strong>“Add to Home Screen.”</strong> It opens full-screen like an app and keeps working on spotty signal.</p>
           <button type="button" onClick={() => setShowIosInstall(false)}
             style={{ background: '#1E4A3C', color: 'white', border: 'none', padding: '9px 16px', borderRadius: 20, fontWeight: 700, cursor: 'pointer' }}>Got it</button>
         </div>
       )}
-      <Link
-        href="/add"
-        style={{
-          position: 'absolute',
-          bottom: 28,
-          right: 16,
-          background: '#1E4A3C',
-          color: 'white',
-          padding: '14px 18px',
-          borderRadius: 28,
-          textDecoration: 'none',
-          fontSize: 15,
-          fontWeight: 600,
-          boxShadow: '0 4px 14px rgba(0,0,0,0.3)',
-          zIndex: 10,
-        }}
-      >
-        + Add business
-      </Link>
+      <nav aria-label="Main" style={{ position: 'absolute', left: 12, right: 12, bottom: 16, zIndex: 10, background: 'rgba(30,74,60,0.97)', borderRadius: 26, boxShadow: '0 6px 22px rgba(20,40,32,0.4)', display: 'flex', justifyContent: 'space-around', padding: '9px 6px' }}>
+        {[
+          ['🗺️', 'Map', `/?town=${town.slug}`, true],
+          ['✨', 'Plan my day', `/plan?town=${town.slug}`, false],
+          ['🏛️', 'History', '', false],
+          ['＋', 'Add shop', '/add', false],
+          ['ℹ️', 'About', '/welcome', false],
+        ].map(([icon, label, href, active]: any) => href ? (
+          <Link key={label} href={href} style={{ color: active ? '#FFD9A8' : 'white', textDecoration: 'none', textAlign: 'center', fontSize: 11.5, fontWeight: 700, lineHeight: 1.25, minWidth: 56 }}>
+            <span style={{ display: 'block', fontSize: 19 }}>{icon}</span>{label}
+          </Link>
+        ) : (
+          <button key={label} type="button" onClick={() => setShowHistory(!showHistory)} aria-pressed={showHistory}
+            style={{ background: 'none', border: 'none', color: showHistory ? '#FFD9A8' : 'white', textAlign: 'center', fontSize: 11.5, fontWeight: 700, lineHeight: 1.25, minWidth: 56, cursor: 'pointer', fontFamily: 'inherit', padding: 0 }}>
+            <span style={{ display: 'block', fontSize: 19 }}>{icon}</span>{label}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }
