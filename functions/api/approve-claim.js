@@ -20,9 +20,9 @@ export async function onRequestPost(context) {
   if (!slug || !ownerEmail) return json({ error: 'slug and ownerEmail required' }, 400);
 
   const code = makeCode();
+  // apikey header only: works with both sb_secret_ keys and legacy service_role JWTs
   const headers = {
     apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-    authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
     'content-type': 'application/json',
   };
   // set_edit_code(slug, code, owner_email): hashes with pgcrypto, sets tier=premium.
