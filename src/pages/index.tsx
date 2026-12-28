@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
-import { LogoLockup } from '../components/Logo';
+import { LogoMark } from '../components/Logo';
 import { townFromUrl } from '../lib/towns';
 
 
@@ -411,14 +411,17 @@ export default function Home() {
   return (
     <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
-      <div style={{ position: 'absolute', top: 12, left: 12, right: 12, background: 'linear-gradient(135deg, rgba(16,26,46,0.96), rgba(27,42,74,0.94))', padding: '10px 14px', borderRadius: 18, boxShadow: '0 6px 22px rgba(16,26,46,0.45)', zIndex: 10, border: '1px solid rgba(201,151,63,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <Link href="/welcome" style={{ textDecoration: 'none', minWidth: 0 }} aria-label="Change town / About Main Street Muse">
-          <LogoLockup size={36} dark subtitle={`${town.name}, ${town.state} · ${town.tagline}`} />
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.97), rgba(27,42,74,0.94))', padding: '10px 16px 12px', zIndex: 10, borderBottom: '2px solid #C9973F', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 4px 18px rgba(16,26,46,0.4)' }}>
+        <Link href="/welcome" aria-label="Change town / About Main Street Muse" style={{ flexShrink: 0, display: 'block', borderRadius: '50%', overflow: 'hidden', border: '2px solid #C9973F', lineHeight: 0 }}>
+          <LogoMark size={44} />
         </Link>
-        <div style={{ textAlign: 'right', flexShrink: 0 }}>
-          <div ref={statusRef} style={{ fontSize: 11.5, color: '#B9C7D8', fontWeight: 600 }}>Starting…</div>
-          <Link href="/welcome" style={{ fontSize: 11.5, color: '#FFD9A8', fontWeight: 800, textDecoration: 'none' }}>Change town ›</Link>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div style={{ fontFamily: 'Georgia, serif', fontSize: 23, fontWeight: 700, color: '#E4EBF2', letterSpacing: 0.4, lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {town.name}<span style={{ color: '#E8A87C' }}>, {town.state}</span>
+          </div>
+          <div ref={statusRef} style={{ fontSize: 11.5, color: '#B9C7D8', fontWeight: 600, marginTop: 1 }}>Starting…</div>
         </div>
+        <Link href="/welcome" style={{ fontSize: 12, color: '#FFD9A8', fontWeight: 800, textDecoration: 'none', flexShrink: 0 }}>Change town ›</Link>
       </div>
       <div style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 84, zIndex: 10, display: 'flex', gap: 6, background: 'rgba(16,26,46,0.92)', padding: 6, borderRadius: 26, boxShadow: '0 6px 22px rgba(16,26,46,0.45)', border: '1px solid rgba(201,151,63,0.4)', maxWidth: '96vw' }}>
         {([
