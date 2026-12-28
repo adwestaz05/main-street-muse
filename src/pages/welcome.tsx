@@ -25,10 +25,7 @@ export default function Welcome() {
           style={{ width: '100%', height: 'min(78vh, 640px)', objectFit: 'cover', display: 'block' }} />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.42), rgba(16,26,46,0.10) 45%, rgba(16,26,46,0.72))' }} />
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <LogoLockup size={44} dark />
-          <Link href="/" style={{ background: 'white', color: GREEN, textDecoration: 'none', padding: '10px 18px', borderRadius: 24, fontWeight: 700, fontSize: 15 }}>
-            Open the map →
-          </Link>
+          <LogoLockup size={60} dark />
         </div>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '28px 20px 34px', maxWidth: 860, margin: '0 auto' }}>
           <h1 style={{ fontFamily: serif, fontSize: 'clamp(34px, 7vw, 58px)', lineHeight: 1.08, margin: '0 0 12px' }}>
@@ -38,27 +35,34 @@ export default function Welcome() {
             Main Street Muse turns a historic downtown into your pocket guide — shops, coupon
             specials, local history, and a day planned around your time, budget, and accessibility needs.
           </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <Link href="/" style={{ background: GOLD, color: '#2E3440', textDecoration: 'none', padding: '14px 24px', borderRadius: 28, fontWeight: 800, fontSize: 16 }}>
-              🗺️ Explore the map
-            </Link>
-            <Link href="/plan" style={{ background: 'rgba(255,255,255,0.14)', color: 'white', border: '1.5px solid white', textDecoration: 'none', padding: '14px 24px', borderRadius: 28, fontWeight: 700, fontSize: 16 }}>
-              ✨ Plan my day
-            </Link>
-            <select aria-label="Choose a town" defaultValue=""
-              onChange={(e) => { if (e.target.value) window.location.href = e.target.value; }}
-              style={{ background: 'white', color: GREEN, border: 'none', padding: '14px 18px', borderRadius: 28, fontWeight: 800, fontSize: 16, cursor: 'pointer' }}>
-              <option value="">🏘️ Choose a town…</option>
-              {TOWNS.filter((t) => !t.comingSoon).map((t) => (
-                <option key={t.slug} value={`/town/${t.slug}`}>{t.name}, {t.state}</option>
-              ))}
-              {TOWNS.filter((t) => t.comingSoon).map((t) => (
-                <option key={t.slug} value="" disabled>{t.name}, {t.state} — coming soon</option>
-              ))}
-            </select>
-          </div>
         </div>
       </header>
+
+      {/* Town selector card — overlaps hero, primary action */}
+      <div style={{ maxWidth: 860, margin: '-44px auto 0', padding: '0 20px', position: 'relative', zIndex: 2 }}>
+        <div style={{ background: 'white', borderRadius: 20, boxShadow: '0 14px 34px rgba(16,26,46,0.22)', padding: '20px 20px 22px', border: '1px solid #D5DEE8' }}>
+          <label htmlFor="town-select" style={{ display: 'block', fontFamily: serif, fontSize: 20, color: GREEN, marginBottom: 10 }}>Where are you headed?</label>
+          <select id="town-select" aria-label="Choose a town" defaultValue=""
+            onChange={(e) => { if (e.target.value) window.location.href = e.target.value; }}
+            style={{ width: '100%', background: CREAM, color: GREEN, border: '1.5px solid #B9C7D8', padding: '15px 16px', borderRadius: 14, fontWeight: 800, fontSize: 17, cursor: 'pointer', marginBottom: 12 }}>
+            <option value="">🏘️ Choose a town…</option>
+            {TOWNS.filter((t) => !t.comingSoon).map((t) => (
+              <option key={t.slug} value={`/town/${t.slug}`}>{t.name}, {t.state}</option>
+            ))}
+            {TOWNS.filter((t) => t.comingSoon).map((t) => (
+              <option key={t.slug} value="" disabled>{t.name}, {t.state} — coming soon</option>
+            ))}
+          </select>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <Link href="/" style={{ background: GOLD, color: '#2E3440', textDecoration: 'none', padding: '15px 10px', borderRadius: 14, fontWeight: 900, fontSize: 16, textAlign: 'center' }}>
+              🗺️ Explore the map
+            </Link>
+            <Link href="/plan" style={{ background: GREEN, color: 'white', textDecoration: 'none', padding: '15px 10px', borderRadius: 14, fontWeight: 800, fontSize: 16, textAlign: 'center' }}>
+              ✨ Plan my day
+            </Link>
+          </div>
+        </div>
+      </div>
 
       {/* Features */}
       <main style={{ maxWidth: 980, margin: '0 auto', padding: '44px 20px 10px' }}>

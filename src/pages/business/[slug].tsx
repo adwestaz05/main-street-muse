@@ -129,6 +129,7 @@ export default function BusinessPage() {
                 <button type="button" onClick={getCoupon} style={{ ...btn, background: '#C0682F' }}>
                   🎟️ Get my coupon code
                 </button>
+                <p style={{ fontSize: 13, color: '#3D4A5C', margin: '8px 0 0', lineHeight: 1.5 }}>Tap to get your one-time QR code — show it at the counter, staff scans or types it. No account, no app.</p>
                 {couponMsg && <p style={{ fontSize: 14, margin: '8px 0 0' }}>{couponMsg}</p>}
               </div>
             )}
