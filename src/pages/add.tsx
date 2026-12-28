@@ -160,7 +160,7 @@ export default function AddBusiness() {
           <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }}>
             {listingType === 'service'
               ? TRADES.map((t) => <option key={t.category}>{t.category}</option>)
-              : ['Shopping', 'Restaurant', 'Cafe', 'Winery', 'Bar', 'Church', 'Other'].map((c) => <option key={c}>{c}</option>)}
+              : ['Shopping', 'Restaurant', 'Cafe', 'Bakery / Dessert', 'Winery', 'Bar', 'Spa / Wellness', 'Tours & Experiences', 'Lodging', 'Arts & Entertainment', 'Grocery / Market', 'Church', 'Other'].map((c) => <option key={c}>{c}</option>)}
           </select>
         </label>
         <label style={{ display: 'block', marginBottom: 12 }}>

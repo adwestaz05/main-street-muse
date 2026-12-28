@@ -27,9 +27,11 @@ const INTERESTS: { key: string; label: string; cats: string[] }[] = [
   { key: 'coffee', label: '☕ Coffee', cats: ['Cafe'] },
   { key: 'shopping', label: '🛍️ Shopping', cats: ['Shopping'] },
   { key: 'wine', label: '🍷 Wine & drinks', cats: ['Winery', 'Bar'] },
+  { key: 'relax', label: '💆 Relax & spa', cats: ['Spa / Wellness'] },
+  { key: 'tours', label: '👻 Tours & fun', cats: ['Tours & Experiences', 'Arts & Entertainment'] },
 ];
-const DUR: Record<string, number> = { Cafe: 35, Shopping: 40, Winery: 60, Restaurant: 70, Bar: 60 };
-const EST: Record<string, number> = { Cafe: 12, Shopping: 35, Winery: 25, Restaurant: 32, Bar: 20 };
+const DUR: Record<string, number> = { Cafe: 35, Shopping: 40, Winery: 60, Restaurant: 70, Bar: 60, 'Spa / Wellness': 75, 'Tours & Experiences': 90, 'Arts & Entertainment': 60, 'Bakery / Dessert': 25 };
+const EST: Record<string, number> = { Cafe: 12, Shopping: 35, Winery: 25, Restaurant: 32, Bar: 20, 'Spa / Wellness': 65, 'Tours & Experiences': 30, 'Arts & Entertainment': 20, 'Bakery / Dessert': 10 };
 const FALLBACK = 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400';
 
 function parseHours(h: string | null): { open: number; close: number } | null {
@@ -106,6 +108,8 @@ export default function Plan() {
     if (/shop|shopping|gift|antique|candle|browse|souvenir/.test(t)) ints.add('shopping');
     if (/wine|winery|drink|beer|bar|tasting|cocktail/.test(t)) ints.add('wine');
     if (/romantic|date|anniversary/.test(t)) { ints.add('wine'); ints.add('food'); notes.push('romantic'); }
+    if (/spa|massage|relax|pamper|wellness|facial/.test(t)) { ints.add('relax'); notes.push('relax & spa'); }
+    if (/ghost|tour|haunted|history|fun|experience|show|music/.test(t)) { ints.add('tours'); notes.push('tours & fun'); }
     if (/kids|family|children/.test(t)) { ints.add('food'); ints.add('shopping'); notes.push('family'); }
     if (ints.size) setInterests(Array.from(ints));
     const money = t.match(/\$\s?(\d{2,3})/) || t.match(/under\s+(\d{2,3})/);
@@ -120,7 +124,7 @@ export default function Plan() {
     if (/accessible|step-free|wheelchair|mobility/.test(t)) { setAccessibleOnly(true); notes.push('step-free'); }
     setHeard(notes.length || ints.size
       ? `Got it — ${[...Array.from(ints), ...notes].join(', ')}. Your plan below updated.`
-      : 'Try words like coffee, wine, shopping, romantic, under $100, 3 hours, step-free.');
+      : 'Try words like coffee, wine, spa, ghost tour, romantic, under $100, 3 hours, step-free.');
     setVariant((v) => v + 1);
   }
 
