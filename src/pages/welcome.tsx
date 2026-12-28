@@ -21,9 +21,9 @@ export default function Welcome() {
     <div style={{ background: CREAM, minHeight: '100vh', color: '#2b2620' }}>
       {/* Hero */}
       <header style={{ position: 'relative', color: 'white' }}>
-        <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1600" alt="A welcoming small-town café storefront"
+        <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1600" alt="A welcoming small-town café storefront"
           style={{ width: '100%', height: 'min(78vh, 640px)', objectFit: 'cover', display: 'block' }} />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(20,40,32,0.55), rgba(20,40,32,0.25) 45%, rgba(20,40,32,0.78))' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(20,40,32,0.42), rgba(20,40,32,0.10) 45%, rgba(20,40,32,0.72))' }} />
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <LogoLockup size={44} dark />
           <Link href="/" style={{ background: 'white', color: GREEN, textDecoration: 'none', padding: '10px 18px', borderRadius: 24, fontWeight: 700, fontSize: 15 }}>
@@ -70,7 +70,7 @@ export default function Welcome() {
           {[
             ['https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=800', 'Cafés and coffee bars'],
             ['https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=800', 'Shops with a story'],
-            ['https://images.unsplash.com/photo-1466978913421-5012b3d73688?w=800', 'Dinner on Main Street'],
+            ['https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800', 'Dinner on Main Street'],
           ].map(([src, cap]) => (
             <figure key={cap} style={{ margin: 0 }}>
               <img src={src} alt={cap} style={{ width: '100%', height: 210, objectFit: 'cover', borderRadius: 16, display: 'block' }} />
@@ -87,7 +87,7 @@ export default function Welcome() {
               <div style={{ background: GREEN, color: 'white', borderRadius: 18, padding: 24 }}>
                 <div style={{ fontFamily: serif, fontSize: 28 }}>{t.name}, {t.state}</div>
                 <p style={{ color: '#d8cfba', lineHeight: 1.55 }}>{t.tagline}</p>
-                <span style={{ fontWeight: 800, color: GOLD }}>Open {t.name} →</span>
+                <span style={{ fontWeight: 800, color: GOLD }}>Visit {t.name} →</span>
               </div>
             </Link>
           ))}

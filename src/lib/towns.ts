@@ -7,6 +7,11 @@ export type Town = {
   slug: string; name: string; state: string; tagline: string;
   center: { lat: number; lng: number }; zoom: number;
   heroPhoto: string; history: HistoricSite[]; comingSoon?: boolean;
+  photos: { src: string; caption: string }[];
+  facts: { label: string; value: string }[];
+  story: string[];
+  didYouKnow: string[];
+  chamber: { name: string; blurb: string; website?: string; email?: string; phone?: string };
 };
 
 export const TOWNS: Town[] = [
@@ -17,7 +22,38 @@ export const TOWNS: Town[] = [
     tagline: 'The town that time forgot — in the best way.',
     center: { lat: 42.4167, lng: -90.4290 },
     zoom: 16.8,
-    heroPhoto: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1400',
+    heroPhoto: 'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1400',
+    photos: [
+      { src: 'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=900', caption: 'Cafés and coffee bars on Main Street' },
+      { src: 'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=900', caption: 'Brick storefronts from the 1840s and 1850s' },
+      { src: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900', caption: 'Dinner in the historic district' },
+    ],
+    facts: [
+      { label: 'Founded', value: '1826' },
+      { label: 'Population', value: '≈3,300' },
+      { label: 'County', value: 'Jo Daviess' },
+      { label: 'Historic district', value: '85% of town' },
+      { label: 'Civil War generals', value: 'Nine' },
+      { label: 'Named for', value: 'Lead ore (galena)' },
+    ],
+    story: [
+      'Galena boomed on lead. In the 1820s miners rushed to the hills of Jo Daviess County, and by the 1840s the district produced most of the lead in the United States. Steamboats crowded the Galena River, Main Street filled with brick warehouses and hotels, and for a moment Galena rivaled Chicago in size.',
+      'When lead prices fell and the river silted up, the money to rebuild never came — so the 1840s and 1850s town simply stayed. Today about 85% of Galena sits inside its National Register historic district, one of the highest ratios of any American city.',
+      'Its most famous resident arrived in 1860 to clerk in his father’s leather store: Ulysses S. Grant. He left in 1861, ended the Civil War, and came home to a house grateful citizens bought him on Bouthillier Street. Eight other Galena men also rose to general — nine in all, from a town of a few thousand.',
+    ],
+    didYouKnow: [
+      'Galena is named for galena, the mineral form of lead sulfide — the town is literally named after what it mined.',
+      'At its 1840s peak, the Galena district produced roughly 80% of all the lead made in the United States.',
+      'Nine Galena men became Civil War generals — including Ulysses S. Grant, who had been clerking in his father’s leather store.',
+      'The DeSoto House Hotel (1855) is Illinois’ oldest operating hotel; Lincoln spoke from its balcony and Grant ran his 1868 presidential campaign from its rooms.',
+      'Galena was preserved by hard times: when the lead boom ended, there was no money to tear down and rebuild, so the Victorian town survived intact.',
+      'The Dowling House (1826) is Galena’s oldest building — a limestone trading post from the first lead-rush years.',
+      'Main Street curves because it follows the base of the bluffs along the Galena River — the whole downtown is a three-block canyon of 1840s–50s brick.',
+    ],
+    chamber: {
+      name: 'Galena Area Chamber of Commerce',
+      blurb: 'The chamber connects Galena’s shops, services, churches, and civic groups — and helps visitors discover them. Main Street Muse partners with chambers to bring measurable foot traffic to member businesses.',
+    },
     history: [
       { name: 'Dowling House', year: '1826', lat: 42.4171047, lng: -90.4269886, address: '220 Diagonal St',
         blurb: "Galena's oldest building — a limestone trading post and miner's home from the lead-boom days." },

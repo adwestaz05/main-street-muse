@@ -449,7 +449,7 @@ export default function Home() {
           ['🗺️', 'Map', `/?town=${town.slug}`, true],
           ['✨', 'Plan my day', `/plan?town=${town.slug}`, false],
           ['🏛️', 'History', '', false],
-          ['＋', 'Add shop', '/add', false],
+          ['🏘️', 'Town', `/town/${town.slug}`, false],
           ['ℹ️', 'About', '/welcome', false],
         ].map(([icon, label, href, active]: any) => href ? (
           <Link key={label} href={href} style={{ color: active ? '#FFD9A8' : 'white', textDecoration: 'none', textAlign: 'center', fontSize: 11.5, fontWeight: 700, lineHeight: 1.25, minWidth: 56 }}>

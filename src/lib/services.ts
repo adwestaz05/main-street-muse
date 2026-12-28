@@ -12,6 +12,8 @@ export const TRADES: { category: string; icon: string }[] = [
   { category: 'Salon / Barber', icon: '✂️' },
   { category: 'Pet Services', icon: '🐾' },
   { category: 'Towing / Roadside', icon: '🛻' },
+  { category: 'Real Estate Agent', icon: '🏡' },
+  { category: 'Insurance / Financial', icon: '🛡️' },
   { category: 'Other Services', icon: '🧰' },
 ];
 export const TRADE_CATEGORIES = TRADES.map((t) => t.category);
