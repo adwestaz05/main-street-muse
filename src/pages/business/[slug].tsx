@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
 import QRCode from 'qrcode';
+import { isService, tradeIcon } from '../../lib/services';
 
 const AMENITIES: [string, string][] = [
   ['accessible', '♿ Accessible entrance'], ['family_friendly', '👪 Family friendly'],
@@ -111,10 +112,11 @@ export default function BusinessPage() {
         )}
         {hero && <img src={hero} alt={biz.name} style={{ width: '100%', height: premium ? 320 : 240, objectFit: 'cover', borderRadius: 16, margin: '12px 0' }} />}
         <h1 style={{ fontSize: 32, margin: '4px 0' }}>{biz.name} {biz.accessible === true && <span title="Accessible" style={{ fontSize: 22 }}>♿</span>}</h1>
-        <p style={{ color: '#666', margin: '0 0 12px' }}>{avgStars ? `★ ${avgStars.toFixed(1)} · ${reviews.length} review${reviews.length === 1 ? '' : 's'} · ` : ''}{biz.category || 'Local business'} · Galena, IL{premium ? ' · ★ Premium page' : ''}</p>
+        <p style={{ color: '#666', margin: '0 0 12px' }}>{avgStars ? `★ ${avgStars.toFixed(1)} · ${reviews.length} review${reviews.length === 1 ? '' : 's'} · ` : ''}{isService(biz) ? `${tradeIcon(biz.category)} ${biz.category}` : biz.category || 'Local business'}{biz.service_area ? ` · Serves ${biz.service_area}` : ' · Galena, IL'}{premium ? ' · ★ Premium page' : ''}</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
           {biz.phone && <a href={`tel:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={btn}>📞 Call</a>}
-          <a href={`https://www.google.com/maps/dir/?api=1&destination=${biz.lat},${biz.lng}`} target="_blank" rel="noopener noreferrer" style={btn}>🧭 Directions</a>
+          {biz.lat && biz.lng && <a href={`https://www.google.com/maps/dir/?api=1&destination=${biz.lat},${biz.lng}`} target="_blank" rel="noopener noreferrer" style={btn}>🧭 Directions</a>}
+          {isService(biz) && biz.phone && <a href={`sms:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={btn}>💬 Text</a>}
           {website && <a href={website} target="_blank" rel="noopener noreferrer" style={btn}>🌐 Website</a>}
           <button type="button" onClick={share} style={{ ...btn, background: 'white', color: '#1E4A3C', border: '1px solid #1E4A3C' }}>{shared ? 'Link copied ✓' : 'Share'}</button>
         </div>
@@ -158,7 +160,7 @@ export default function BusinessPage() {
 
         {premium && menu.length > 0 && (
           <div style={card}>
-            <h2 style={{ marginTop: 0, fontSize: 20 }}>{['Restaurant', 'Cafe', 'Winery'].includes(biz.category) ? 'Menu' : 'Offerings'}</h2>
+            <h2 style={{ marginTop: 0, fontSize: 20 }}>{['Restaurant', 'Cafe', 'Winery'].includes(biz.category) ? 'Menu' : isService(biz) ? 'Services' : 'Offerings'}</h2>
             {sections.map((sec: string) => (
               <div key={sec}>
                 <h3 style={{ color: '#A3542F', marginBottom: 4 }}>{sec}</h3>

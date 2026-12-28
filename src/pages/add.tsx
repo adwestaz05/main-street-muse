@@ -2,6 +2,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { supabase } from '../lib/supabase';
+import { TRADES } from '../lib/services';
+import { townFromUrl } from '../lib/towns';
 
 const AMENITIES = [
   { key: 'accessible', label: 'Accessible entrance' },
@@ -16,6 +18,8 @@ const AMENITIES = [
 
 export default function AddBusiness() {
   const router = useRouter();
+  const [town] = useState(() => townFromUrl());
+  const [listingType, setListingType] = useState<'storefront' | 'service'>('storefront');
   const [form, setForm] = useState({
     name: '',
     category: 'Shopping',
@@ -28,6 +32,7 @@ export default function AddBusiness() {
     email: '',
     website: '',
     accessibility_notes: '',
+    service_area: '',
   });
   const [amenities, setAmenities] = useState<Record<string, boolean>>({});
   const [file, setFile] = useState<File | null>(null);
@@ -47,10 +52,14 @@ export default function AddBusiness() {
     setSaving(true);
     setError('');
 
-    const lat = parseFloat(form.lat);
-    const lng = parseFloat(form.lng);
-    if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180) {
+    const isSvc = listingType === 'service';
+    const lat = isSvc ? null : parseFloat(form.lat);
+    const lng = isSvc ? null : parseFloat(form.lng);
+    if (!isSvc && (!Number.isFinite(lat as number) || (lat as number) < -90 || (lat as number) > 90 || !Number.isFinite(lng as number) || (lng as number) < -180 || (lng as number) > 180)) {
       setSaving(false); setError('Latitude/longitude look invalid — check the pin location.'); return;
+    }
+    if (isSvc && !form.phone.trim()) {
+      setSaving(false); setError('Service providers need a phone number so customers can reach you.'); return;
     }
     let website: string | null = null;
     if (form.website.trim()) {
@@ -74,6 +83,9 @@ export default function AddBusiness() {
       email: form.email || null,
       website,
       accessibility_notes: form.accessibility_notes || null,
+      listing_type: listingType,
+      service_area: isSvc ? (form.service_area || null) : null,
+      town: town.slug,
     };
     AMENITIES.forEach(a => {
       payload[a.key] = !!amenities[a.key];
@@ -81,7 +93,12 @@ export default function AddBusiness() {
 
     const newId = crypto.randomUUID();
     payload.id = newId;
-    const { error: err } = await supabase.from('businesses').insert(payload);
+    let { error: err } = await supabase.from('businesses').insert(payload);
+    if (err && !isSvc) {
+      // Pre-migration database: retry without the newer columns
+      const { listing_type, service_area, town: _t, ...legacy } = payload;
+      ({ error: err } = await supabase.from('businesses').insert(legacy));
+    }
 
     if (err) {
       setSaving(false);
@@ -110,13 +127,29 @@ export default function AddBusiness() {
     }
 
     setSaving(false);
-    router.push('/');
+    router.push(isSvc ? `/services?town=${town.slug}` : `/?town=${town.slug}`);
   }
 
   return (
     <div style={{ maxWidth: 480, margin: '0 auto', padding: 16 }}>
       <Link href="/" style={{ color: '#1E4A3C', fontSize: 14 }}>← Back to map</Link>
-      <h1 style={{ fontSize: 24, margin: '12px 0' }}>Add a business</h1>
+      <h1 style={{ fontSize: 24, margin: '12px 0' }}>Add a business in {town.name}</h1>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+        {([['storefront', '🏪 Storefront on the map'], ['service', '🔧 Service provider']] as const).map(([v, t]) => (
+          <button key={v} type="button" onClick={() => { setListingType(v); setForm({ ...form, category: v === 'service' ? 'Plumber' : 'Shopping' }); }}
+            style={{ flex: 1, padding: '12px 8px', borderRadius: 14, fontWeight: 700, cursor: 'pointer',
+              background: listingType === v ? '#1E4A3C' : 'white', color: listingType === v ? 'white' : '#1E4A3C',
+              border: '1.5px solid #1E4A3C' }}>
+            {t}
+          </button>
+        ))}
+      </div>
+      {listingType === 'service' && (
+        <p style={{ color: '#555', fontSize: 14, lineHeight: 1.55, marginTop: -6 }}>
+          No storefront? No problem. Service providers list in the local services directory
+          with call/text buttons — just tell us your trade and the area you cover.
+        </p>
+      )}
       <form onSubmit={submit}>
         <label style={{ display: 'block', marginBottom: 12 }}>
           Name *<br />
@@ -125,11 +158,9 @@ export default function AddBusiness() {
         <label style={{ display: 'block', marginBottom: 12 }}>
           Category<br />
           <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }}>
-            <option>Shopping</option>
-            <option>Restaurant</option>
-            <option>Cafe</option>
-            <option>Winery</option>
-            <option>Other</option>
+            {listingType === 'service'
+              ? TRADES.map((t) => <option key={t.category}>{t.category}</option>)
+              : ['Shopping', 'Restaurant', 'Cafe', 'Winery', 'Bar', 'Other'].map((c) => <option key={c}>{c}</option>)}
           </select>
         </label>
         <label style={{ display: 'block', marginBottom: 12 }}>
@@ -156,6 +187,15 @@ export default function AddBusiness() {
           Website<br />
           <input value={form.website} onChange={e => setForm({ ...form, website: e.target.value })} placeholder="https://" style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }} />
         </label>
+        {listingType === 'service' && (
+          <label style={{ display: 'block', marginBottom: 12 }}>
+            Area you serve<br />
+            <input value={form.service_area} onChange={e => setForm({ ...form, service_area: e.target.value })}
+              placeholder={`e.g. ${town.name} + 20 miles, Jo Daviess County`}
+              style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }} />
+          </label>
+        )}
+        {listingType === 'storefront' && (
         <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
           <label style={{ flex: 1 }}>
             Latitude<br />
@@ -166,6 +206,7 @@ export default function AddBusiness() {
             <input value={form.lng} onChange={e => setForm({ ...form, lng: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }} />
           </label>
         </div>
+        )}
         <div style={{ marginBottom: 12 }}>
           <strong>Amenities</strong>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
@@ -182,12 +223,12 @@ export default function AddBusiness() {
           <textarea value={form.accessibility_notes} onChange={e => setForm({ ...form, accessibility_notes: e.target.value })} rows={2} style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #ccc', marginTop: 4 }} />
         </label>
         <label style={{ display: 'block', marginBottom: 16 }}>
-          Storefront photo<br />
+          Photo (storefront, truck, or your work)<br />
           <input type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] || null)} style={{ marginTop: 4 }} />
         </label>
         {error && <p style={{ color: 'crimson', fontSize: 14 }}>{error}</p>}
         <button disabled={saving} type="submit" style={{ background: '#1E4A3C', color: 'white', border: 'none', padding: '12px 20px', borderRadius: 8, cursor: 'pointer' }}>
-          {saving ? 'Saving…' : 'Add to map'}
+          {saving ? 'Saving…' : listingType === 'service' ? 'List my service' : 'Add to map'}
         </button>
       </form>
     </div>

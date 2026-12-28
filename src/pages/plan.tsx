@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 import { townFromUrl } from '../lib/towns';
+import { isService } from '../lib/services';
 
 // Smart day planner: builds a timed, walkable itinerary from live Main Street
 // data (hours, specials/coupons, accessibility, distance). Runs free in the
@@ -61,7 +62,7 @@ export default function Plan() {
 
   useEffect(() => {
     supabase.from('businesses').select('*').then(({ data }) => {
-      setBizs(((data as Biz[]) || []).filter((b: any) => b.approved !== false && (b.town || 'galena') === town.slug));
+      setBizs(((data as Biz[]) || []).filter((b: any) => b.approved !== false && (b.town || 'galena') === town.slug && !isService(b)));
     });
   }, []);
 

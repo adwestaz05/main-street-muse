@@ -419,6 +419,7 @@ export default function Home() {
         <button type="button" aria-pressed={showHistory} onClick={() => setShowHistory(!showHistory)} style={chip(showHistory)}>
           🏛️ History
         </button>
+        <Link href={`/services?town=${town.slug}`} style={{ ...chip(false), textDecoration: 'none' }}>🔧 Services</Link>
         {!installed && (installPrompt || isIos) && (
           <button type="button" onClick={installApp} style={chip(false)}>📲 Install app</button>
         )}
