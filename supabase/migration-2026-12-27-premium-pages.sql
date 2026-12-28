@@ -49,3 +49,28 @@ begin
   return true;
 end $$;
 grant execute on function update_business_page(text, text, jsonb) to anon;
+
+-- Reviews (native, moderated: approved=false until Andrew flips it in dashboard)
+create table if not exists business_reviews (
+  id uuid primary key default gen_random_uuid(),
+  business_id uuid references businesses(id) on delete cascade,
+  name text not null, stars int not null check (stars between 1 and 5),
+  text text not null, approved boolean not null default false,
+  created_at timestamptz default now()
+);
+alter table business_reviews enable row level security;
+drop policy if exists "Public read approved reviews" on business_reviews;
+drop policy if exists "Public submit reviews" on business_reviews;
+create policy "Public read approved reviews" on business_reviews for select using (approved = true);
+create policy "Public submit reviews" on business_reviews for insert with check (approved = false);
+
+-- Automatic edit-code generation support (called by /api/approve-claim with service role)
+create or replace function set_edit_code(p_slug text, p_code text, p_owner_email text)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  update businesses set tier = 'premium', owner_email = p_owner_email,
+    edit_token_hash = crypt(p_code, gen_salt('bf'))
+  where slug = p_slug;
+  return found;
+end $$;
+revoke execute on function set_edit_code(text, text, text) from anon, authenticated;

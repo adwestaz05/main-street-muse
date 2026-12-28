@@ -28,6 +28,7 @@ interface Business {
   dancing?: boolean | null;
   photoUrl?: string;
   approved?: boolean | null;
+  tier?: string | null;
 }
 
 // Business fields are user-submitted: never interpolate them into popup HTML raw.
@@ -196,12 +197,15 @@ export default function Home() {
       if (!biz.lat || !biz.lng) return;
 
       // Larger photo marker
+      const isPremium = biz.tier === 'premium';
       const el = document.createElement('div');
-      el.style.width = '72px';
-      el.style.height = '72px';
+      const size = isPremium ? '76px' : '54px';
+      el.style.width = size;
+      el.style.height = size;
       el.style.borderRadius = '50%';
       el.style.overflow = 'hidden';
-      el.style.border = '4px solid white';
+      el.style.border = isPremium ? '4px solid #d99a16' : '3px solid white';
+      if (isPremium) el.style.boxShadow = '0 0 0 3px rgba(217,154,22,0.35), 0 4px 12px rgba(0,0,0,0.4)';
       el.style.boxShadow = '0 4px 12px rgba(0,0,0,0.35)';
       el.style.cursor = 'pointer';
       el.setAttribute('role', 'button');
@@ -235,7 +239,9 @@ export default function Home() {
             ${iconHtml}
             ${contactLines}
             <div style="margin-top:12px">
-              <a href="/business/${encodeURIComponent(biz.slug)}" style="display:inline-block;background:#1E4A3C;color:white;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">View details</a>
+              ${isPremium
+                ? `<a href="/business/${encodeURIComponent(biz.slug)}" style="display:inline-block;background:#1E4A3C;color:white;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">★ View premium page</a>`
+                : `<a href="/example" style="display:inline-block;background:white;color:#1E4A3C;border:1px solid #1E4A3C;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">Own this shop? See premium pages</a>`}
             </div>
           </div>
         </div>
@@ -247,6 +253,13 @@ export default function Home() {
         .setLngLat([biz.lng, biz.lat])
         .setPopup(popup)
         .addTo(map);
+      if (isPremium) {
+        const badge = document.createElement('div');
+        badge.textContent = '★';
+        badge.style.cssText = 'position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#d99a16;color:white;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.35)';
+        el.style.position = 'relative';
+        el.appendChild(badge);
+      }
       markersRef.current[biz.id] = { marker, el, biz };
     });
 

@@ -25,6 +25,9 @@ export default function BusinessPage() {
   const [loading, setLoading] = useState(true);
   const [redeemed, setRedeemed] = useState(false);
   const [shared, setShared] = useState(false);
+  const [reviews, setReviews] = useState<any[]>([]);
+  const [reviewForm, setReviewForm] = useState({ name: '', stars: 5, text: '' });
+  const [reviewMsg, setReviewMsg] = useState('');
 
   useEffect(() => {
     if (!slug) return;
@@ -35,6 +38,9 @@ export default function BusinessPage() {
       const urls = (rows || []).filter((r: any) => /^https:\/\//.test(r.url || ''))
         .sort((a: any, b: any) => Number(b.is_primary) - Number(a.is_primary)).map((r: any) => r.url);
       setPhotos(urls);
+      const { data: revs } = await supabase.from('business_reviews').select('name,stars,text,created_at')
+        .eq('business_id', data.id).eq('approved', true).order('created_at', { ascending: false }).limit(20);
+      setReviews(revs || []);
       setBiz(data);
       setLoading(false);
     })();
@@ -52,6 +58,15 @@ export default function BusinessPage() {
   const btn: React.CSSProperties = { display: 'inline-block', background: '#1E4A3C', color: 'white', textDecoration: 'none', padding: '10px 16px', borderRadius: 24, fontSize: 14, fontWeight: 600, border: 'none', cursor: 'pointer' };
   const card: React.CSSProperties = { background: 'white', border: '1px solid #e7e0d2', borderRadius: 14, padding: 16, marginBottom: 14 };
 
+  const avgStars = reviews.length ? reviews.reduce((a, r) => a + r.stars, 0) / reviews.length : null;
+  async function submitReview(e: React.FormEvent) {
+    e.preventDefault();
+    const { error } = await supabase.from('business_reviews').insert({
+      business_id: biz.id, name: reviewForm.name.trim(), stars: reviewForm.stars, text: reviewForm.text.trim(),
+    });
+    if (error) setReviewMsg('Reviews are not activated yet — check back soon.');
+    else { setReviewMsg('Thanks! Your review will appear after a quick check.'); setReviewForm({ name: '', stars: 5, text: '' }); }
+  }
   async function share() {
     const url = window.location.href.split('?')[0];
     try {
@@ -62,6 +77,10 @@ export default function BusinessPage() {
 
   return (
     <div style={{ background: '#faf7f0', minHeight: '100vh' }}>
+      <Link href="/" aria-label="Close and back to map"
+        style={{ position: 'fixed', top: 14, right: 14, zIndex: 50, width: 42, height: 42, borderRadius: '50%', background: 'rgba(20,40,32,0.85)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, textDecoration: 'none', boxShadow: '0 3px 10px rgba(0,0,0,0.35)' }}>
+        ✕
+      </Link>
       <div style={{ maxWidth: 720, margin: '0 auto', padding: 16 }}>
         <Link href="/" style={{ color: '#1E4A3C', fontSize: 14 }}>← Back to map</Link>
         {preview === 'premium' && biz.tier !== 'premium' && (
@@ -71,7 +90,7 @@ export default function BusinessPage() {
         )}
         {hero && <img src={hero} alt={biz.name} style={{ width: '100%', height: premium ? 320 : 240, objectFit: 'cover', borderRadius: 16, margin: '12px 0' }} />}
         <h1 style={{ fontSize: 32, margin: '4px 0' }}>{biz.name} {biz.accessible === true && <span title="Accessible" style={{ fontSize: 22 }}>♿</span>}</h1>
-        <p style={{ color: '#666', margin: '0 0 12px' }}>{biz.category || 'Local business'} · Galena, IL{premium ? ' · ★ Premium page' : ''}</p>
+        <p style={{ color: '#666', margin: '0 0 12px' }}>{avgStars ? `★ ${avgStars.toFixed(1)} · ${reviews.length} review${reviews.length === 1 ? '' : 's'} · ` : ''}{biz.category || 'Local business'} · Galena, IL{premium ? ' · ★ Premium page' : ''}</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
           {biz.phone && <a href={`tel:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={btn}>📞 Call</a>}
           <a href={`https://www.google.com/maps/dir/?api=1&destination=${biz.lat},${biz.lng}`} target="_blank" rel="noopener noreferrer" style={btn}>🧭 Directions</a>
@@ -129,10 +148,37 @@ export default function BusinessPage() {
           </div>
         )}
 
+        <div style={card}>
+          <h2 style={{ marginTop: 0, fontSize: 20 }}>Reviews{avgStars ? ` ★ ${avgStars.toFixed(1)}` : ''}</h2>
+          {reviews.length === 0 && <p style={{ color: '#666' }}>No reviews yet — be the first.</p>}
+          {reviews.map((r, i) => (
+            <div key={i} style={{ padding: '9px 0', borderTop: '1px solid #f0ead9' }}>
+              <div>{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)} <strong>{r.name}</strong></div>
+              <p style={{ color: '#444', margin: '4px 0', lineHeight: 1.55 }}>{r.text}</p>
+            </div>
+          ))}
+          <form onSubmit={submitReview} style={{ marginTop: 12 }}>
+            <div style={{ fontSize: 26, marginBottom: 6 }} role="radiogroup" aria-label="Your rating">
+              {[1,2,3,4,5].map((n) => (
+                <button key={n} type="button" aria-label={`${n} stars`} onClick={() => setReviewForm({ ...reviewForm, stars: n })}
+                  style={{ background: 'none', border: 'none', fontSize: 26, cursor: 'pointer', color: n <= reviewForm.stars ? '#d99a16' : '#ccc', padding: 2 }}>
+                  ★
+                </button>
+              ))}
+            </div>
+            <input required placeholder="Your name" value={reviewForm.name} onChange={(e) => setReviewForm({ ...reviewForm, name: e.target.value })}
+              style={{ width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginBottom: 8, boxSizing: 'border-box' }} />
+            <textarea required placeholder="How was your visit?" rows={3} value={reviewForm.text} onChange={(e) => setReviewForm({ ...reviewForm, text: e.target.value })}
+              style={{ width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginBottom: 8, boxSizing: 'border-box' }} />
+            {reviewMsg && <p style={{ color: '#1E4A3C', fontSize: 14 }}>{reviewMsg}</p>}
+            <button type="submit" style={btn}>Post review</button>
+          </form>
+        </div>
+
         {!premium && (
           <div style={{ ...card, background: '#1E4A3C', color: 'white' }}>
             <h2 style={{ marginTop: 0, fontSize: 20 }}>Own {biz.name}? This page could be your website.</h2>
-            <p style={{ lineHeight: 1.55 }}>Premium pages include your story, photo gallery, menu or offerings, specials, and an edit link so you can update it yourself — no website needed. <Link href={`/business/${biz.slug}?preview=premium`} style={{ color: '#ffd9a8' }}>See the premium preview →</Link></p>
+            <p style={{ lineHeight: 1.55 }}>Premium pages include your story, photo gallery, menu or offerings, specials, and an edit link so you can update it yourself — no website needed. <Link href="/example" style={{ color: '#ffd9a8' }}>See an example premium page →</Link></p>
             <Link href={`/claim?slug=${encodeURIComponent(biz.slug)}`} style={{ ...btn, background: 'white', color: '#1E4A3C' }}>Claim this page</Link>
           </div>
         )}
