@@ -20,7 +20,7 @@ export default function BusinessPage() {
         .eq('slug', slug)
         .single();
 
-      if (error || !data) {
+      if (error || !data || data.approved === false) {
         setBiz(null);
         setLoading(false);
         return;
@@ -33,7 +33,8 @@ export default function BusinessPage() {
         .eq('is_primary', true)
         .limit(1);
 
-      setBiz({ ...data, photoUrl: photos?.[0]?.url });
+      const rawPhoto = photos?.[0]?.url; const photoUrl = rawPhoto && /^https:\/\//.test(rawPhoto) ? rawPhoto : undefined;
+      setBiz({ ...data, photoUrl });
       setLoading(false);
     }
     load();

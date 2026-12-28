@@ -12,6 +12,10 @@ create table if not exists businesses (
   accessible boolean,
   accessibility_notes text,
   hours text,
+  phone text,
+  email text,
+  website text,
+  approved boolean not null default false,
   family_friendly boolean,
   vegetarian boolean,
   gluten_free boolean,
@@ -32,7 +36,7 @@ create table if not exists business_photos (
 alter table businesses enable row level security;
 alter table business_photos enable row level security;
 
-create policy "Public read businesses" on businesses for select using (true);
-create policy "Public read photos" on business_photos for select using (true);
-create policy "Public insert businesses" on businesses for insert with check (true);
-create policy "Public insert photos" on business_photos for insert with check (true);
+create policy "Public read approved businesses" on businesses for select using (approved = true);
+create policy "Public read approved photos" on business_photos for select using (exists (select 1 from businesses b where b.id = business_id and b.approved = true));
+create policy "Public submit unapproved businesses" on businesses for insert with check (approved = false);
+create policy "Public add photo to pending business" on business_photos for insert with check (exists (select 1 from businesses b where b.id = business_id and b.approved = false));

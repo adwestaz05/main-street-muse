@@ -47,41 +47,58 @@ export default function AddBusiness() {
     setSaving(true);
     setError('');
 
+    const lat = parseFloat(form.lat);
+    const lng = parseFloat(form.lng);
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180) {
+      setSaving(false); setError('Latitude/longitude look invalid — check the pin location.'); return;
+    }
+    let website: string | null = null;
+    if (form.website.trim()) {
+      try {
+        const u = new URL(form.website.trim());
+        if (u.protocol !== 'https:') throw new Error('https only');
+        website = u.href;
+      } catch { setSaving(false); setError('Website must be a full https:// address.'); return; }
+    }
     const slug = slugify(form.name) || 'business-' + Date.now();
     const payload: any = {
       slug,
       name: form.name,
       description: form.description || null,
-      lat: parseFloat(form.lat),
-      lng: parseFloat(form.lng),
+      lat,
+      lng,
       category: form.category,
       special: form.special || null,
       hours: form.hours || null,
       phone: form.phone || null,
       email: form.email || null,
-      website: form.website || null,
+      website,
       accessibility_notes: form.accessibility_notes || null,
     };
     AMENITIES.forEach(a => {
       payload[a.key] = !!amenities[a.key];
     });
 
-    const { data: inserted, error: err } = await supabase
-      .from('businesses')
-      .insert(payload)
-      .select('id')
-      .single();
+    const newId = crypto.randomUUID();
+    payload.id = newId;
+    const { error: err } = await supabase.from('businesses').insert(payload);
 
-    if (err || !inserted) {
+    if (err) {
       setSaving(false);
-      setError(err?.message || 'Could not save business');
+      setError(err.code === '23505' ? 'A business with that name is already listed.' : 'Could not save business — please try again.');
       return;
     }
+    const inserted = { id: newId };
 
     if (file) {
       const ext = file.name.split('.').pop() || 'jpg';
       const path = `${inserted.id}/${Date.now()}.${ext}`;
       const { error: upErr } = await supabase.storage.from('business-photos').upload(path, file);
+      if (upErr) {
+        setSaving(false);
+        setError('Business saved, but the photo upload failed. It will appear after review; you can add the photo later.');
+        return;
+      }
       if (!upErr) {
         const { data: pub } = supabase.storage.from('business-photos').getPublicUrl(path);
         await supabase.from('business_photos').insert({

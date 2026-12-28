@@ -27,7 +27,22 @@ interface Business {
   music?: boolean | null;
   dancing?: boolean | null;
   photoUrl?: string;
+  approved?: boolean | null;
 }
+
+// Business fields are user-submitted: never interpolate them into popup HTML raw.
+function escapeHtml(value: unknown): string {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+}
+function safeHttpsUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try { const u = new URL(value); return u.protocol === 'https:' ? u.href : null; } catch { return null; }
+}
+function safePhotoUrl(value: string | undefined): string {
+  return safeHttpsUrl(value) || 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400';
+}
+function safeTel(value: string): string { return value.replace(/[^+0-9]/g, ''); }
+function safeEmail(value: string): string | null { return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(value) ? value : null; }
 
 const AMENITY_ICONS: { key: keyof Business; icon: string; label: string }[] = [
   { key: 'accessible', icon: '♿', label: 'Accessible' },
@@ -60,8 +75,9 @@ export default function Home() {
         setDomStatus('No businesses loaded');
         return;
       }
+      const visible = data.filter((b: any) => b.approved !== false);
       const withPhotos = await Promise.all(
-        data.map(async (b: any) => {
+        visible.map(async (b: any) => {
           const { data: photos } = await supabase
             .from('business_photos')
             .select('url')
@@ -70,7 +86,7 @@ export default function Home() {
             .limit(1);
           return {
             ...b,
-            photoUrl: photos?.[0]?.url || 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400',
+            photoUrl: safePhotoUrl(photos?.[0]?.url),
           };
         })
       );
@@ -171,7 +187,9 @@ export default function Home() {
       el.style.border = '4px solid white';
       el.style.boxShadow = '0 4px 12px rgba(0,0,0,0.35)';
       el.style.cursor = 'pointer';
-      el.style.backgroundImage = `url(${biz.photoUrl})`;
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', biz.name);
+      el.style.backgroundImage = `url("${safePhotoUrl(biz.photoUrl)}")`;
       el.style.backgroundSize = 'cover';
       el.style.backgroundPosition = 'center';
 
@@ -180,25 +198,27 @@ export default function Home() {
         ? `<div style="display:flex;gap:8px;margin:10px 0;font-size:18px">${icons.map(a => `<span title="${a.label}">${a.icon}</span>`).join('')}</div>`
         : '';
 
+      const website = safeHttpsUrl(biz.website);
+      const email = biz.email ? safeEmail(biz.email) : null;
       const contactLines = [
-        biz.hours ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Hours:</strong> ${biz.hours}</div>` : '',
-        biz.phone ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Phone:</strong> <a href="tel:${biz.phone}" style="color:#1E4A3C">${biz.phone}</a></div>` : '',
-        biz.email ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Email:</strong> <a href="mailto:${biz.email}" style="color:#1E4A3C">${biz.email}</a></div>` : '',
-        biz.website ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Web:</strong> <a href="${biz.website}" target="_blank" rel="noopener" style="color:#1E4A3C">${biz.website.replace(/^https?:\/\//, '')}</a></div>` : '',
+        biz.hours ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Hours:</strong> ${escapeHtml(biz.hours)}</div>` : '',
+        biz.phone ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Phone:</strong> <a href="tel:${escapeHtml(safeTel(biz.phone))}" style="color:#1E4A3C">${escapeHtml(biz.phone)}</a></div>` : '',
+        email ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}" style="color:#1E4A3C">${escapeHtml(email)}</a></div>` : '',
+        website ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Web:</strong> <a href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer" style="color:#1E4A3C">${escapeHtml(website.replace(/^https:\/\//, ''))}</a></div>` : '',
       ].filter(Boolean).join('');
 
       // Photo-first card
       const popupHtml = `
         <div style="font-family:system-ui,-apple-system,sans-serif;width:320px;margin:-10px">
-          <img src="${biz.photoUrl}" style="width:100%;height:180px;object-fit:cover;border-radius:12px 12px 0 0" alt="${biz.name}" />
+          <img src="${escapeHtml(safePhotoUrl(biz.photoUrl))}" style="width:100%;height:180px;object-fit:cover;border-radius:12px 12px 0 0" alt="${escapeHtml(biz.name)}" />
           <div style="padding:12px 14px 14px">
-            <strong style="font-size:17px;display:block">${biz.name}</strong>
-            <div style="font-size:13px;color:#666;margin-top:2px">${biz.category || ''}</div>
-            ${biz.special ? `<div style="font-size:13px;color:#A3542F;margin-top:6px;font-weight:500">${biz.special}</div>` : ''}
+            <strong style="font-size:17px;display:block">${escapeHtml(biz.name)}</strong>
+            <div style="font-size:13px;color:#666;margin-top:2px">${escapeHtml(biz.category || '')}</div>
+            ${biz.special ? `<div style="font-size:13px;color:#A3542F;margin-top:6px;font-weight:500">${escapeHtml(biz.special)}</div>` : ''}
             ${iconHtml}
             ${contactLines}
             <div style="margin-top:12px">
-              <a href="/business/${biz.slug}" style="display:inline-block;background:#1E4A3C;color:white;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">View details</a>
+              <a href="/business/${encodeURIComponent(biz.slug)}" style="display:inline-block;background:#1E4A3C;color:white;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">View details</a>
             </div>
           </div>
         </div>
@@ -212,6 +232,11 @@ export default function Home() {
         .addTo(map);
     });
 
+    const bounds = new mapboxgl.LngLatBounds();
+    businesses.forEach((b) => { if (b.lat && b.lng) bounds.extend([b.lng, b.lat]); });
+    if (!bounds.isEmpty()) {
+      map.fitBounds(bounds, { padding: { top: 90, bottom: 90, left: 50, right: 50 }, maxZoom: 17, pitch: 55, duration: 0 });
+    }
     setDomStatus(`Main Street · ${businesses.length} businesses`);
   }, [ready, businesses]);
 
