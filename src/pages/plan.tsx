@@ -23,12 +23,12 @@ type Stop = { biz: Biz; start: number; end: number; walkMin: number };
 const NAVY = '#1B2A4A', DEEP = '#101A2E', COPPER = '#C0682F', BRASS = '#C9973F', SILVER = '#E4EBF2';
 const serif = "Georgia, 'Times New Roman', serif";
 const INTERESTS: { key: string; label: string; cats: string[] }[] = [
-  { key: 'food', label: '🍽️ Food', cats: ['Restaurant'] },
-  { key: 'coffee', label: '☕ Coffee', cats: ['Cafe'] },
-  { key: 'shopping', label: '🛍️ Shopping', cats: ['Shopping'] },
-  { key: 'wine', label: '🍷 Wine & drinks', cats: ['Winery', 'Bar'] },
-  { key: 'relax', label: '💆 Relax & spa', cats: ['Spa / Wellness'] },
-  { key: 'tours', label: '👻 Tours & fun', cats: ['Tours & Experiences', 'Arts & Entertainment'] },
+  { key: 'food', label: 'Food', cats: ['Restaurant'] },
+  { key: 'coffee', label: 'Coffee', cats: ['Cafe'] },
+  { key: 'shopping', label: 'Shopping', cats: ['Shopping'] },
+  { key: 'wine', label: 'Wine & drinks', cats: ['Winery', 'Bar'] },
+  { key: 'relax', label: 'Relax & spa', cats: ['Spa / Wellness'] },
+  { key: 'tours', label: 'Tours & fun', cats: ['Tours & Experiences', 'Arts & Entertainment'] },
 ];
 const DUR: Record<string, number> = { Cafe: 35, Shopping: 40, Winery: 60, Restaurant: 70, Bar: 60, 'Spa / Wellness': 75, 'Tours & Experiences': 90, 'Arts & Entertainment': 60, 'Bakery / Dessert': 25 };
 const EST: Record<string, number> = { Cafe: 12, Shopping: 35, Winery: 25, Restaurant: 32, Bar: 20, 'Spa / Wellness': 65, 'Tours & Experiences': 30, 'Arts & Entertainment': 20, 'Bakery / Dessert': 10 };
@@ -123,8 +123,8 @@ export default function Plan() {
     if (/evening|tonight|night/.test(t)) { setStart('17:00'); if (!hrs) setHoursAvail(3); }
     if (/accessible|step-free|wheelchair|mobility/.test(t)) { setAccessibleOnly(true); notes.push('step-free'); }
     setHeard(notes.length || ints.size
-      ? `Got it — ${[...Array.from(ints), ...notes].join(', ')}. Your plan below updated.`
-      : 'Try words like coffee, wine, spa, ghost tour, romantic, under $100, 3 hours, step-free.');
+      ? `That sounds like a beautiful day in ${town.name}. Based on your interests, your budget, and a little local history, here is a walkable plan built around ${[...Array.from(ints), ...notes].join(', ')} — tweak the filters below and it reshapes itself.`
+      : 'Tell me a mood, a budget, or a craving — coffee, wine, spa, a ghost tour, romantic, under $100, three hours, step-free — and I will build your day around it.');
     setVariant((v) => v + 1);
   }
 
@@ -253,30 +253,49 @@ export default function Plan() {
       </header>
 
       <main style={{ maxWidth: 760, margin: '0 auto', padding: '22px 18px 60px' }}>
-        {/* Prompt */}
-        <div style={{ background: 'white', border: `1.5px solid ${BRASS}`, borderRadius: 20, padding: 16, boxShadow: '0 10px 30px rgba(27,42,74,0.12)', marginTop: -8 }}>
-          <label style={{ fontFamily: serif, fontSize: 19, color: NAVY, fontWeight: 700 }}>
-            ✨ What sounds good?
-          </label>
-          <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+        {/* Prompt — talk to Muse */}
+        <div style={{ background: 'white', border: `1.5px solid ${BRASS}`, borderRadius: 20, padding: 20, boxShadow: '0 10px 30px rgba(27,42,74,0.12)', marginTop: -8 }}>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+            <LogoMark size={42} />
+            <div>
+              <label style={{ fontFamily: serif, fontSize: 20, color: NAVY, fontWeight: 700, display: 'block' }}>
+                Talk to Main Street Muse
+              </label>
+              <p style={{ color: '#3D4A5C', lineHeight: 1.6, margin: '6px 0 0', fontSize: 15 }}>
+                {heard || `Tell me what sounds good in ${town.name} — your time, your budget, your mood — and I will suggest a day shaped by local history, your interests, and your food choices.`}
+              </p>
+            </div>
+          </div>
+
+          {/* Filters: 3 across, two equal rows */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 16 }}>
+            {INTERESTS.map((i) => (
+              <button key={i.key} type="button" style={{ ...chip(interests.includes(i.key)), padding: '11px 6px', fontSize: 13.5, textAlign: 'center' }}
+                onClick={() => setInterests(interests.includes(i.key) ? interests.filter((k) => k !== i.key) : [...interests, i.key])}>
+                {i.label}
+              </button>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
             <input value={prompt} onChange={(e) => setPrompt(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') applyPrompt(prompt); }}
               placeholder="Romantic afternoon, wine, under $100, step-free…"
-              style={{ flex: 1, padding: '13px 15px', borderRadius: 14, border: '1.5px solid #D5DEE8', fontSize: 16, minWidth: 0 }} />
-            <button type="button" onClick={listen} aria-label="Speak your plan"
-              style={{ background: listening ? COPPER : NAVY, color: 'white', border: 'none', width: 50, borderRadius: 14, fontSize: 20, cursor: 'pointer' }}>
-              {listening ? '●' : '🎤'}
-            </button>
+              style={{ flex: 1, padding: '14px 15px', borderRadius: 14, border: '1.5px solid #D5DEE8', fontSize: 16, minWidth: 0 }} />
             <button type="button" onClick={() => applyPrompt(prompt)}
-              style={{ background: BRASS, color: '#2E3440', border: 'none', padding: '0 18px', borderRadius: 14, fontWeight: 900, fontSize: 15, cursor: 'pointer' }}>
+              style={{ background: BRASS, color: '#2E3440', border: 'none', padding: '0 20px', borderRadius: 14, fontWeight: 900, fontSize: 15, cursor: 'pointer' }}>
               Plan it
             </button>
           </div>
-          {heard && <p style={{ color: COPPER, fontWeight: 700, fontSize: 14, margin: '10px 2px 0' }}>{heard}</p>}
+          <button type="button" onClick={listen} aria-label="Speak your plan"
+            style={{ width: '100%', marginTop: 10, background: listening ? COPPER : NAVY, color: 'white', border: 'none', padding: '15px 10px', borderRadius: 14, fontWeight: 800, fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            {listening ? 'Listening… tap to stop' : 'Tap and tell me your day'}
+          </button>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 12 }}>
-            {['☕ Slow morning + coffee', '🍷 Romantic afternoon under $100', '🛍️ Shopping, 3 hours', '♿ Step-free lunch + shops'].map((ex) => (
-              <button key={ex} type="button" style={{ ...chip(false), fontSize: 13, padding: '7px 12px' }}
-                onClick={() => { setPrompt(ex.replace(/^\S+\s/, '')); applyPrompt(ex); }}>
+            {['Slow morning + coffee', 'Romantic afternoon under $100', 'Shopping, 3 hours', 'Step-free lunch + shops'].map((ex) => (
+              <button key={ex} type="button" style={{ ...chip(false), fontSize: 13, padding: '9px 10px', textAlign: 'center' }}
+                onClick={() => { setPrompt(ex); applyPrompt(ex); }}>
                 {ex}
               </button>
             ))}
@@ -285,11 +304,11 @@ export default function Plan() {
 
         {/* Sliders */}
         <div style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 20, padding: '6px 18px 18px', marginTop: 16 }}>
-          <div style={sliderLabel}><span>🕐 Time on Main Street</span><span style={{ color: COPPER }}>{hoursAvail} hours</span></div>
+          <div style={sliderLabel}><span>Time on Main Street</span><span style={{ color: COPPER }}>{hoursAvail} hours</span></div>
           <input type="range" min={1} max={10} step={0.5} value={hoursAvail}
             onChange={(e) => setHoursAvail(parseFloat(e.target.value))}
             style={{ width: '100%', accentColor: NAVY }} aria-label="Hours available" />
-          <div style={sliderLabel}><span>💵 Budget for the day</span><span style={{ color: COPPER }}>up to ${budgetDollars}</span></div>
+          <div style={sliderLabel}><span>Budget for the day</span><span style={{ color: COPPER }}>up to ${budgetDollars}</span></div>
           <input type="range" min={25} max={300} step={5} value={budgetDollars}
             onChange={(e) => setBudgetDollars(parseInt(e.target.value, 10))}
             style={{ width: '100%', accentColor: COPPER }} aria-label="Budget in dollars" />
@@ -303,22 +322,14 @@ export default function Plan() {
               <input type="checkbox" checked={accessibleOnly} onChange={(e) => setAccessibleOnly(e.target.checked)} /> ♿ Step-free only
             </label>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 14 }}>
-            {INTERESTS.map((i) => (
-              <button key={i.key} type="button" style={chip(interests.includes(i.key))}
-                onClick={() => setInterests(interests.includes(i.key) ? interests.filter((k) => k !== i.key) : [...interests, i.key])}>
-                {i.label}
-              </button>
-            ))}
-          </div>
         </div>
 
         {/* Suggestions */}
         {suggestions.length > 0 && (
           <>
-            <h2 style={{ fontFamily: serif, fontSize: 24, color: NAVY, margin: '28px 0 4px' }}>⭐ Suggested for you</h2>
+            <h2 style={{ fontFamily: serif, fontSize: 24, color: NAVY, margin: '28px 0 4px' }}>Suggested for you</h2>
             <p style={{ color: '#5B6B7F', fontSize: 14, marginTop: 0 }}>
-              Ranked by premium tier, ratings, and coupon specials. Tap 📌 to pin one into your plan.
+              Ranked by premium tier, ratings, and coupon specials. Tap Pin to lock one into your plan.
             </p>
             <div style={{ display: 'flex', gap: 12, overflowX: 'auto', padding: '6px 2px 14px' }}>
               {suggestions.map((b) => (
