@@ -24,9 +24,9 @@ const REVIEWS = [
   { name: 'Marcus D.', stars: 4, text: 'Busy on Saturday mornings — worth the short wait. Great coffee, fair prices.' },
 ];
 const GALLERY = [
-  'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800',
-  'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800',
-  'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800',
+  'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=800',
+  'https://images.unsplash.com/photo-1466978913421-5012b3d73688?w=800',
+  'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=800',
 ];
 const btn: React.CSSProperties = { display: 'inline-block', background: '#1E4A3C', color: 'white', textDecoration: 'none', padding: '11px 18px', borderRadius: 24, fontSize: 14, fontWeight: 600 };
 const card: React.CSSProperties = { background: 'white', border: '1px solid #e7e0d2', borderRadius: 14, padding: 18, marginBottom: 14 };
@@ -39,7 +39,7 @@ export default function Example() {
         ✕
       </Link>
       <div style={{ position: 'relative' }}>
-        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1400" alt="The Copper Kettle Café storefront"
+        <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1400" alt="The Copper Kettle Café storefront"
           style={{ width: '100%', height: '46vh', minHeight: 300, objectFit: 'cover', display: 'block' }} />
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '42px 18px 16px', background: 'linear-gradient(transparent, rgba(10,25,18,0.85))', color: 'white' }}>
           <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1 }}>EXAMPLE PREMIUM PAGE ★</div>
