@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { LogoLockup, LogoMark } from '../components/Logo';
+import { LogoLockup, LogoSeal } from '../components/Logo';
 import { TOWNS, FEATURED_TOWN_SLUG, FEATURED_SHOP, getTown } from '../lib/towns';
 
 const GREEN = '#1B2A4A', BRICK = '#C0682F', CREAM = '#F2F5F8', GOLD = '#C9973F';
@@ -180,7 +180,7 @@ export default function Welcome() {
       </main>
 
       <footer style={{ background: GREEN, color: '#B9C7D8', padding: '34px 20px', textAlign: 'center' }}>
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}><LogoMark size={52} /></div>
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}><LogoSeal size={72} /></div>
         <div style={{ fontFamily: serif, fontSize: 22, color: 'white' }}>Main Street Muse</div>
         <p style={{ lineHeight: 1.6, maxWidth: 520, margin: '8px auto' }}>
           Small towns, beautifully easy to explore. Launching in Galena, Illinois — more main streets soon.

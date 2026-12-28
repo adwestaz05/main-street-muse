@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { LogoLockup, LogoMark } from '../components/Logo';
+import { LogoLockup, LogoSeal } from '../components/Logo';
 
 const GREEN = '#1B2A4A', BRICK = '#C0682F', GOLD = '#C9973F', CREAM = '#F2F5F8';
 const serif = "Georgia, 'Times New Roman', serif";
@@ -79,7 +79,7 @@ export default function Pricing() {
         </div>
 
         <header style={{ textAlign: 'center', padding: '34px 10px 8px' }}>
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}><LogoMark size={72} /></div>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}><LogoSeal size={84} /></div>
           <h1 style={{ fontFamily: serif, fontSize: 'clamp(32px,6vw,50px)', color: GREEN, margin: '0 0 10px', lineHeight: 1.12 }}>
             Put your business on<br />the Main Street map
           </h1>
@@ -173,7 +173,7 @@ export default function Pricing() {
         </section>
 
         <footer style={{ textAlign: 'center', marginTop: 40 }}>
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}><LogoMark size={54} /></div>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}><LogoSeal size={64} dark={false} /></div>
           <div style={{ fontFamily: serif, fontSize: 24, color: GREEN }}>Main Street Muse</div>
           <p style={{ color: '#5B6B7F', lineHeight: 1.6 }}>
             Small towns, beautifully easy to explore.<br />
