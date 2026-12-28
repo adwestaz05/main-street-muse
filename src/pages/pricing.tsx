@@ -1,0 +1,189 @@
+import Link from 'next/link';
+import { LogoLockup, LogoMark } from '../components/Logo';
+
+const GREEN = '#1E4A3C', BRICK = '#A3542F', GOLD = '#D99A16', CREAM = '#FAF7F0';
+const serif = "Georgia, 'Times New Roman', serif";
+
+type Tier = {
+  name: string; price: string; per: string; tagline: string; featured?: boolean;
+  cta: string; href: string; features: string[];
+};
+const TIERS: Tier[] = [
+  {
+    name: 'Free Listing', price: '$0', per: 'forever',
+    tagline: 'Get on the map. Every shop, service, and church in town belongs here.',
+    cta: 'Add your business free', href: '/add',
+    features: [
+      'Photo pin on the town map (or services / churches directory)',
+      'Hours, phone, website & today’s special in your popup',
+      'Coupon special visitors can claim by QR',
+      'Accessibility info shown to visitors who need it',
+      'Included in the day planner’s recommendations',
+      'Town page, history & events bring visitors to your door',
+    ],
+  },
+  {
+    name: 'Premium Page', price: '$59', per: 'per month',
+    tagline: 'Your mini-website on Main Street — built for shops without one.',
+    featured: true,
+    cta: 'See an example page', href: '/example',
+    features: [
+      'Everything in Free, plus:',
+      'Full mini-website: your story, photo gallery, menu or services & prices',
+      'Gold ★ premium marker that stands out on the map',
+      'Edit it yourself from your phone — specials, hours, photos, menu',
+      'Coupon controls: on/off, expiry, max redemptions (“first 50 customers”)',
+      'Customer reviews on your page (moderated)',
+      'Call, text, directions & share buttons built in',
+      'Redemption counts reported — proof of foot traffic',
+    ],
+  },
+  {
+    name: 'Premium Plus', price: '$149', per: 'per month',
+    tagline: 'For anchors of Main Street who want to lead the town.',
+    cta: 'Talk to us', href: '/chamber',
+    features: [
+      'Everything in Premium, plus:',
+      'Featured placement in the day planner & town page',
+      'Featured events on the town calendar',
+      'Seasonal special campaigns (holidays, festivals, slow Tuesdays)',
+      'Monthly foot-traffic & redemption report',
+      'Priority support and page updates done for you',
+      'First access to new towns as we expand',
+    ],
+  },
+];
+
+const COMPARE: [string, string, string, string][] = [
+  ['Map pin / directory listing', '✓', '✓', '✓'],
+  ['Coupon QR specials', '✓', '✓ + controls', '✓ + campaigns'],
+  ['Day planner inclusion', '✓', '✓', '★ Featured'],
+  ['Mini-website (story, menu, photos)', '—', '✓', '✓'],
+  ['Self-edit from your phone', '—', '✓', '✓ + done-for-you'],
+  ['Gold premium marker', '—', '✓', '✓'],
+  ['Reviews on your page', '—', '✓', '✓'],
+  ['Redemption reporting', 'Town totals', 'Your counts', 'Monthly report'],
+  ['Featured town-page & events placement', '—', '—', '✓'],
+];
+
+export default function Pricing() {
+  return (
+    <div style={{ background: CREAM, minHeight: '100vh', color: '#2b2620' }}>
+      <style>{`@media print { .no-print { display: none !important; } body { background: white; } }`}</style>
+      <div style={{ maxWidth: 1020, margin: '0 auto', padding: '22px 20px 56px' }}>
+        <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+          <Link href="/welcome" style={{ textDecoration: 'none' }}><LogoLockup size={42} /></Link>
+          <button type="button" onClick={() => window.print()}
+            style={{ background: 'white', color: GREEN, border: `1.5px solid ${GREEN}`, padding: '10px 18px', borderRadius: 24, fontWeight: 800, cursor: 'pointer' }}>
+            🖨️ Print / save as PDF
+          </button>
+        </div>
+
+        <header style={{ textAlign: 'center', padding: '34px 10px 8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}><LogoMark size={72} /></div>
+          <h1 style={{ fontFamily: serif, fontSize: 'clamp(32px,6vw,50px)', color: GREEN, margin: '0 0 10px', lineHeight: 1.12 }}>
+            Put your business on<br />the Main Street map
+          </h1>
+          <p style={{ fontSize: 18, lineHeight: 1.65, color: '#555', maxWidth: 680, margin: '0 auto' }}>
+            Visitors already walk your street with a phone in hand. Main Street Muse turns that
+            phone into a guide to your door — with coupon specials redeemed in-store and counted,
+            so you can see the foot traffic it brings.
+          </p>
+        </header>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 18, margin: '32px 0 14px', alignItems: 'stretch' }}>
+          {TIERS.map((t) => (
+            <section key={t.name} style={{
+              background: t.featured ? GREEN : 'white', color: t.featured ? 'white' : '#2b2620',
+              border: t.featured ? `3px solid ${GOLD}` : '1px solid #e7e0d2',
+              borderRadius: 24, padding: '28px 24px', position: 'relative',
+              boxShadow: t.featured ? '0 14px 34px rgba(30,74,60,0.35)' : '0 4px 16px rgba(60,50,30,0.07)',
+              display: 'flex', flexDirection: 'column',
+            }}>
+              {t.featured && (
+                <span style={{ position: 'absolute', top: -15, left: '50%', transform: 'translateX(-50%)', background: GOLD, color: '#2b2620', fontWeight: 900, fontSize: 13, padding: '6px 16px', borderRadius: 18, whiteSpace: 'nowrap' }}>
+                  ★ MOST POPULAR
+                </span>
+              )}
+              <h2 style={{ fontFamily: serif, fontSize: 26, margin: '4px 0 2px', color: t.featured ? 'white' : GREEN }}>{t.name}</h2>
+              <div style={{ margin: '8px 0' }}>
+                <span style={{ fontFamily: serif, fontSize: 52, fontWeight: 800, color: t.featured ? GOLD : BRICK }}>{t.price}</span>
+                <span style={{ color: t.featured ? '#d8cfba' : '#7a6a55', fontWeight: 600 }}> {t.per}</span>
+              </div>
+              <p style={{ lineHeight: 1.6, color: t.featured ? '#e9e1cd' : '#555', marginTop: 0 }}>{t.tagline}</p>
+              <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 22px', lineHeight: 1.55, flex: 1 }}>
+                {t.features.map((f) => (
+                  <li key={f} style={{ padding: '6px 0 6px 26px', position: 'relative' }}>
+                    <span style={{ position: 'absolute', left: 0, color: t.featured ? GOLD : GREEN, fontWeight: 900 }}>✓</span>{f}
+                  </li>
+                ))}
+              </ul>
+              <Link href={t.href} className="no-print" style={{
+                display: 'block', textAlign: 'center', textDecoration: 'none', fontWeight: 900, fontSize: 16,
+                padding: '14px 18px', borderRadius: 28,
+                background: t.featured ? GOLD : GREEN, color: t.featured ? '#2b2620' : 'white',
+              }}>
+                {t.cta} →
+              </Link>
+            </section>
+          ))}
+        </div>
+        <p style={{ textAlign: 'center', color: '#7a6a55', fontSize: 14 }}>
+          No setup fee. No long-term contract — cancel anytime. Churches and nonprofits list free, always.
+        </p>
+
+        <section style={{ background: 'white', border: '1px solid #e7e0d2', borderRadius: 22, padding: '26px 22px', marginTop: 26, overflowX: 'auto' }}>
+          <h2 style={{ fontFamily: serif, fontSize: 28, color: GREEN, marginTop: 0 }}>Compare the tiers</h2>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15, minWidth: 560 }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: `2px solid ${GREEN}` }}></th>
+                {['Free', 'Premium $59', 'Plus $149'].map((h) => (
+                  <th key={h} style={{ padding: '10px 8px', borderBottom: `2px solid ${GREEN}`, color: GREEN }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARE.map(([row, a, b, c]) => (
+                <tr key={row}>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #eee5d3', fontWeight: 600 }}>{row}</td>
+                  {[a, b, c].map((v, i) => (
+                    <td key={i} style={{ padding: '10px 8px', borderBottom: '1px solid #eee5d3', textAlign: 'center', color: v === '—' ? '#bbb' : '#2b2620' }}>{v}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16, marginTop: 26 }}>
+          {[
+            ['🎟️', 'Proof, not promises', 'Every coupon redemption is counted at your counter by QR scan. If Main Street Muse isn’t bringing people in, you’ll know — and so will we.'],
+            ['🔁', 'Refer a neighbor, earn a month', 'Premium members who refer another business earn a free month. Chambers earn a finder’s fee on signups they bring in. Main Street grows together.'],
+            ['🏘️', 'Built for small towns', 'History markers, church listings, local services, events, accessibility — the whole town on one map, launching in Galena, Illinois and expanding town by town.'],
+          ].map(([icon, title, text]) => (
+            <div key={title} style={{ background: '#F4EFE6', border: '1px solid #e7e0d2', borderRadius: 20, padding: 24 }}>
+              <div style={{ fontSize: 30 }}>{icon}</div>
+              <h3 style={{ fontFamily: serif, fontSize: 21, color: GREEN, margin: '10px 0 6px' }}>{title}</h3>
+              <p style={{ color: '#555', lineHeight: 1.65, margin: 0 }}>{text}</p>
+            </div>
+          ))}
+        </section>
+
+        <footer style={{ textAlign: 'center', marginTop: 40 }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}><LogoMark size={54} /></div>
+          <div style={{ fontFamily: serif, fontSize: 24, color: GREEN }}>Main Street Muse</div>
+          <p style={{ color: '#7a6a55', lineHeight: 1.6 }}>
+            Small towns, beautifully easy to explore.<br />
+            <span className="no-print">
+              <Link href="/welcome" style={{ color: BRICK, fontWeight: 700 }}>About</Link> ·{' '}
+              <Link href="/town/galena" style={{ color: BRICK, fontWeight: 700 }}>Visit Galena</Link> ·{' '}
+              <Link href="/chamber" style={{ color: BRICK, fontWeight: 700 }}>Chamber partners</Link> ·{' '}
+              <Link href="/add" style={{ color: BRICK, fontWeight: 700 }}>List free</Link>
+            </span>
+          </p>
+        </footer>
+      </div>
+    </div>
+  );
+}

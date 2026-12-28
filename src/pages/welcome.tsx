@@ -124,6 +124,9 @@ export default function Welcome() {
             <Link href="/add" style={{ background: 'white', color: GREEN, border: `1.5px solid ${GREEN}`, textDecoration: 'none', padding: '13px 22px', borderRadius: 26, fontWeight: 700 }}>
               Add your business free
             </Link>
+            <Link href="/pricing" style={{ background: GOLD, color: '#2b2620', textDecoration: 'none', padding: '13px 22px', borderRadius: 26, fontWeight: 800 }}>
+              See plans & pricing
+            </Link>
           </div>
         </section>
       </main>
