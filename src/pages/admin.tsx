@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
 import Link from 'next/link';
 
 const input: React.CSSProperties = { width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginTop: 4, boxSizing: 'border-box' };
@@ -8,6 +9,10 @@ export default function Admin() {
   const [form, setForm] = useState({ token: '', slug: '', ownerEmail: '' });
   const [result, setResult] = useState('');
   const [busy, setBusy] = useState(false);
+  const [stats, setStats] = useState<any[] | null>(null);
+  useEffect(() => {
+    supabase.rpc('coupon_stats').then(({ data, error }) => setStats(error ? [] : data));
+  }, []);
 
   async function approve(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setResult('');
@@ -42,6 +47,23 @@ export default function Admin() {
           {busy ? 'Activating…' : 'Activate premium + generate edit code'}
         </button>
       </form>
+      <h2 style={{ fontSize: 20, marginTop: 32 }}>🎟️ Coupon redemptions</h2>
+      {stats === null && <p style={{ color: '#555' }}>Loading…</p>}
+      {stats !== null && stats.length === 0 && <p style={{ color: '#555' }}>Coupon system not activated yet (run the coupons migration).</p>}
+      {stats !== null && stats.length > 0 && (
+        <div>
+          <p style={{ color: '#555' }}>
+            Total: <strong>{stats.reduce((a, r) => a + Number(r.redeemed), 0)} redeemed</strong> of{' '}
+            {stats.reduce((a, r) => a + Number(r.issued), 0)} issued — your foot-traffic proof for shops and the chamber.
+          </p>
+          {stats.map((r) => (
+            <div key={r.slug} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderTop: '1px solid #eee' }}>
+              <span>{r.business}</span>
+              <span><strong>{r.redeemed}</strong> redeemed · {r.issued} issued</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

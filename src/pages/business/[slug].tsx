@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
+import QRCode from 'qrcode';
 
 const AMENITIES: [string, string][] = [
   ['accessible', '♿ Accessible entrance'], ['family_friendly', '👪 Family friendly'],
@@ -23,7 +24,8 @@ export default function BusinessPage() {
   const [biz, setBiz] = useState<any>(null);
   const [photos, setPhotos] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
-  const [redeemed, setRedeemed] = useState(false);
+  const [coupon, setCoupon] = useState<{ code: string; qr: string; expires_at: string } | null>(null);
+  const [couponMsg, setCouponMsg] = useState('');
   const [shared, setShared] = useState(false);
   const [reviews, setReviews] = useState<any[]>([]);
   const [reviewForm, setReviewForm] = useState({ name: '', stars: 5, text: '' });
@@ -43,6 +45,10 @@ export default function BusinessPage() {
       setReviews(revs || []);
       setBiz(data);
       setLoading(false);
+      try {
+        const saved = JSON.parse(localStorage.getItem(`msm-coupon-${data.slug}`) || 'null');
+        if (saved && new Date(saved.expires_at) > new Date()) setCoupon(saved);
+      } catch { /* ignore */ }
     })();
   }, [slug]);
 
@@ -66,6 +72,18 @@ export default function BusinessPage() {
     });
     if (error) setReviewMsg('Reviews are not activated yet — check back soon.');
     else { setReviewMsg('Thanks! Your review will appear after a quick check.'); setReviewForm({ name: '', stars: 5, text: '' }); }
+  }
+  async function getCoupon() {
+    setCouponMsg('');
+    const { data, error } = await supabase.rpc('issue_coupon', { p_slug: biz.slug });
+    if (error || !data || data.error) {
+      setCouponMsg(error ? 'Coupons are not activated yet — check back soon.' : 'No coupon available for this special.');
+      return;
+    }
+    const qr = await QRCode.toDataURL(`${window.location.origin}/redeem?code=${encodeURIComponent(data.code)}`, { width: 260, margin: 1 });
+    const c = { code: data.code, qr, expires_at: data.expires_at };
+    setCoupon(c);
+    try { localStorage.setItem(`msm-coupon-${biz.slug}`, JSON.stringify(c)); } catch { /* ignore */ }
   }
   async function share() {
     const url = window.location.href.split('?')[0];
@@ -101,11 +119,24 @@ export default function BusinessPage() {
         {biz.special && (
           <div style={{ ...card, background: '#F4EFE6', color: '#A3542F' }}>
             <strong>Today’s special:</strong> {biz.special}
-            <div style={{ marginTop: 10 }}>
-              <button type="button" onClick={() => setRedeemed(true)} style={{ ...btn, background: redeemed ? '#888' : '#A3542F' }}>
-                {redeemed ? 'Marked redeemed ✓' : 'Mark redeemed (business)'}
-              </button>
-            </div>
+            {!coupon && (
+              <div style={{ marginTop: 10 }}>
+                <button type="button" onClick={getCoupon} style={{ ...btn, background: '#A3542F' }}>
+                  🎟️ Get my coupon code
+                </button>
+                {couponMsg && <p style={{ fontSize: 14, margin: '8px 0 0' }}>{couponMsg}</p>}
+              </div>
+            )}
+            {coupon && (
+              <div style={{ marginTop: 12, background: 'white', borderRadius: 14, padding: 16, textAlign: 'center', color: '#222' }}>
+                <img src={coupon.qr} alt={`Coupon QR code ${coupon.code}`} width={220} height={220} style={{ maxWidth: '100%' }} />
+                <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: 3 }}>{coupon.code}</div>
+                <p style={{ color: '#555', fontSize: 14, lineHeight: 1.5, margin: '6px 0 0' }}>
+                  Show this at {biz.name} — staff scans the QR (or types the code) to redeem.
+                  One use only · expires {new Date(coupon.expires_at).toLocaleDateString([], { dateStyle: 'medium' })}.
+                </p>
+              </div>
+            )}
           </div>
         )}
 
