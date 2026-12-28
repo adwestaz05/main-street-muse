@@ -128,7 +128,12 @@ export default function TownPage() {
         <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN }}>🏛️ Historic sites</h2>
         {town.history.map((h) => (
           <div key={h.name} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, marginBottom: 12, display: 'flex', gap: 16 }}>
-            <div style={{ fontFamily: serif, fontWeight: 800, color: BRICK, fontSize: 20, minWidth: 58 }}>{h.year}</div>
+            <div style={{ flexShrink: 0, width: 92, textAlign: 'center' }}>
+              {h.photo
+                ? <img src={h.photo} alt={h.name} loading="lazy" style={{ width: 92, height: 92, objectFit: 'cover', borderRadius: 12, display: 'block', border: '2px solid #C9973F' }} />
+                : <div style={{ width: 92, height: 92, borderRadius: 12, background: '#E4EBF2', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 34 }}>🏛️</div>}
+              <div style={{ fontFamily: serif, fontWeight: 800, color: BRICK, fontSize: 17, marginTop: 6, whiteSpace: 'nowrap' }}>{h.year}</div>
+            </div>
             <div>
               <strong style={{ fontSize: 17 }}>{h.name}</strong>
               <span style={{ color: '#5B6B7F', fontSize: 14 }}> · {h.address}</span>
@@ -149,9 +154,9 @@ export default function TownPage() {
         )}
         {events.map((ev) => (
           <div key={ev.id} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, marginBottom: 12, display: 'flex', gap: 16 }}>
-            <div style={{ background: '#E4EBF2', borderRadius: 12, padding: '10px 12px', textAlign: 'center', minWidth: 74, height: 'fit-content' }}>
-              <div style={{ fontWeight: 800, color: BRICK }}>{fmtDate(ev.event_date)}</div>
-              {ev.event_time && <div style={{ fontSize: 13, color: '#5B6B7F' }}>{ev.event_time}</div>}
+            <div style={{ background: '#E4EBF2', borderRadius: 12, padding: '8px 6px', textAlign: 'center', width: 92, height: 92, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxSizing: 'border-box' }}>
+              <div style={{ fontWeight: 800, color: BRICK, fontSize: 15, lineHeight: 1.2 }}>{fmtDate(ev.event_date)}</div>
+              {ev.event_time && <div style={{ fontSize: 11, color: '#5B6B7F', marginTop: 3, lineHeight: 1.25 }}>{ev.event_time}</div>}
             </div>
             <div>
               <strong style={{ fontSize: 17 }}>{ev.title}</strong>
