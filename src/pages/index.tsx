@@ -68,6 +68,23 @@ const AMENITY_ICONS: { key: keyof Business; icon: string; label: string }[] = [
   { key: 'dancing', icon: '💃', label: 'Dancing' },
 ];
 
+
+// Galena historic sites (facts/addresses cross-checked 2026-12-27; coords via OpenStreetMap)
+const HISTORY: { name: string; year: string; lat: number; lng: number; address: string; blurb: string }[] = [
+  { name: 'Dowling House', year: '1826', lat: 42.4171047, lng: -90.4269886, address: '220 Diagonal St',
+    blurb: "Galena's oldest building — a limestone trading post and miner's home from the lead-boom days." },
+  { name: 'Old Market House', year: '1845', lat: 42.4157466, lng: -90.4273898, address: '123 N Commerce St',
+    blurb: 'One of the Midwest\'s oldest market houses: farmers sold produce here, city offices sat upstairs, and the basement was the jail.' },
+  { name: 'DeSoto House Hotel', year: '1855', lat: 42.4146594, lng: -90.4297195, address: '230 S Main St',
+    blurb: "Illinois' oldest operating hotel. Lincoln and Douglas spoke from its balcony; Grant ran his 1868 presidential campaign from rooms 209 and 211." },
+  { name: 'Galena History Museum', year: '1858', lat: 42.4155656, lng: -90.4303199, address: '211 S Bench St',
+    blurb: 'Merchant Daniel Barrows\' Italianate mansion, now the Galena & U.S. Grant Museum — lead mining, the Civil War, and nine generals from one small town.' },
+  { name: 'Ulysses S. Grant Home', year: '1860', lat: 42.4112570, lng: -90.4243948, address: '500 Bouthillier St',
+    blurb: 'Galena citizens gave this Italianate home to General Grant in 1865 when he returned from the Civil War; preserved as a state historic site.' },
+  { name: 'Elihu B. Washburne House', year: '1843', lat: 42.4105051, lng: -90.4271103, address: '908 Third St',
+    blurb: 'Home of congressman and Secretary of State Elihu Washburne, Grant\'s political mentor and neighbor.' },
+];
+
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
@@ -79,6 +96,24 @@ export default function Home() {
   const [locating, setLocating] = useState(false);
   const markersRef = useRef<Record<string, { marker: any; el: HTMLDivElement; biz: Business }>>({});
   const userMarkerRef = useRef<any>(null);
+  const historyMarkersRef = useRef<any[]>([]);
+  const [showHistory, setShowHistory] = useState(true);
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [showIosInstall, setShowIosInstall] = useState(false);
+  const [installed, setInstalled] = useState(false);
+
+  useEffect(() => {
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone;
+    setInstalled(!!standalone);
+    const onPrompt = (e: any) => { e.preventDefault(); setInstallPrompt(e); };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', onPrompt);
+  }, []);
+  const isIos = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
+  async function installApp() {
+    if (installPrompt) { installPrompt.prompt(); const r = await installPrompt.userChoice; if (r?.outcome === 'accepted') setInstalled(true); setInstallPrompt(null); }
+    else setShowIosInstall(!showIosInstall);
+  }
 
   const setDomStatus = (msg: string) => {
     if (statusRef.current) statusRef.current.innerText = msg;
@@ -271,6 +306,33 @@ export default function Home() {
     setDomStatus(`Main Street · ${businesses.length} businesses`);
   }, [ready, businesses]);
 
+  useEffect(() => {
+    if (!ready || !mapRef.current) return;
+    const map = mapRef.current;
+    const mapboxgl = (window as any).mapboxgl;
+    historyMarkersRef.current.forEach((m) => m.remove());
+    historyMarkersRef.current = [];
+    if (!showHistory) return;
+    HISTORY.forEach((h) => {
+      const el = document.createElement('div');
+      el.textContent = '🏛️';
+      el.style.cssText = 'width:40px;height:40px;border-radius:50%;background:#F4EFE6;border:3px solid #A3542F;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;box-shadow:0 3px 9px rgba(0,0,0,0.35)';
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', `Historic site: ${h.name}`);
+      const popup = new mapboxgl.Popup({ offset: 26, maxWidth: '320px' }).setHTML(`
+        <div style="font-family:system-ui,-apple-system,sans-serif;width:280px">
+          <div style="font-size:12px;font-weight:700;color:#A3542F;letter-spacing:1px">🏛️ HISTORIC · ${h.year}</div>
+          <strong style="font-size:17px;display:block;margin-top:2px">${h.name}</strong>
+          <div style="font-size:13px;color:#666">${h.address}</div>
+          <p style="font-size:14px;line-height:1.5;color:#333;margin:8px 0">${h.blurb}</p>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}" target="_blank" rel="noopener noreferrer"
+             style="display:inline-block;background:#A3542F;color:white;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">🧭 Directions</a>
+        </div>`);
+      const marker = new mapboxgl.Marker({ element: el }).setLngLat([h.lng, h.lat]).setPopup(popup).addTo(map);
+      historyMarkersRef.current.push(marker);
+    });
+  }, [ready, showHistory]);
+
   const shown = businesses.filter((b) => !accessibleOnly || b.accessible === true);
   const nearest = userLoc
     ? [...shown].map((b) => ({ biz: b, dist: distanceMeters(userLoc, b) })).sort((x, y) => x.dist - y.dist).slice(0, 5)
@@ -340,7 +402,7 @@ export default function Home() {
         Main Street Muse · Galena<br />
         <span ref={statusRef} style={{ fontSize: 12, color: '#555' }}>Starting…</span>
       </div>
-      <div style={{ position: 'absolute', top: 76, left: 12, display: 'flex', gap: 8, zIndex: 10 }}>
+      <div style={{ position: 'absolute', top: 76, left: 12, display: 'flex', gap: 8, zIndex: 10, flexWrap: 'wrap', maxWidth: '94vw' }}>
         <button type="button" aria-pressed={accessibleOnly} onClick={() => setAccessibleOnly(!accessibleOnly)} style={chip(accessibleOnly)}>
           ♿ Accessible only
         </button>
@@ -348,6 +410,12 @@ export default function Home() {
           {locating ? 'Locating…' : '📍 Near me'}
         </button>
         <Link href="/plan" style={{ ...chip(false), textDecoration: 'none' }}>✨ Plan my day</Link>
+        <button type="button" aria-pressed={showHistory} onClick={() => setShowHistory(!showHistory)} style={chip(showHistory)}>
+          🏛️ History
+        </button>
+        {!installed && (installPrompt || isIos) && (
+          <button type="button" onClick={installApp} style={chip(false)}>📲 Install app</button>
+        )}
       </div>
       {userLoc && nearest.length > 0 && (
         <div style={{ position: 'absolute', left: 12, bottom: 28, zIndex: 10, background: 'rgba(255,255,255,0.97)', borderRadius: 12, boxShadow: '0 4px 14px rgba(0,0,0,0.25)', padding: '10px 12px', maxWidth: 'min(320px, 72vw)' }}>
@@ -359,6 +427,14 @@ export default function Home() {
               <span style={{ color: '#666', whiteSpace: 'nowrap' }}>{formatDistance(dist)}</span>
             </button>
           ))}
+        </div>
+      )}
+      {showIosInstall && !installed && (
+        <div style={{ position: 'absolute', left: 12, right: 12, bottom: 96, zIndex: 11, background: 'white', borderRadius: 14, boxShadow: '0 6px 20px rgba(0,0,0,0.3)', padding: 16, fontSize: 15, lineHeight: 1.55 }}>
+          <strong>📲 Add Main Street Muse to your home screen</strong>
+          <p style={{ margin: '6px 0' }}>Tap the <strong>Share</strong> button in Safari, then <strong>“Add to Home Screen.”</strong> It opens full-screen like an app and keeps working on spotty signal.</p>
+          <button type="button" onClick={() => setShowIosInstall(false)}
+            style={{ background: '#1E4A3C', color: 'white', border: 'none', padding: '9px 16px', borderRadius: 20, fontWeight: 700, cursor: 'pointer' }}>Got it</button>
         </div>
       )}
       <Link
