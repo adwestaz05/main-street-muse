@@ -77,7 +77,10 @@ export default function BusinessPage() {
     setCouponMsg('');
     const { data, error } = await supabase.rpc('issue_coupon', { p_slug: biz.slug });
     if (error || !data || data.error) {
-      setCouponMsg(error ? 'Coupons are not activated yet — check back soon.' : 'No coupon available for this special.');
+      setCouponMsg(error ? 'Coupons are not activated yet — check back soon.'
+        : data.error === 'sold_out' ? 'This coupon has reached its limit — check back for the next special!'
+        : data.error === 'coupon_off' ? 'This shop is not offering a coupon right now.'
+        : 'No coupon available for this special.');
       return;
     }
     const qr = await QRCode.toDataURL(`${window.location.origin}/redeem?code=${encodeURIComponent(data.code)}`, { width: 260, margin: 1 });
@@ -119,7 +122,7 @@ export default function BusinessPage() {
         {biz.special && (
           <div style={{ ...card, background: '#F4EFE6', color: '#A3542F' }}>
             <strong>Today’s special:</strong> {biz.special}
-            {!coupon && (
+            {!coupon && biz.coupon_enabled !== false && (
               <div style={{ marginTop: 10 }}>
                 <button type="button" onClick={getCoupon} style={{ ...btn, background: '#A3542F' }}>
                   🎟️ Get my coupon code

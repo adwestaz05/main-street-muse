@@ -27,7 +27,10 @@ export default function EditBusiness() {
       setName(data.name);
       setForm({ description: data.description || '', story: data.story || '', special: data.special || '',
         hours: data.hours || '', phone: data.phone || '', email: data.email || '', website: data.website || '',
-        accessibility_notes: data.accessibility_notes || '', accessible: data.accessible === true });
+        accessibility_notes: data.accessibility_notes || '', accessible: data.accessible === true,
+        coupon_enabled: data.coupon_enabled !== false,
+        coupon_expires_days: data.coupon_expires_days ?? 7,
+        coupon_max_redemptions: data.coupon_max_redemptions ?? '' });
       setMenu(Array.isArray(data.menu_items) ? data.menu_items : []);
     })();
   }, [slug]);
@@ -57,7 +60,26 @@ export default function EditBusiness() {
         <label style={label}>Owner edit code *<input type="password" value={token} onChange={(e) => setToken(e.target.value)} style={input} autoComplete="off" /></label>
         <label style={label}>Short description<textarea rows={2} value={form.description || ''} onChange={(e) => setForm({ ...form, description: e.target.value })} style={input} /></label>
         <label style={label}>Our story<textarea rows={5} value={form.story || ''} onChange={(e) => setForm({ ...form, story: e.target.value })} style={input} placeholder="Tell visitors who you are, how long you've been on Main Street, what you're known for…" /></label>
-        <label style={label}>Today’s special<input value={form.special || ''} onChange={(e) => setForm({ ...form, special: e.target.value })} style={input} /></label>
+        <label style={label}>Today’s special<input value={form.special || ''} onChange={(e) => setForm({ ...form, special: e.target.value })} style={input} placeholder="e.g. 15% off any 2 candles" /></label>
+        <div style={{ border: '1px solid #e7e0d2', borderRadius: 12, padding: 14, marginBottom: 14 }}>
+          <h2 style={{ fontSize: 18, marginTop: 0 }}>🎟️ Your coupon</h2>
+          <p style={{ color: '#555', fontSize: 14, lineHeight: 1.5 }}>
+            Visitors get a one-time QR coupon for your special above and show it at your counter.
+            You control it:
+          </p>
+          <label style={{ ...label, fontWeight: 400 }}>
+            <input type="checkbox" checked={form.coupon_enabled !== false}
+              onChange={(e) => setForm({ ...form, coupon_enabled: e.target.checked })} /> Offer a coupon for my special
+          </label>
+          <label style={label}>Coupon expires after (days)
+            <input type="number" min={1} max={90} value={form.coupon_expires_days ?? 7}
+              onChange={(e) => setForm({ ...form, coupon_expires_days: e.target.value })} style={{ ...input, maxWidth: 140 }} />
+          </label>
+          <label style={label}>Max redemptions (blank = unlimited)
+            <input type="number" min={1} value={form.coupon_max_redemptions ?? ''} placeholder="Unlimited"
+              onChange={(e) => setForm({ ...form, coupon_max_redemptions: e.target.value })} style={{ ...input, maxWidth: 180 }} />
+          </label>
+        </div>
         <label style={label}>Hours<input value={form.hours || ''} onChange={(e) => setForm({ ...form, hours: e.target.value })} style={input} placeholder="e.g. Mon–Sat 10am–6pm, Sun 11am–4pm" /></label>
         <label style={label}>Phone<input value={form.phone || ''} onChange={(e) => setForm({ ...form, phone: e.target.value })} style={input} /></label>
         <label style={label}>Email<input type="email" value={form.email || ''} onChange={(e) => setForm({ ...form, email: e.target.value })} style={input} /></label>
