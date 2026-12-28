@@ -5,6 +5,11 @@ history markers, day planner, coupon QR redemption + owner controls, premium
 mini-websites, reviews, claims, PWA install. A new town is data + config,
 not new code.
 
+## Ideal town profile (PRD v1.1, Andrew 2026-12-27)
+10,000–15,000 residents · 500+ local businesses · tourist hotspot /
+destination downtown · historic character · chamber/tourism partner for
+referrals. Galena is the launch/proof town; expansion targets this profile.
+
 ## Checklist per town
 
 1. **Config** — add one entry to `src/lib/towns.ts`: slug, name, state,
