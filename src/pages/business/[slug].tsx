@@ -17,7 +17,9 @@ const SAMPLE_MENU = [
 
 export default function BusinessPage() {
   const router = useRouter();
-  const { slug, preview } = router.query;
+  const pathSlug = typeof window !== 'undefined' ? decodeURIComponent(window.location.pathname.split('/').filter(Boolean).pop() || '') : '';
+  const slug = (router.query.slug as string) || (pathSlug !== '[slug]' ? pathSlug : '');
+  const { preview } = router.query;
   const [biz, setBiz] = useState<any>(null);
   const [photos, setPhotos] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);

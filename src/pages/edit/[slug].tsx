@@ -9,7 +9,8 @@ const label: React.CSSProperties = { display: 'block', marginBottom: 12, fontSiz
 
 export default function EditBusiness() {
   const router = useRouter();
-  const { slug } = router.query;
+  const pathSlug = typeof window !== 'undefined' ? decodeURIComponent(window.location.pathname.split('/').filter(Boolean).pop() || '') : '';
+  const slug = (router.query.slug as string) || (pathSlug !== '[slug]' ? pathSlug : '');
   const [name, setName] = useState('');
   const [form, setForm] = useState<any>({});
   const [menu, setMenu] = useState<Item[]>([]);
