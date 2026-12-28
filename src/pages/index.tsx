@@ -149,11 +149,11 @@ export default function Home() {
 
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = 'https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.css';
+    link.href = 'https://api.mapbox.com/mapbox-gl-js/v3.12.0/mapbox-gl.css';
     document.head.appendChild(link);
 
     const script = document.createElement('script');
-    script.src = 'https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.js';
+    script.src = 'https://api.mapbox.com/mapbox-gl-js/v3.12.0/mapbox-gl.js';
     script.async = true;
     script.onload = () => {
       try {
@@ -177,15 +177,32 @@ export default function Home() {
 
         map.on('load', () => {
           try {
-            map.setConfigProperty('basemap', 'lightPreset', 'day');
-            map.setConfigProperty('basemap', 'theme', 'faded');
-            map.setConfigProperty('basemap', 'showTransitLabels', false);
-            map.setConfigProperty('basemap', 'showPointOfInterestLabels', false);
-            map.setConfigProperty('basemap', 'show3dObjects', true);
-            map.setConfigProperty('basemap', 'showPlaceLabels', true);
-            map.setConfigProperty('basemap', 'showRoadLabels', true);
-            map.setConfigProperty('basemap', 'showTrees', true);
-            map.setConfigProperty('basemap', 'showPedestrianRoads', true);
+            const cfg: [string, any][] = [
+              ['lightPreset', 'day'],
+              ['theme', 'custom'],
+              ['showTransitLabels', false],
+              ['showPointOfInterestLabels', false],
+              ['show3dObjects', true],
+              ['show3dBuildings', true],
+              ['show3dFacades', true],
+              ['show3dLandmarks', true],
+              ['show3dTrees', true],
+              ['showPlaceLabels', true],
+              ['showRoadLabels', true],
+              ['showPedestrianRoads', true],
+              // Main Street Muse palette (docs/DESIGN.md)
+              ['colorBuildings', '#E9DFCE'],
+              ['colorLand', '#EEF2F0'],
+              ['colorWater', '#9DB8D2'],
+              ['colorGreenspaces', '#A9C6A2'],
+              ['colorCommercialAreas', '#F3E7D3'],
+              ['colorRoads', '#FFFFFF'],
+              ['colorMotorways', '#D9C29A'],
+              ['colorTrunks', '#E4D5B8'],
+              ['colorPlaceLabels', '#1B2A4A'],
+              ['colorRoadLabels', '#5B6B7F'],
+            ];
+            cfg.forEach(([k, v]) => { try { map.setConfigProperty('basemap', k, v); } catch (e) {} });
           } catch (e) {
             console.log('Some config properties not available', e);
           }
