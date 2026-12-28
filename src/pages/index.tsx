@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 import { LogoLockup } from '../components/Logo';
-import { townFromUrl, TOWNS } from '../lib/towns';
+import { townFromUrl } from '../lib/towns';
 
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
@@ -87,6 +87,7 @@ export default function Home() {
   const userMarkerRef = useRef<any>(null);
   const historyMarkersRef = useRef<any[]>([]);
   const [showHistory, setShowHistory] = useState(true);
+  const [showShops, setShowShops] = useState(true);
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [showIosInstall, setShowIosInstall] = useState(false);
   const [installed, setInstalled] = useState(false);
@@ -243,7 +244,7 @@ export default function Home() {
       // Larger photo marker
       const isPremium = biz.tier === 'premium';
       const el = document.createElement('div');
-      const size = isPremium ? '76px' : '54px';
+      const size = isPremium ? '60px' : '46px';
       el.style.width = size;
       el.style.height = size;
       el.style.borderRadius = '50%';
@@ -282,10 +283,10 @@ export default function Home() {
             ${biz.special ? `<div style="font-size:13px;color:#C0682F;margin-top:6px;font-weight:500">${escapeHtml(biz.special)}</div>` : ''}
             ${iconHtml}
             ${contactLines}
-            <div style="margin-top:12px">
+            <div style="margin-top:14px;text-align:center">
               ${isPremium
-                ? `<a href="/business/${encodeURIComponent(biz.slug)}" style="display:inline-block;background:#1B2A4A;color:white;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">★ View premium page</a>`
-                : `<a href="/example" style="display:inline-block;background:white;color:#1B2A4A;border:1px solid #1B2A4A;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">Own this shop? See premium pages</a>`}
+                ? `<a href="/business/${encodeURIComponent(biz.slug)}" style="display:block;background:#C0682F;color:white;text-decoration:none;padding:12px 14px;border-radius:24px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(192,104,47,0.4)">★ View premium page</a>`
+                : `<a href="/example" style="display:block;background:#C0682F;color:white;text-decoration:none;padding:12px 14px;border-radius:24px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(192,104,47,0.4)">Own this shop? See premium pages</a>`}
             </div>
           </div>
         </div>
@@ -325,17 +326,20 @@ export default function Home() {
     town.history.forEach((h) => {
       const el = document.createElement('div');
       el.textContent = '🏛️';
-      el.style.cssText = 'width:40px;height:40px;border-radius:50%;background:#E4EBF2;border:3px solid #C0682F;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;box-shadow:0 3px 9px rgba(0,0,0,0.35)';
+      el.style.cssText = 'width:34px;height:34px;border-radius:50%;background:#E4EBF2;border:3px solid #C0682F;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;box-shadow:0 3px 9px rgba(0,0,0,0.35)';
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', `Historic site: ${h.name}`);
       const popup = new mapboxgl.Popup({ offset: 26, maxWidth: '320px' }).setHTML(`
-        <div style="font-family:system-ui,-apple-system,sans-serif;width:280px">
+        <div style="font-family:system-ui,-apple-system,sans-serif;width:280px;margin:-10px">
+          ${h.photo ? `<img src="${h.photo}" style="width:100%;height:150px;object-fit:cover;border-radius:12px 12px 0 0" alt="${h.name}" />` : ''}
+          <div style="padding:12px 14px 14px">
           <div style="font-size:12px;font-weight:700;color:#C0682F;letter-spacing:1px">🏛️ HISTORIC · ${h.year}</div>
           <strong style="font-size:17px;display:block;margin-top:2px">${h.name}</strong>
           <div style="font-size:13px;color:#666">${h.address}</div>
           <p style="font-size:14px;line-height:1.5;color:#333;margin:8px 0">${h.blurb}</p>
           <a href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}" target="_blank" rel="noopener noreferrer"
-             style="display:inline-block;background:#C0682F;color:white;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">🧭 Directions</a>
+             style="display:block;text-align:center;background:#C0682F;color:white;text-decoration:none;padding:11px 14px;border-radius:24px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(192,104,47,0.4)">🧭 Directions</a>
+          </div>
         </div>`);
       const marker = new mapboxgl.Marker({ element: el }).setLngLat([h.lng, h.lat]).setPopup(popup).addTo(map);
       historyMarkersRef.current.push(marker);
@@ -349,7 +353,7 @@ export default function Home() {
 
   useEffect(() => {
     Object.values(markersRef.current).forEach(({ el, biz }) => {
-      el.style.display = !accessibleOnly || biz.accessible === true ? '' : 'none';
+      el.style.display = showShops && (!accessibleOnly || biz.accessible === true) ? '' : 'none';
     });
     if (businesses.length) {
       setDomStatus(accessibleOnly
@@ -357,7 +361,7 @@ export default function Home() {
         : `Main Street · ${businesses.length} businesses`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accessibleOnly, businesses, ready]);
+  }, [accessibleOnly, businesses, ready, showShops]);
 
   function locateMe() {
     if (!('geolocation' in navigator)) { setDomStatus('Location not available on this device'); return; }
@@ -407,42 +411,39 @@ export default function Home() {
   return (
     <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
-      <div style={{ position: 'absolute', top: 12, left: 12, background: 'rgba(250,247,240,0.96)', padding: '9px 14px 9px 10px', borderRadius: 16, boxShadow: '0 4px 16px rgba(30,50,40,0.22)', zIndex: 10, maxWidth: '86%', border: '1px solid #D5DEE8' }}>
-        <Link href="/welcome" style={{ textDecoration: 'none' }} aria-label="About Main Street Muse">
-          <LogoLockup size={38} subtitle={`${town.name}, ${town.state} · ${town.tagline}`} />
+      <div style={{ position: 'absolute', top: 12, left: 12, right: 12, background: 'linear-gradient(135deg, rgba(16,26,46,0.96), rgba(27,42,74,0.94))', padding: '10px 14px', borderRadius: 18, boxShadow: '0 6px 22px rgba(16,26,46,0.45)', zIndex: 10, border: '1px solid rgba(201,151,63,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <Link href="/welcome" style={{ textDecoration: 'none', minWidth: 0 }} aria-label="Change town / About Main Street Muse">
+          <LogoLockup size={36} dark subtitle={`${town.name}, ${town.state} · ${town.tagline}`} />
         </Link>
-        <div ref={statusRef} style={{ fontSize: 12, color: '#5B6B7F', marginTop: 4 }}>Starting…</div>
-        {TOWNS.filter((t) => !t.comingSoon).length > 1 && (
-          <div style={{ display: 'flex', gap: 6, marginTop: 7, flexWrap: 'wrap' }}>
-            {TOWNS.filter((t) => !t.comingSoon).map((t) => (
-              <a key={t.slug} href={`/?town=${t.slug}`}
-                style={{ fontSize: 12.5, fontWeight: 700, textDecoration: 'none', padding: '4px 10px', borderRadius: 14,
-                  background: t.slug === town.slug ? '#1B2A4A' : 'white', color: t.slug === town.slug ? 'white' : '#1B2A4A',
-                  border: '1px solid #1B2A4A' }}>
-                {t.name}, {t.state}
-              </a>
-            ))}
-          </div>
-        )}
+        <div style={{ textAlign: 'right', flexShrink: 0 }}>
+          <div ref={statusRef} style={{ fontSize: 11.5, color: '#B9C7D8', fontWeight: 600 }}>Starting…</div>
+          <Link href="/welcome" style={{ fontSize: 11.5, color: '#FFD9A8', fontWeight: 800, textDecoration: 'none' }}>Change town ›</Link>
+        </div>
       </div>
-      <div style={{ position: 'absolute', top: 118, left: 12, display: 'flex', gap: 8, zIndex: 10, flexWrap: 'wrap', maxWidth: '94vw' }}>
-        <button type="button" aria-pressed={accessibleOnly} onClick={() => setAccessibleOnly(!accessibleOnly)} style={chip(accessibleOnly)}>
-          ♿ Accessible only
+      <div style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 84, zIndex: 10, display: 'flex', gap: 6, background: 'rgba(16,26,46,0.92)', padding: 6, borderRadius: 26, boxShadow: '0 6px 22px rgba(16,26,46,0.45)', border: '1px solid rgba(201,151,63,0.4)', maxWidth: '96vw' }}>
+        {([
+          ['🛍️ Shops', showShops, () => setShowShops(!showShops)],
+          ['🏛️ History', showHistory, () => setShowHistory(!showHistory)],
+          ['♿', accessibleOnly, () => setAccessibleOnly(!accessibleOnly)],
+        ] as [string, boolean, () => void][]).map(([label, active, fn]) => (
+          <button key={label} type="button" aria-pressed={active} onClick={fn}
+            style={{ background: active ? '#C0682F' : 'transparent', color: 'white', border: 'none', padding: '8px 13px', borderRadius: 20, fontSize: 13, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit' }}>
+            {label}
+          </button>
+        ))}
+        <button type="button" onClick={locateMe}
+          style={{ background: userLoc ? '#C0682F' : 'transparent', color: 'white', border: 'none', padding: '8px 13px', borderRadius: 20, fontSize: 13, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit' }}>
+          {locating ? '…' : '📍 Near me'}
         </button>
-        <button type="button" onClick={locateMe} style={chip(!!userLoc)}>
-          {locating ? 'Locating…' : '📍 Near me'}
-        </button>
-        <Link href="/plan" style={{ ...chip(false), textDecoration: 'none' }}>✨ Plan my day</Link>
-        <button type="button" aria-pressed={showHistory} onClick={() => setShowHistory(!showHistory)} style={chip(showHistory)}>
-          🏛️ History
-        </button>
-        <Link href={`/services?town=${town.slug}`} style={{ ...chip(false), textDecoration: 'none' }}>🔧 Services</Link>
         {!installed && (installPrompt || isIos) && (
-          <button type="button" onClick={installApp} style={chip(false)}>📲 Install app</button>
+          <button type="button" onClick={installApp}
+            style={{ background: 'transparent', color: '#FFD9A8', border: 'none', padding: '8px 10px', borderRadius: 20, fontSize: 13, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit' }}>
+            📲
+          </button>
         )}
       </div>
       {userLoc && nearest.length > 0 && (
-        <div style={{ position: 'absolute', left: 12, bottom: 92, zIndex: 10, background: 'rgba(250,247,240,0.97)', borderRadius: 12, boxShadow: '0 4px 14px rgba(0,0,0,0.25)', padding: '10px 12px', maxWidth: 'min(320px, 72vw)' }}>
+        <div style={{ position: 'absolute', left: 12, bottom: 140, zIndex: 10, background: 'rgba(250,247,240,0.97)', borderRadius: 12, boxShadow: '0 4px 14px rgba(0,0,0,0.25)', padding: '10px 12px', maxWidth: 'min(320px, 72vw)' }}>
           <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Nearest to you{accessibleOnly ? ' · ♿' : ''}</div>
           {nearest.map(({ biz, dist }) => (
             <button key={biz.id} type="button" onClick={() => focusBusiness(biz)}
@@ -454,7 +455,7 @@ export default function Home() {
         </div>
       )}
       {showIosInstall && !installed && (
-        <div style={{ position: 'absolute', left: 12, right: 12, bottom: 92, zIndex: 11, background: 'white', borderRadius: 14, boxShadow: '0 6px 20px rgba(0,0,0,0.3)', padding: 16, fontSize: 15, lineHeight: 1.55 }}>
+        <div style={{ position: 'absolute', left: 12, right: 12, bottom: 140, zIndex: 11, background: 'white', borderRadius: 14, boxShadow: '0 6px 20px rgba(0,0,0,0.3)', padding: 16, fontSize: 15, lineHeight: 1.55 }}>
           <strong>📲 Add Main Street Muse to your home screen</strong>
           <p style={{ margin: '6px 0' }}>Tap the <strong>Share</strong> button in Safari, then <strong>“Add to Home Screen.”</strong> It opens full-screen like an app and keeps working on spotty signal.</p>
           <button type="button" onClick={() => setShowIosInstall(false)}

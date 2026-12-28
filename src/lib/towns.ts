@@ -1,7 +1,7 @@
 // Town registry — adding a town = one entry here + seeded businesses with
 // that town slug in Supabase. See docs/NEW-TOWN.md for the full playbook.
 export type HistoricSite = {
-  name: string; year: string; lat: number; lng: number; address: string; blurb: string;
+  name: string; year: string; lat: number; lng: number; address: string; blurb: string; photo?: string;
 };
 export type Town = {
   slug: string; name: string; state: string; tagline: string;
@@ -186,7 +186,17 @@ export function getTown(slug?: string | null): Town {
 }
 export function townFromUrl(): Town {
   if (typeof window === 'undefined') return DEFAULT_TOWN;
-  return getTown(new URLSearchParams(window.location.search).get('town'));
+  const fromUrl = new URLSearchParams(window.location.search).get('town');
+  if (fromUrl) {
+    const t = getTown(fromUrl);
+    try { localStorage.setItem('msm-town', t.slug); } catch (e) {}
+    return t;
+  }
+  try {
+    const saved = localStorage.getItem('msm-town');
+    if (saved) return getTown(saved);
+  } catch (e) {}
+  return DEFAULT_TOWN;
 }
 
 // Featured on the landing page — rotate monthly (any town / any shop).
