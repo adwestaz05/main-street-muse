@@ -149,14 +149,19 @@ export default function TownPage() {
         {events.length === 0 && (
           <p style={{ color: '#555', lineHeight: 1.6 }}>
             No upcoming events posted yet. Festivals, markets, concerts, church suppers, school games —
-            if it brings the town together, it belongs here. Add yours below (free, quick review).
+            our weekly research keeps this calendar current from official sources.
           </p>
         )}
         {events.map((ev) => (
           <div key={ev.id} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, marginBottom: 12, display: 'flex', gap: 16 }}>
-            <div style={{ background: '#E4EBF2', borderRadius: 12, padding: '8px 6px', textAlign: 'center', width: 92, height: 92, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxSizing: 'border-box' }}>
-              <div style={{ fontWeight: 800, color: BRICK, fontSize: 15, lineHeight: 1.2 }}>{fmtDate(ev.event_date)}</div>
-              {ev.event_time && <div style={{ fontSize: 11, color: '#5B6B7F', marginTop: 3, lineHeight: 1.25 }}>{ev.event_time}</div>}
+            <div style={{ width: 92, height: 92, flexShrink: 0, borderRadius: 12, overflow: 'hidden', border: '1px solid #D5DEE8', display: 'flex', flexDirection: 'column', boxSizing: 'border-box', boxShadow: '0 3px 8px rgba(16,26,46,0.12)' }}>
+              <div style={{ background: BRICK, color: 'white', textAlign: 'center', fontWeight: 800, fontSize: 13, letterSpacing: 2, padding: '5px 0', textTransform: 'uppercase' }}>
+                {new Date(ev.event_date + 'T12:00:00').toLocaleDateString([], { month: 'short' })}
+              </div>
+              <div style={{ flex: 1, background: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ fontFamily: serif, fontWeight: 800, color: GREEN, fontSize: 34, lineHeight: 1 }}>{new Date(ev.event_date + 'T12:00:00').getDate()}</div>
+                <div style={{ fontSize: 11, color: '#5B6B7F', marginTop: 2 }}>{new Date(ev.event_date + 'T12:00:00').toLocaleDateString([], { weekday: 'short' })}{ev.event_time ? ` · ${ev.event_time}` : ''}</div>
+              </div>
             </div>
             <div>
               <strong style={{ fontSize: 17 }}>{ev.title}</strong>
@@ -168,23 +173,10 @@ export default function TownPage() {
             </div>
           </div>
         ))}
-        <details style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, marginTop: 8 }}>
-          <summary style={{ fontWeight: 800, color: GREEN, cursor: 'pointer', fontSize: 16 }}>＋ Add an event (free)</summary>
-          <form onSubmit={submitEvent} style={{ marginTop: 16 }}>
-            <label style={label}>Event name *<input required value={evForm.title} onChange={(e) => setEvForm({ ...evForm, title: e.target.value })} style={input} /></label>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <label style={{ ...label, flex: 1, minWidth: 150 }}>Date *<input required type="date" value={evForm.event_date} onChange={(e) => setEvForm({ ...evForm, event_date: e.target.value })} style={input} /></label>
-              <label style={{ ...label, flex: 1, minWidth: 150 }}>Time<input value={evForm.event_time} onChange={(e) => setEvForm({ ...evForm, event_time: e.target.value })} placeholder="e.g. 9am–2pm" style={input} /></label>
-            </div>
-            <label style={label}>Location<input value={evForm.location} onChange={(e) => setEvForm({ ...evForm, location: e.target.value })} style={input} /></label>
-            <label style={label}>Description<textarea rows={3} value={evForm.description} onChange={(e) => setEvForm({ ...evForm, description: e.target.value })} style={input} /></label>
-            <label style={label}>Your name / organization<input value={evForm.submitted_by} onChange={(e) => setEvForm({ ...evForm, submitted_by: e.target.value })} style={input} /></label>
-            {evMsg && <p style={{ color: GREEN }}>{evMsg}</p>}
-            <button type="submit" style={{ background: GREEN, color: 'white', border: 'none', padding: '12px 22px', borderRadius: 24, fontWeight: 800, cursor: 'pointer' }}>
-              Submit event
-            </button>
-          </form>
-        </details>
+        <p style={{ color: '#5B6B7F', fontSize: 14, lineHeight: 1.6 }}>
+          Events are researched from official town, chamber, and venue calendars and updated weekly.
+          Organizing something? <a href="/contact" style={{ color: GREEN, fontWeight: 700 }}>Tell us</a> and we will add it after review.
+        </p>
       </main>
     </div>
   );

@@ -45,7 +45,7 @@ export default function Welcome() {
           <select id="town-select" aria-label="Choose a town" defaultValue=""
             onChange={(e) => { if (e.target.value) window.location.href = e.target.value; }}
             style={{ width: '100%', background: CREAM, color: GREEN, border: '1.5px solid #B9C7D8', padding: '15px 16px', borderRadius: 14, fontWeight: 800, fontSize: 17, cursor: 'pointer', marginBottom: 12 }}>
-            <option value="">🏘️ Choose a town…</option>
+            <option value="">Choose a town…</option>
             {TOWNS.filter((t) => !t.comingSoon).map((t) => (
               <option key={t.slug} value={`/town/${t.slug}`}>{t.name}, {t.state}</option>
             ))}
@@ -54,15 +54,33 @@ export default function Welcome() {
             ))}
           </select>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <Link href="/" style={{ background: GOLD, color: '#2E3440', textDecoration: 'none', padding: '15px 10px', borderRadius: 14, fontWeight: 900, fontSize: 16, textAlign: 'center' }}>
-              🗺️ Explore the map
+            <Link href="/" style={{ background: GOLD, color: '#2E3440', textDecoration: 'none', padding: '15px 10px', borderRadius: 14, fontWeight: 900, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 54, boxSizing: 'border-box' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
+              Explore the map
             </Link>
-            <Link href="/plan" style={{ background: GREEN, color: 'white', textDecoration: 'none', padding: '15px 10px', borderRadius: 14, fontWeight: 800, fontSize: 16, textAlign: 'center' }}>
-              ✨ Plan my day
+            <Link href="/plan" style={{ background: GREEN, color: 'white', textDecoration: 'none', padding: '15px 10px', borderRadius: 14, fontWeight: 800, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 54, boxSizing: 'border-box' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>
+              Plan my day
             </Link>
           </div>
         </div>
       </div>
+
+      {/* Talk to the planner — flagship */}
+      <section style={{ maxWidth: 860, margin: '22px auto 0', padding: '0 20px' }}>
+        <Link href="/plan" style={{ display: 'flex', alignItems: 'center', gap: 16, background: `linear-gradient(135deg,#101A2E,${GREEN})`, color: 'white', textDecoration: 'none', borderRadius: 20, padding: '22px 22px', border: `1px solid ${GOLD}` }}>
+          <span style={{ flexShrink: 0, width: 58, height: 58, borderRadius: '50%', background: GOLD, color: '#2E3440', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </span>
+          <span>
+            <span style={{ display: 'block', fontFamily: serif, fontSize: 23, lineHeight: 1.2 }}>Talk to Main Street Muse</span>
+            <span style={{ display: 'block', color: '#D7E1EE', lineHeight: 1.55, marginTop: 4 }}>
+              “Romantic afternoon, under $100, step-free.” Say your time, budget, and mood — get a walkable day plan in seconds, then tweak it.
+            </span>
+          </span>
+          <span style={{ marginLeft: 'auto', fontSize: 24, color: '#FFD9A8' }} aria-hidden="true">→</span>
+        </Link>
+      </section>
 
       {/* Features */}
       <main style={{ maxWidth: 980, margin: '0 auto', padding: '44px 20px 10px' }}>

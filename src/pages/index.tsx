@@ -283,7 +283,9 @@ export default function Home() {
             ${biz.special ? `<div style="font-size:13px;color:#C0682F;margin-top:6px;font-weight:500">${escapeHtml(biz.special)}</div>` : ''}
             ${iconHtml}
             ${contactLines}
-            <div style="margin-top:14px;text-align:center">
+            <button type="button" data-route data-lat="${biz.lat}" data-lng="${biz.lng}" data-label="${escapeHtml(biz.name)}"
+              style="display:block;width:100%;margin-top:12px;background:#1B2A4A;color:white;border:none;padding:12px 14px;border-radius:24px;font-size:14px;font-weight:800;cursor:pointer">Walking directions</button>
+            <div style="margin-top:10px;text-align:center">
               ${isPremium
                 ? `<a href="/business/${encodeURIComponent(biz.slug)}" style="display:block;background:#C0682F;color:white;text-decoration:none;padding:12px 14px;border-radius:24px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(192,104,47,0.4)">★ View premium page</a>`
                 : `<a href="/example" style="display:block;background:#C0682F;color:white;text-decoration:none;padding:12px 14px;border-radius:24px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(192,104,47,0.4)">Own this shop? See premium pages</a>`}
@@ -338,8 +340,8 @@ export default function Home() {
             <div style="font-size:12px;color:#6B5836;font-style:italic;margin-top:3px">Erected ${h.year} · ${h.address}</div>
             <div style="border-top:1px solid #B49B62;border-bottom:1px solid #B49B62;height:3px;margin:10px 24px"></div>
             <p style="font-size:13.5px;line-height:1.55;color:#3D3222;margin:0;text-align:justify">${h.blurb}</p>
-            <a href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}" target="_blank" rel="noopener noreferrer"
-               style="display:block;margin-top:12px;background:#4A3A22;color:#F7F0DC;text-decoration:none;padding:10px 14px;border-radius:4px;font-size:13px;font-weight:700;letter-spacing:1.5px;border:1px solid #8A6D3B">🧭 DIRECTIONS</a>
+            <button type="button" data-route data-lat="${h.lat}" data-lng="${h.lng}" data-label="${h.name}"
+               style="display:block;width:100%;margin-top:12px;background:#4A3A22;color:#F7F0DC;border:1px solid #8A6D3B;padding:10px 14px;border-radius:4px;font-size:13px;font-weight:700;letter-spacing:1.5px;cursor:pointer">WALKING DIRECTIONS</button>
           </div>
         </div>`);
       const marker = new mapboxgl.Marker({ element: el }).setLngLat([h.lng, h.lat]).setPopup(popup).addTo(map);
@@ -363,6 +365,44 @@ export default function Home() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessibleOnly, businesses, ready, showShops]);
+
+  // In-app walking directions (Mapbox Directions) — visitors never leave for Google.
+  async function drawRoute(destLat: number, destLng: number, label: string) {
+    const map = mapRef.current; const mapboxgl = (window as any).mapboxgl;
+    if (!map || !mapboxgl) return;
+    const start = userLoc || town.center;
+    try {
+      const url = `https://api.mapbox.com/directions/v5/mapbox/walking/${start.lng},${start.lat};${destLng},${destLat}?geometries=geojson&overview=full&access_token=${mapboxgl.accessToken}`;
+      const res = await fetch(url); const data = await res.json();
+      const route = data.routes && data.routes[0];
+      if (!route) { setDomStatus('No walking route found'); return; }
+      const geo = { type: 'Feature', properties: {}, geometry: route.geometry };
+      if (map.getSource('msm-route')) map.getSource('msm-route').setData(geo);
+      else {
+        map.addSource('msm-route', { type: 'geojson', data: geo });
+        map.addLayer({ id: 'msm-route-line', type: 'line', source: 'msm-route',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': '#C0682F', 'line-width': 6, 'line-opacity': 0.9 } });
+      }
+      const coords = route.geometry.coordinates;
+      const bounds = coords.reduce((b: any, c: any) => b.extend(c), new mapboxgl.LngLatBounds(coords[0], coords[0]));
+      map.fitBounds(bounds, { padding: 70, pitch: 45, duration: 900 });
+      const mins = Math.max(1, Math.round(route.duration / 60));
+      setDomStatus(`🚶 ${mins} min walk to ${label}${userLoc ? '' : ' (from town center — tap Near me for your route)'}`);
+    } catch { setDomStatus('Directions unavailable right now'); }
+  }
+
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const t = (e.target as HTMLElement).closest('[data-route]') as HTMLElement | null;
+      if (!t) return;
+      e.preventDefault();
+      drawRoute(parseFloat(t.dataset.lat || '0'), parseFloat(t.dataset.lng || '0'), t.dataset.label || 'there');
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userLoc, town]);
 
   function locateMe() {
     if (!('geolocation' in navigator)) { setDomStatus('Location not available on this device'); return; }
