@@ -186,8 +186,10 @@ export default function Welcome() {
           Small towns, beautifully easy to explore — one guide, many main streets.
         </p>
         <p style={{ fontSize: 14 }}>
-          <Link href="/" style={{ color: GOLD }}>Map</Link> · <Link href="/plan" style={{ color: GOLD }}>Plan my day</Link> ·{' '}
-          <Link href="/example" style={{ color: GOLD }}>For businesses</Link>
+          <Link href="/" style={{ color: '#FFD9A8' }}>Map</Link> · <Link href="/plan" style={{ color: '#FFD9A8' }}>Plan my day</Link> ·{' '}
+          <Link href="/example" style={{ color: '#FFD9A8' }}>For businesses</Link> · <Link href="/about" style={{ color: '#FFD9A8' }}>About</Link> ·{' '}
+          <Link href="/contact" style={{ color: '#FFD9A8' }}>Contact</Link> · <Link href="/privacy" style={{ color: '#FFD9A8' }}>Privacy</Link> ·{' '}
+          <Link href="/terms" style={{ color: '#FFD9A8' }}>Terms</Link>
         </p>
       </footer>
     </div>
