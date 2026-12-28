@@ -269,7 +269,7 @@ export default function Plan() {
             </button>
           </div>
           {heard && <p style={{ color: COPPER, fontWeight: 700, fontSize: 14, margin: '10px 2px 0' }}>{heard}</p>}
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 12 }}>
             {['☕ Slow morning + coffee', '🍷 Romantic afternoon under $100', '🛍️ Shopping, 3 hours', '♿ Step-free lunch + shops'].map((ex) => (
               <button key={ex} type="button" style={{ ...chip(false), fontSize: 13, padding: '7px 12px' }}
                 onClick={() => { setPrompt(ex.replace(/^\S+\s/, '')); applyPrompt(ex); }}>
@@ -299,7 +299,7 @@ export default function Plan() {
               <input type="checkbox" checked={accessibleOnly} onChange={(e) => setAccessibleOnly(e.target.checked)} /> ♿ Step-free only
             </label>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 14 }}>
             {INTERESTS.map((i) => (
               <button key={i.key} type="button" style={chip(interests.includes(i.key))}
                 onClick={() => setInterests(interests.includes(i.key) ? interests.filter((k) => k !== i.key) : [...interests, i.key])}>
@@ -318,14 +318,14 @@ export default function Plan() {
             </p>
             <div style={{ display: 'flex', gap: 12, overflowX: 'auto', padding: '6px 2px 14px' }}>
               {suggestions.map((b) => (
-                <div key={b.slug} style={{ minWidth: 190, maxWidth: 190, background: 'white', border: pinned.includes(b.slug) ? `2px solid ${BRASS}` : '1px solid #D5DEE8', borderRadius: 16, overflow: 'hidden' }}>
+                <div key={b.slug} style={{ minWidth: 190, maxWidth: 190, display: 'flex', flexDirection: 'column', background: 'white', border: pinned.includes(b.slug) ? `2px solid ${BRASS}` : '1px solid #D5DEE8', borderRadius: 16, overflow: 'hidden' }}>
                   <div style={{ position: 'relative' }}>
                     <img src={b.photoUrl} alt={b.name} style={{ width: '100%', height: 104, objectFit: 'cover', display: 'block' }} />
                     {b.tier === 'premium' && (
                       <span style={{ position: 'absolute', top: 8, left: 8, background: BRASS, color: '#2E3440', fontWeight: 900, fontSize: 11, padding: '3px 9px', borderRadius: 10 }}>★ PREMIUM</span>
                     )}
                   </div>
-                  <div style={{ padding: 12 }}>
+                  <div style={{ padding: 12, display: 'flex', flexDirection: 'column', flex: 1 }}>
                     <div style={{ fontWeight: 800, fontSize: 15, color: NAVY }}>{b.name}</div>
                     <div style={{ fontSize: 13, color: '#5B6B7F' }}>
                       {b.category}{b.rating ? ` · ★ ${b.rating.toFixed(1)} (${b.reviews})` : ''}{b.accessible === true ? ' · ♿' : ''}
@@ -333,9 +333,10 @@ export default function Plan() {
                     {b.special && b.coupon_enabled !== false && (
                       <div style={{ fontSize: 13, color: COPPER, fontWeight: 700, marginTop: 4 }}>🎟️ {b.special}</div>
                     )}
+                    <div style={{ height: 9 }} />
                     <button type="button"
                       onClick={() => setPinned(pinned.includes(b.slug) ? pinned.filter((s) => s !== b.slug) : [...pinned, b.slug])}
-                      style={{ marginTop: 9, background: pinned.includes(b.slug) ? BRASS : NAVY, color: pinned.includes(b.slug) ? '#2E3440' : 'white', border: 'none', padding: '8px 13px', borderRadius: 16, fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>
+                      style={{ marginTop: 'auto', background: pinned.includes(b.slug) ? BRASS : NAVY, color: pinned.includes(b.slug) ? '#2E3440' : 'white', border: 'none', padding: '8px 13px', borderRadius: 16, fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>
                       {pinned.includes(b.slug) ? '📌 Pinned' : '📌 Add to plan'}
                     </button>
                   </div>

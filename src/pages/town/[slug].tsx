@@ -81,7 +81,7 @@ export default function TownPage() {
         </div>
 
         {/* Quick links */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 12, margin: '22px 0' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, margin: '22px 0' }}>
           {[
             [`/?town=${town.slug}`, '🗺️', `${counts.shops} shops & restaurants`, 'Map, coupons & specials'],
             [`/services?town=${town.slug}`, '🔧', `${counts.services} local services`, 'Plumbers, mechanics, realtors…'],

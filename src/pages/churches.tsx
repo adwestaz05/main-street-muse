@@ -47,7 +47,7 @@ export default function Churches() {
             <strong style={{ fontSize: 19 }}>⛪ {c.name}</strong>
             <div style={{ color: '#666', fontSize: 14, marginTop: 2 }}>
               {c.hours ? `🕊️ ${c.hours}` : 'Worship times on request'}
-              {c.accessible === true ? ' · ♿ Accessible' : ''}
+              {c.accessible === true ? ' · ♿' : ''}
             </div>
             {c.description && <p style={{ color: '#444', lineHeight: 1.55, margin: '8px 0' }}>{c.description}</p>}
             {c.special && <div style={{ color: '#C0682F', fontWeight: 600, margin: '6px 0' }}>{c.special}</div>}
