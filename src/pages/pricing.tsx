@@ -5,7 +5,7 @@ const GREEN = '#1E4A3C', BRICK = '#A3542F', GOLD = '#D99A16', CREAM = '#FAF7F0';
 const serif = "Georgia, 'Times New Roman', serif";
 
 type Tier = {
-  name: string; price: string; per: string; tagline: string; featured?: boolean;
+  name: string; price: string; per: string; promo?: string; tagline: string; featured?: boolean;
   cta: string; href: string; features: string[];
 };
 const TIERS: Tier[] = [
@@ -23,7 +23,7 @@ const TIERS: Tier[] = [
     ],
   },
   {
-    name: 'Premium Page', price: '$59', per: 'per month',
+    name: 'Premium Page', price: '$49.99', per: 'per month', promo: 'First 3 months — then $79.99/mo',
     tagline: 'Your mini-website on Main Street — built for shops without one.',
     featured: true,
     cta: 'See an example page', href: '/example',
@@ -39,7 +39,7 @@ const TIERS: Tier[] = [
     ],
   },
   {
-    name: 'Premium Plus', price: '$149', per: 'per month',
+    name: 'Premium Plus', price: '$99.99', per: 'per month', promo: 'First 3 months — then $149.99/mo',
     tagline: 'For anchors of Main Street who want to lead the town.',
     cta: 'Talk to us', href: '/chamber',
     features: [
@@ -110,6 +110,9 @@ export default function Pricing() {
                 <span style={{ fontFamily: serif, fontSize: 52, fontWeight: 800, color: t.featured ? GOLD : BRICK }}>{t.price}</span>
                 <span style={{ color: t.featured ? '#d8cfba' : '#7a6a55', fontWeight: 600 }}> {t.per}</span>
               </div>
+              {t.promo && (
+                <p style={{ margin: '-2px 0 10px', fontWeight: 800, fontSize: 14, color: t.featured ? GOLD : BRICK }}>🎉 {t.promo}</p>
+              )}
               <p style={{ lineHeight: 1.6, color: t.featured ? '#e9e1cd' : '#555', marginTop: 0 }}>{t.tagline}</p>
               <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 22px', lineHeight: 1.55, flex: 1 }}>
                 {t.features.map((f) => (
@@ -129,7 +132,7 @@ export default function Pricing() {
           ))}
         </div>
         <p style={{ textAlign: 'center', color: '#7a6a55', fontSize: 14 }}>
-          No setup fee. No long-term contract — cancel anytime. Churches and nonprofits list free, always.
+          Introductory pricing for our first towns. No setup fee. No long-term contract — cancel anytime. Churches and nonprofits list free, always.
         </p>
 
         <section style={{ background: 'white', border: '1px solid #e7e0d2', borderRadius: 22, padding: '26px 22px', marginTop: 26, overflowX: 'auto' }}>
@@ -138,7 +141,7 @@ export default function Pricing() {
             <thead>
               <tr>
                 <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: `2px solid ${GREEN}` }}></th>
-                {['Free', 'Premium $59', 'Plus $149'].map((h) => (
+                {['Free', 'Premium $79.99', 'Plus $149.99'].map((h) => (
                   <th key={h} style={{ padding: '10px 8px', borderBottom: `2px solid ${GREEN}`, color: GREEN }}>{h}</th>
                 ))}
               </tr>
