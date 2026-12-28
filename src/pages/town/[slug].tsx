@@ -135,8 +135,8 @@ export default function TownPage() {
               <div style={{ fontFamily: serif, fontWeight: 800, color: BRICK, fontSize: 17, marginTop: 6, whiteSpace: 'nowrap' }}>{h.year}</div>
             </div>
             <div>
-              <strong style={{ fontSize: 17 }}>{h.name}</strong>
-              <span style={{ color: '#5B6B7F', fontSize: 14 }}> · {h.address}</span>
+              <strong style={{ fontSize: 17, display: 'block', lineHeight: 1.25 }}>{h.name}</strong>
+              <div style={{ color: '#5B6B7F', fontSize: 14, marginTop: 2 }}>📍 {h.address}</div>
               <p style={{ color: '#555', lineHeight: 1.6, margin: '6px 0 8px' }}>{h.blurb}</p>
               <a href={`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}`} target="_blank" rel="noopener noreferrer"
                 style={{ color: GREEN, fontWeight: 700, fontSize: 14 }}>🧭 Directions</a>
