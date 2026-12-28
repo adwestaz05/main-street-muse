@@ -1,0 +1,2 @@
+/business/*  /business/[slug]/index.html  200
+/edit/*      /edit/[slug]/index.html      200
