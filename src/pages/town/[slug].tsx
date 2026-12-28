@@ -6,7 +6,7 @@ import { getTown } from '../../lib/towns';
 import { isService } from '../../lib/services';
 import { LogoLockup } from '../../components/Logo';
 
-const GREEN = '#1E4A3C', BRICK = '#A3542F', GOLD = '#D99A16';
+const GREEN = '#1B2A4A', BRICK = '#C0682F', GOLD = '#C9973F';
 const serif = "Georgia, 'Times New Roman', serif";
 const input: React.CSSProperties = { width: '100%', padding: 10, borderRadius: 10, border: '1px solid #ccc', marginTop: 4, boxSizing: 'border-box' };
 const label: React.CSSProperties = { display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 12 };
@@ -52,11 +52,11 @@ export default function TownPage() {
   const fmtDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
 
   return (
-    <div style={{ background: '#faf7f0', minHeight: '100vh', color: '#2b2620' }}>
+    <div style={{ background: '#F2F5F8', minHeight: '100vh', color: '#2E3440' }}>
       <header style={{ position: 'relative', color: 'white' }}>
         <img src={town.heroPhoto} alt={`${town.name}, ${town.state}`}
           style={{ width: '100%', height: 'min(56vh, 480px)', objectFit: 'cover', display: 'block' }} />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(20,40,32,0.45), rgba(20,40,32,0.15) 45%, rgba(20,40,32,0.8))' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.45), rgba(16,26,46,0.15) 45%, rgba(16,26,46,0.8))' }} />
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <Link href="/welcome" style={{ textDecoration: 'none' }}><LogoLockup size={40} dark /></Link>
           <Link href={`/?town=${town.slug}`} style={{ background: 'white', color: GREEN, textDecoration: 'none', padding: '10px 18px', borderRadius: 24, fontWeight: 700 }}>
@@ -65,7 +65,7 @@ export default function TownPage() {
         </div>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '24px 20px 28px', maxWidth: 900, margin: '0 auto' }}>
           <h1 style={{ fontFamily: serif, fontSize: 'clamp(38px, 8vw, 64px)', margin: '0 0 6px' }}>{town.name}, {town.state}</h1>
-          <p style={{ fontSize: 19, color: '#f0e9d8', margin: 0, fontStyle: 'italic' }}>{town.tagline}</p>
+          <p style={{ fontSize: 19, color: '#E6EDF4', margin: 0, fontStyle: 'italic' }}>{town.tagline}</p>
         </div>
       </header>
 
@@ -73,9 +73,9 @@ export default function TownPage() {
         {/* Facts */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: 12 }}>
           {town.facts.map((f) => (
-            <div key={f.label} style={{ background: 'white', border: '1px solid #e7e0d2', borderRadius: 16, padding: '16px 12px', textAlign: 'center' }}>
+            <div key={f.label} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: '16px 12px', textAlign: 'center' }}>
               <div style={{ fontFamily: serif, fontSize: 24, color: GREEN, fontWeight: 700 }}>{f.value}</div>
-              <div style={{ fontSize: 13, color: '#7a6a55', marginTop: 3 }}>{f.label}</div>
+              <div style={{ fontSize: 13, color: '#5B6B7F', marginTop: 3 }}>{f.label}</div>
             </div>
           ))}
         </div>
@@ -90,10 +90,10 @@ export default function TownPage() {
             [`/chamber?town=${town.slug}`, '🤝', 'Chamber of Commerce', 'Partners & referrals'],
           ].map(([href, icon, title, sub]) => (
             <Link key={href} href={href} style={{ textDecoration: 'none', color: 'inherit' }}>
-              <div style={{ background: 'white', border: '1px solid #e7e0d2', borderRadius: 16, padding: 18, height: '100%', boxSizing: 'border-box' }}>
+              <div style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, height: '100%', boxSizing: 'border-box' }}>
                 <div style={{ fontSize: 28 }}>{icon}</div>
                 <div style={{ fontWeight: 800, color: GREEN, marginTop: 6 }}>{title}</div>
-                <div style={{ color: '#7a6a55', fontSize: 14 }}>{sub}</div>
+                <div style={{ color: '#5B6B7F', fontSize: 14 }}>{sub}</div>
               </div>
             </Link>
           ))}
@@ -120,7 +120,7 @@ export default function TownPage() {
           {town.photos.map((ph) => (
             <figure key={ph.caption} style={{ margin: 0 }}>
               <img src={ph.src} alt={ph.caption} style={{ width: '100%', height: 200, objectFit: 'cover', borderRadius: 16, display: 'block' }} />
-              <figcaption style={{ color: '#7a6a55', fontSize: 14, marginTop: 7, fontStyle: 'italic' }}>{ph.caption}</figcaption>
+              <figcaption style={{ color: '#5B6B7F', fontSize: 14, marginTop: 7, fontStyle: 'italic' }}>{ph.caption}</figcaption>
             </figure>
           ))}
         </div>
@@ -128,11 +128,11 @@ export default function TownPage() {
         {/* Historic sites */}
         <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN }}>🏛️ Historic sites</h2>
         {town.history.map((h) => (
-          <div key={h.name} style={{ background: 'white', border: '1px solid #e7e0d2', borderRadius: 16, padding: 18, marginBottom: 12, display: 'flex', gap: 16 }}>
+          <div key={h.name} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, marginBottom: 12, display: 'flex', gap: 16 }}>
             <div style={{ fontFamily: serif, fontWeight: 800, color: BRICK, fontSize: 20, minWidth: 58 }}>{h.year}</div>
             <div>
               <strong style={{ fontSize: 17 }}>{h.name}</strong>
-              <span style={{ color: '#7a6a55', fontSize: 14 }}> · {h.address}</span>
+              <span style={{ color: '#5B6B7F', fontSize: 14 }}> · {h.address}</span>
               <p style={{ color: '#555', lineHeight: 1.6, margin: '6px 0 8px' }}>{h.blurb}</p>
               <a href={`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}`} target="_blank" rel="noopener noreferrer"
                 style={{ color: GREEN, fontWeight: 700, fontSize: 14 }}>🧭 Directions</a>
@@ -149,14 +149,14 @@ export default function TownPage() {
           </p>
         )}
         {events.map((ev) => (
-          <div key={ev.id} style={{ background: 'white', border: '1px solid #e7e0d2', borderRadius: 16, padding: 18, marginBottom: 12, display: 'flex', gap: 16 }}>
-            <div style={{ background: '#F4EFE6', borderRadius: 12, padding: '10px 12px', textAlign: 'center', minWidth: 74, height: 'fit-content' }}>
+          <div key={ev.id} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, marginBottom: 12, display: 'flex', gap: 16 }}>
+            <div style={{ background: '#E4EBF2', borderRadius: 12, padding: '10px 12px', textAlign: 'center', minWidth: 74, height: 'fit-content' }}>
               <div style={{ fontWeight: 800, color: BRICK }}>{fmtDate(ev.event_date)}</div>
-              {ev.event_time && <div style={{ fontSize: 13, color: '#7a6a55' }}>{ev.event_time}</div>}
+              {ev.event_time && <div style={{ fontSize: 13, color: '#5B6B7F' }}>{ev.event_time}</div>}
             </div>
             <div>
               <strong style={{ fontSize: 17 }}>{ev.title}</strong>
-              {ev.location && <div style={{ color: '#7a6a55', fontSize: 14 }}>📍 {ev.location}</div>}
+              {ev.location && <div style={{ color: '#5B6B7F', fontSize: 14 }}>📍 {ev.location}</div>}
               {ev.description && <p style={{ color: '#555', lineHeight: 1.6, margin: '6px 0' }}>{ev.description}</p>}
               {ev.link && /^https:\/\//.test(ev.link) && (
                 <a href={ev.link} target="_blank" rel="noopener noreferrer" style={{ color: GREEN, fontWeight: 700, fontSize: 14 }}>More info →</a>
@@ -164,7 +164,7 @@ export default function TownPage() {
             </div>
           </div>
         ))}
-        <details style={{ background: 'white', border: '1px solid #e7e0d2', borderRadius: 16, padding: 18, marginTop: 8 }}>
+        <details style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, marginTop: 8 }}>
           <summary style={{ fontWeight: 800, color: GREEN, cursor: 'pointer', fontSize: 16 }}>＋ Add an event (free)</summary>
           <form onSubmit={submitEvent} style={{ marginTop: 16 }}>
             <label style={label}>Event name *<input required value={evForm.title} onChange={(e) => setEvForm({ ...evForm, title: e.target.value })} style={input} /></label>

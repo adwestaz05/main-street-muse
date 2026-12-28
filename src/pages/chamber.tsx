@@ -3,8 +3,9 @@ import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 import { townFromUrl } from '../lib/towns';
 import { LogoLockup } from '../components/Logo';
+import { TownSelect } from '../components/TownSelect';
 
-const GREEN = '#1E4A3C', BRICK = '#A3542F', GOLD = '#D99A16';
+const GREEN = '#1B2A4A', BRICK = '#C0682F', GOLD = '#C9973F';
 const serif = "Georgia, 'Times New Roman', serif";
 
 export default function Chamber() {
@@ -40,10 +41,11 @@ export default function Chamber() {
   const label: React.CSSProperties = { display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 12 };
 
   return (
-    <div style={{ background: '#faf7f0', minHeight: '100vh', color: '#2b2620' }}>
+    <div style={{ background: '#F2F5F8', minHeight: '100vh', color: '#2E3440' }}>
       <div style={{ maxWidth: 860, margin: '0 auto', padding: '20px 20px 50px' }}>
         <Link href={`/town/${town.slug}`} style={{ color: GREEN, fontSize: 14 }}>← {town.name} town page</Link>
         <div style={{ margin: '16px 0 6px' }}><LogoLockup size={44} subtitle={`${town.name}, ${town.state}`} /></div>
+        <div style={{ margin: '8px 0' }}><TownSelect current={town.slug} path='/chamber' /></div>
         <h1 style={{ fontFamily: serif, fontSize: 'clamp(30px,6vw,44px)', color: GREEN, margin: '10px 0 8px' }}>
           🤝 {town.chamber.name}
         </h1>
@@ -64,7 +66,7 @@ export default function Chamber() {
           ].map(([v, l]) => (
             <div key={l} style={{ background: GREEN, color: 'white', borderRadius: 18, padding: 22, textAlign: 'center' }}>
               <div style={{ fontFamily: serif, fontSize: 38, fontWeight: 800, color: GOLD }}>{v}</div>
-              <div style={{ color: '#d8cfba', fontSize: 14, lineHeight: 1.4 }}>{l}</div>
+              <div style={{ color: '#B9C7D8', fontSize: 14, lineHeight: 1.4 }}>{l}</div>
             </div>
           ))}
         </div>
@@ -77,7 +79,7 @@ export default function Chamber() {
             ['🔁', 'Referrals that reward', 'Members who refer another business earn a free premium month; the chamber earns a finder’s fee on premium signups it brings in. Everybody wins when Main Street grows.'],
             ['📅', 'One town calendar', 'Festivals, markets, concerts, and community events in one place on the town page — submitted free, reviewed quickly, shared by visitors planning their day.'],
           ].map(([icon, title, text]) => (
-            <div key={title} style={{ background: 'white', border: '1px solid #e7e0d2', borderRadius: 18, padding: 22 }}>
+            <div key={title} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 18, padding: 22 }}>
               <div style={{ fontSize: 30 }}>{icon}</div>
               <h3 style={{ fontFamily: serif, fontSize: 20, color: GREEN, margin: '10px 0 6px' }}>{title}</h3>
               <p style={{ color: '#555', lineHeight: 1.65, margin: 0 }}>{text}</p>
@@ -85,7 +87,7 @@ export default function Chamber() {
           ))}
         </div>
 
-        <section style={{ background: '#F4EFE6', border: '1px solid #e7e0d2', borderRadius: 22, padding: '28px 24px', marginTop: 30 }}>
+        <section style={{ background: '#E4EBF2', border: '1px solid #D5DEE8', borderRadius: 22, padding: '28px 24px', marginTop: 30 }}>
           <h2 style={{ fontFamily: serif, fontSize: 28, color: GREEN, marginTop: 0 }}>Partner with Main Street Muse</h2>
           <p style={{ color: '#555', lineHeight: 1.65 }}>
             Chamber directors, tourism boards, and main-street associations: tell us about your town

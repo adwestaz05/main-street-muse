@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { LogoLockup, LogoMark } from '../components/Logo';
-import { TOWNS } from '../lib/towns';
+import { TOWNS, FEATURED_TOWN_SLUG, FEATURED_SHOP, getTown } from '../lib/towns';
 
-const GREEN = '#1E4A3C', BRICK = '#A3542F', CREAM = '#FAF7F0', GOLD = '#D99A16';
+const GREEN = '#1B2A4A', BRICK = '#C0682F', CREAM = '#F2F5F8', GOLD = '#C9973F';
 const serif = "Georgia, 'Times New Roman', serif";
 
 const FEATURES = [
@@ -18,12 +18,12 @@ export default function Welcome() {
   const live = TOWNS.filter((t) => !t.comingSoon);
   const soon = TOWNS.filter((t) => t.comingSoon);
   return (
-    <div style={{ background: CREAM, minHeight: '100vh', color: '#2b2620' }}>
+    <div style={{ background: CREAM, minHeight: '100vh', color: '#2E3440' }}>
       {/* Hero */}
       <header style={{ position: 'relative', color: 'white' }}>
         <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1600" alt="A welcoming small-town café storefront"
           style={{ width: '100%', height: 'min(78vh, 640px)', objectFit: 'cover', display: 'block' }} />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(20,40,32,0.42), rgba(20,40,32,0.10) 45%, rgba(20,40,32,0.72))' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.42), rgba(16,26,46,0.10) 45%, rgba(16,26,46,0.72))' }} />
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <LogoLockup size={44} dark />
           <Link href="/" style={{ background: 'white', color: GREEN, textDecoration: 'none', padding: '10px 18px', borderRadius: 24, fontWeight: 700, fontSize: 15 }}>
@@ -34,17 +34,28 @@ export default function Welcome() {
           <h1 style={{ fontFamily: serif, fontSize: 'clamp(34px, 7vw, 58px)', lineHeight: 1.08, margin: '0 0 12px' }}>
             Small towns, beautifully<br />easy to explore.
           </h1>
-          <p style={{ fontSize: 'clamp(16px, 2.6vw, 20px)', lineHeight: 1.55, maxWidth: 620, margin: '0 0 22px', color: '#f0e9d8' }}>
+          <p style={{ fontSize: 'clamp(16px, 2.6vw, 20px)', lineHeight: 1.55, maxWidth: 620, margin: '0 0 22px', color: '#E6EDF4' }}>
             Main Street Muse turns a historic downtown into your pocket guide — shops, coupon
             specials, local history, and a day planned around your time, budget, and accessibility needs.
           </p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <Link href="/" style={{ background: GOLD, color: '#2b2620', textDecoration: 'none', padding: '14px 24px', borderRadius: 28, fontWeight: 800, fontSize: 16 }}>
+            <Link href="/" style={{ background: GOLD, color: '#2E3440', textDecoration: 'none', padding: '14px 24px', borderRadius: 28, fontWeight: 800, fontSize: 16 }}>
               🗺️ Explore Galena, IL
             </Link>
             <Link href="/plan" style={{ background: 'rgba(255,255,255,0.14)', color: 'white', border: '1.5px solid white', textDecoration: 'none', padding: '14px 24px', borderRadius: 28, fontWeight: 700, fontSize: 16 }}>
               ✨ Plan my day
             </Link>
+            <select aria-label="Choose a town" defaultValue=""
+              onChange={(e) => { if (e.target.value) window.location.href = e.target.value; }}
+              style={{ background: 'white', color: GREEN, border: 'none', padding: '14px 18px', borderRadius: 28, fontWeight: 800, fontSize: 16, cursor: 'pointer' }}>
+              <option value="">🏘️ Choose a town…</option>
+              {TOWNS.filter((t) => !t.comingSoon).map((t) => (
+                <option key={t.slug} value={`/town/${t.slug}`}>{t.name}, {t.state}</option>
+              ))}
+              {TOWNS.filter((t) => t.comingSoon).map((t) => (
+                <option key={t.slug} value="" disabled>{t.name}, {t.state} — coming soon</option>
+              ))}
+            </select>
           </div>
         </div>
       </header>
@@ -52,12 +63,12 @@ export default function Welcome() {
       {/* Features */}
       <main style={{ maxWidth: 980, margin: '0 auto', padding: '44px 20px 10px' }}>
         <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN, margin: '0 0 6px' }}>Everything a visitor needs, nothing they don’t</h2>
-        <p style={{ color: '#6b5f4d', fontSize: 17, lineHeight: 1.55, maxWidth: 680 }}>
+        <p style={{ color: '#4A5568', fontSize: 17, lineHeight: 1.55, maxWidth: 680 }}>
           Built for the way people actually stroll a main street — phone in one hand, coffee in the other.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(270px,1fr))', gap: 16, margin: '24px 0 10px' }}>
           {FEATURES.map((f) => (
-            <div key={f.title} style={{ background: 'white', border: '1px solid #e7e0d2', borderRadius: 18, padding: 22 }}>
+            <div key={f.title} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 18, padding: 22 }}>
               <div style={{ fontSize: 32 }}>{f.icon}</div>
               <h3 style={{ fontFamily: serif, fontSize: 20, color: GREEN, margin: '10px 0 6px' }}>{f.title}</h3>
               <p style={{ color: '#555', lineHeight: 1.6, margin: 0 }}>{f.text}</p>
@@ -74,10 +85,47 @@ export default function Welcome() {
           ].map(([src, cap]) => (
             <figure key={cap} style={{ margin: 0 }}>
               <img src={src} alt={cap} style={{ width: '100%', height: 210, objectFit: 'cover', borderRadius: 16, display: 'block' }} />
-              <figcaption style={{ color: '#6b5f4d', fontSize: 14, marginTop: 7, fontStyle: 'italic' }}>{cap}</figcaption>
+              <figcaption style={{ color: '#4A5568', fontSize: 14, marginTop: 7, fontStyle: 'italic' }}>{cap}</figcaption>
             </figure>
           ))}
         </div>
+
+
+        {/* Featured this month */}
+        {(() => { const ft = getTown(FEATURED_TOWN_SLUG); return (
+        <section style={{ margin: '34px 0 6px' }}>
+          <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN, margin: '0 0 14px' }}>⭐ Featured this month</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 16 }}>
+            <Link href={`/town/${ft.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+              <div style={{ borderRadius: 20, overflow: 'hidden', background: 'white', border: '1px solid #D5DEE8', height: '100%' }}>
+                <div style={{ position: 'relative' }}>
+                  <img src={ft.heroPhoto} alt={`${ft.name}, ${ft.state}`} style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} />
+                  <span style={{ position: 'absolute', top: 14, left: 14, background: GOLD, color: '#2E3440', fontWeight: 900, fontSize: 13, padding: '6px 14px', borderRadius: 16 }}>🏘️ TOWN OF THE MONTH</span>
+                </div>
+                <div style={{ padding: 22 }}>
+                  <div style={{ fontFamily: serif, fontSize: 28, color: GREEN }}>{ft.name}, {ft.state}</div>
+                  <p style={{ color: '#555', lineHeight: 1.6 }}>{ft.tagline}</p>
+                  <span style={{ fontWeight: 800, color: BRICK }}>Explore {ft.name} →</span>
+                </div>
+              </div>
+            </Link>
+            <Link href={`/?town=${FEATURED_SHOP.townSlug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+              <div style={{ borderRadius: 20, overflow: 'hidden', background: 'white', border: '1px solid #D5DEE8', height: '100%' }}>
+                <div style={{ position: 'relative' }}>
+                  <img src={FEATURED_SHOP.photo} alt={FEATURED_SHOP.name} style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} />
+                  <span style={{ position: 'absolute', top: 14, left: 14, background: BRICK, color: 'white', fontWeight: 900, fontSize: 13, padding: '6px 14px', borderRadius: 16 }}>🛍️ SHOP OF THE MONTH</span>
+                </div>
+                <div style={{ padding: 22 }}>
+                  <div style={{ fontFamily: serif, fontSize: 28, color: GREEN }}>{FEATURED_SHOP.name}</div>
+                  <p style={{ color: '#5B6B7F', fontWeight: 700, margin: '4px 0' }}>{FEATURED_SHOP.category} · {FEATURED_SHOP.townLabel}</p>
+                  <p style={{ color: '#555', lineHeight: 1.6 }}>{FEATURED_SHOP.blurb}</p>
+                  <p style={{ fontWeight: 800, color: BRICK }}>🎟️ {FEATURED_SHOP.special}</p>
+                  <span style={{ fontWeight: 800, color: BRICK }}>Find it on the map →</span>
+                </div>
+              </div>
+            </Link>
+          </div>
+        </section> ); })()}
 
         {/* Towns */}
         <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN, margin: '26px 0 6px' }}>Now exploring</h2>
@@ -86,19 +134,19 @@ export default function Welcome() {
             <Link key={t.slug} href={`/?town=${t.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
               <div style={{ background: GREEN, color: 'white', borderRadius: 18, padding: 24 }}>
                 <div style={{ fontFamily: serif, fontSize: 28 }}>{t.name}, {t.state}</div>
-                <p style={{ color: '#d8cfba', lineHeight: 1.55 }}>{t.tagline}</p>
+                <p style={{ color: '#B9C7D8', lineHeight: 1.55 }}>{t.tagline}</p>
                 <span style={{ fontWeight: 800, color: GOLD }}>Visit {t.name} →</span>
               </div>
             </Link>
           ))}
           {soon.map((t) => (
-            <div key={t.slug} style={{ background: 'white', border: '1.5px dashed #cbbfa5', borderRadius: 18, padding: 24 }}>
-              <div style={{ fontFamily: serif, fontSize: 28, color: '#8a7a5f' }}>{t.name}, {t.state}</div>
-              <p style={{ color: '#8a7a5f', lineHeight: 1.55 }}>{t.tagline}</p>
+            <div key={t.slug} style={{ background: 'white', border: '1.5px dashed #A9BCD2', borderRadius: 18, padding: 24 }}>
+              <div style={{ fontFamily: serif, fontSize: 28, color: '#64748C' }}>{t.name}, {t.state}</div>
+              <p style={{ color: '#64748C', lineHeight: 1.55 }}>{t.tagline}</p>
               <span style={{ fontWeight: 700, color: BRICK }}>Coming soon</span>
             </div>
           ))}
-          <div style={{ background: 'white', border: '1px solid #e7e0d2', borderRadius: 18, padding: 24 }}>
+          <div style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 18, padding: 24 }}>
             <div style={{ fontFamily: serif, fontSize: 28, color: GREEN }}>Your town next?</div>
             <p style={{ color: '#555', lineHeight: 1.55 }}>
               Main Street Muse is expanding town by town. Chambers, tourism boards, and shop owners —
@@ -109,7 +157,7 @@ export default function Welcome() {
         </div>
 
         {/* For businesses */}
-        <section style={{ background: '#F4EFE6', border: '1px solid #e7e0d2', borderRadius: 22, padding: '30px 26px', margin: '34px 0' }}>
+        <section style={{ background: '#E4EBF2', border: '1px solid #D5DEE8', borderRadius: 22, padding: '30px 26px', margin: '34px 0' }}>
           <h2 style={{ fontFamily: serif, fontSize: 30, color: GREEN, marginTop: 0 }}>Own a shop on Main Street?</h2>
           <p style={{ color: '#555', fontSize: 17, lineHeight: 1.65, maxWidth: 720 }}>
             A free listing puts your photo pin on the map. A <strong>premium page</strong> is your mini-website —
@@ -124,14 +172,14 @@ export default function Welcome() {
             <Link href="/add" style={{ background: 'white', color: GREEN, border: `1.5px solid ${GREEN}`, textDecoration: 'none', padding: '13px 22px', borderRadius: 26, fontWeight: 700 }}>
               Add your business free
             </Link>
-            <Link href="/pricing" style={{ background: GOLD, color: '#2b2620', textDecoration: 'none', padding: '13px 22px', borderRadius: 26, fontWeight: 800 }}>
+            <Link href="/pricing" style={{ background: GOLD, color: '#2E3440', textDecoration: 'none', padding: '13px 22px', borderRadius: 26, fontWeight: 800 }}>
               See plans & pricing
             </Link>
           </div>
         </section>
       </main>
 
-      <footer style={{ background: GREEN, color: '#d8cfba', padding: '34px 20px', textAlign: 'center' }}>
+      <footer style={{ background: GREEN, color: '#B9C7D8', padding: '34px 20px', textAlign: 'center' }}>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}><LogoMark size={52} /></div>
         <div style={{ fontFamily: serif, fontSize: 22, color: 'white' }}>Main Street Muse</div>
         <p style={{ lineHeight: 1.6, maxWidth: 520, margin: '8px auto' }}>

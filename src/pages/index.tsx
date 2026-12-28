@@ -231,7 +231,7 @@ export default function Home() {
       el.style.height = size;
       el.style.borderRadius = '50%';
       el.style.overflow = 'hidden';
-      el.style.border = isPremium ? '4px solid #d99a16' : '3px solid white';
+      el.style.border = isPremium ? '4px solid #C9973F' : '3px solid white';
       if (isPremium) el.style.boxShadow = '0 0 0 3px rgba(217,154,22,0.35), 0 4px 12px rgba(0,0,0,0.4)';
       el.style.boxShadow = '0 4px 12px rgba(0,0,0,0.35)';
       el.style.cursor = 'pointer';
@@ -250,9 +250,9 @@ export default function Home() {
       const email = biz.email ? safeEmail(biz.email) : null;
       const contactLines = [
         biz.hours ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Hours:</strong> ${escapeHtml(biz.hours)}</div>` : '',
-        biz.phone ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Phone:</strong> <a href="tel:${escapeHtml(safeTel(biz.phone))}" style="color:#1E4A3C">${escapeHtml(biz.phone)}</a></div>` : '',
-        email ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}" style="color:#1E4A3C">${escapeHtml(email)}</a></div>` : '',
-        website ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Web:</strong> <a href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer" style="color:#1E4A3C">${escapeHtml(website.replace(/^https:\/\//, ''))}</a></div>` : '',
+        biz.phone ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Phone:</strong> <a href="tel:${escapeHtml(safeTel(biz.phone))}" style="color:#1B2A4A">${escapeHtml(biz.phone)}</a></div>` : '',
+        email ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}" style="color:#1B2A4A">${escapeHtml(email)}</a></div>` : '',
+        website ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Web:</strong> <a href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer" style="color:#1B2A4A">${escapeHtml(website.replace(/^https:\/\//, ''))}</a></div>` : '',
       ].filter(Boolean).join('');
 
       // Photo-first card
@@ -262,13 +262,13 @@ export default function Home() {
           <div style="padding:12px 14px 14px">
             <strong style="font-size:17px;display:block">${escapeHtml(biz.name)}</strong>
             <div style="font-size:13px;color:#666;margin-top:2px">${escapeHtml(biz.category || '')}</div>
-            ${biz.special ? `<div style="font-size:13px;color:#A3542F;margin-top:6px;font-weight:500">${escapeHtml(biz.special)}</div>` : ''}
+            ${biz.special ? `<div style="font-size:13px;color:#C0682F;margin-top:6px;font-weight:500">${escapeHtml(biz.special)}</div>` : ''}
             ${iconHtml}
             ${contactLines}
             <div style="margin-top:12px">
               ${isPremium
-                ? `<a href="/business/${encodeURIComponent(biz.slug)}" style="display:inline-block;background:#1E4A3C;color:white;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">★ View premium page</a>`
-                : `<a href="/example" style="display:inline-block;background:white;color:#1E4A3C;border:1px solid #1E4A3C;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">Own this shop? See premium pages</a>`}
+                ? `<a href="/business/${encodeURIComponent(biz.slug)}" style="display:inline-block;background:#1B2A4A;color:white;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">★ View premium page</a>`
+                : `<a href="/example" style="display:inline-block;background:white;color:#1B2A4A;border:1px solid #1B2A4A;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">Own this shop? See premium pages</a>`}
             </div>
           </div>
         </div>
@@ -283,7 +283,7 @@ export default function Home() {
       if (isPremium) {
         const badge = document.createElement('div');
         badge.textContent = '★';
-        badge.style.cssText = 'position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#d99a16;color:white;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.35)';
+        badge.style.cssText = 'position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#C9973F;color:white;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.35)';
         el.style.position = 'relative';
         el.appendChild(badge);
       }
@@ -308,17 +308,17 @@ export default function Home() {
     town.history.forEach((h) => {
       const el = document.createElement('div');
       el.textContent = '🏛️';
-      el.style.cssText = 'width:40px;height:40px;border-radius:50%;background:#F4EFE6;border:3px solid #A3542F;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;box-shadow:0 3px 9px rgba(0,0,0,0.35)';
+      el.style.cssText = 'width:40px;height:40px;border-radius:50%;background:#E4EBF2;border:3px solid #C0682F;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;box-shadow:0 3px 9px rgba(0,0,0,0.35)';
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', `Historic site: ${h.name}`);
       const popup = new mapboxgl.Popup({ offset: 26, maxWidth: '320px' }).setHTML(`
         <div style="font-family:system-ui,-apple-system,sans-serif;width:280px">
-          <div style="font-size:12px;font-weight:700;color:#A3542F;letter-spacing:1px">🏛️ HISTORIC · ${h.year}</div>
+          <div style="font-size:12px;font-weight:700;color:#C0682F;letter-spacing:1px">🏛️ HISTORIC · ${h.year}</div>
           <strong style="font-size:17px;display:block;margin-top:2px">${h.name}</strong>
           <div style="font-size:13px;color:#666">${h.address}</div>
           <p style="font-size:14px;line-height:1.5;color:#333;margin:8px 0">${h.blurb}</p>
           <a href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}" target="_blank" rel="noopener noreferrer"
-             style="display:inline-block;background:#A3542F;color:white;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">🧭 Directions</a>
+             style="display:inline-block;background:#C0682F;color:white;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">🧭 Directions</a>
         </div>`);
       const marker = new mapboxgl.Marker({ element: el }).setLngLat([h.lng, h.lat]).setPopup(popup).addTo(map);
       historyMarkersRef.current.push(marker);
@@ -381,27 +381,27 @@ export default function Home() {
   }
 
   const chip = (active: boolean): React.CSSProperties => ({
-    background: active ? '#1E4A3C' : 'rgba(250,247,240,0.96)',
-    color: active ? 'white' : '#1E4A3C',
-    border: '1px solid #1E4A3C', padding: '8px 12px', borderRadius: 20,
+    background: active ? '#1B2A4A' : 'rgba(250,247,240,0.96)',
+    color: active ? 'white' : '#1B2A4A',
+    border: '1px solid #1B2A4A', padding: '8px 12px', borderRadius: 20,
     fontSize: 13, fontWeight: 600, cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
   });
 
   return (
     <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
-      <div style={{ position: 'absolute', top: 12, left: 12, background: 'rgba(250,247,240,0.96)', padding: '9px 14px 9px 10px', borderRadius: 16, boxShadow: '0 4px 16px rgba(30,50,40,0.22)', zIndex: 10, maxWidth: '86%', border: '1px solid #e7e0d2' }}>
+      <div style={{ position: 'absolute', top: 12, left: 12, background: 'rgba(250,247,240,0.96)', padding: '9px 14px 9px 10px', borderRadius: 16, boxShadow: '0 4px 16px rgba(30,50,40,0.22)', zIndex: 10, maxWidth: '86%', border: '1px solid #D5DEE8' }}>
         <Link href="/welcome" style={{ textDecoration: 'none' }} aria-label="About Main Street Muse">
           <LogoLockup size={38} subtitle={`${town.name}, ${town.state} · ${town.tagline}`} />
         </Link>
-        <div ref={statusRef} style={{ fontSize: 12, color: '#7a6a55', marginTop: 4 }}>Starting…</div>
+        <div ref={statusRef} style={{ fontSize: 12, color: '#5B6B7F', marginTop: 4 }}>Starting…</div>
         {TOWNS.filter((t) => !t.comingSoon).length > 1 && (
           <div style={{ display: 'flex', gap: 6, marginTop: 7, flexWrap: 'wrap' }}>
             {TOWNS.filter((t) => !t.comingSoon).map((t) => (
               <a key={t.slug} href={`/?town=${t.slug}`}
                 style={{ fontSize: 12.5, fontWeight: 700, textDecoration: 'none', padding: '4px 10px', borderRadius: 14,
-                  background: t.slug === town.slug ? '#1E4A3C' : 'white', color: t.slug === town.slug ? 'white' : '#1E4A3C',
-                  border: '1px solid #1E4A3C' }}>
+                  background: t.slug === town.slug ? '#1B2A4A' : 'white', color: t.slug === town.slug ? 'white' : '#1B2A4A',
+                  border: '1px solid #1B2A4A' }}>
                 {t.name}, {t.state}
               </a>
             ))}
@@ -441,10 +441,10 @@ export default function Home() {
           <strong>📲 Add Main Street Muse to your home screen</strong>
           <p style={{ margin: '6px 0' }}>Tap the <strong>Share</strong> button in Safari, then <strong>“Add to Home Screen.”</strong> It opens full-screen like an app and keeps working on spotty signal.</p>
           <button type="button" onClick={() => setShowIosInstall(false)}
-            style={{ background: '#1E4A3C', color: 'white', border: 'none', padding: '9px 16px', borderRadius: 20, fontWeight: 700, cursor: 'pointer' }}>Got it</button>
+            style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '9px 16px', borderRadius: 20, fontWeight: 700, cursor: 'pointer' }}>Got it</button>
         </div>
       )}
-      <nav aria-label="Main" style={{ position: 'absolute', left: 12, right: 12, bottom: 16, zIndex: 10, background: 'rgba(30,74,60,0.97)', borderRadius: 26, boxShadow: '0 6px 22px rgba(20,40,32,0.4)', display: 'flex', justifyContent: 'space-around', padding: '9px 6px' }}>
+      <nav aria-label="Main" style={{ position: 'absolute', left: 12, right: 12, bottom: 16, zIndex: 10, background: 'rgba(30,74,60,0.97)', borderRadius: 26, boxShadow: '0 6px 22px rgba(16,26,46,0.4)', display: 'flex', justifyContent: 'space-around', padding: '9px 6px' }}>
         {[
           ['🗺️', 'Map', `/?town=${town.slug}`, true],
           ['✨', 'Plan my day', `/plan?town=${town.slug}`, false],

@@ -53,7 +53,7 @@ export default function EditBusiness() {
 
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', padding: 16 }}>
-      <Link href={slug ? `/business/${slug}` : '/'} style={{ color: '#1E4A3C', fontSize: 14 }}>← View page</Link>
+      <Link href={slug ? `/business/${slug}` : '/'} style={{ color: '#1B2A4A', fontSize: 14 }}>← View page</Link>
       <h1 style={{ fontSize: 26 }}>Edit {name || 'your page'}</h1>
       <p style={{ color: '#555' }}>Premium owners: update your story, specials, menu/offerings, and photos. Changes go live when you save.</p>
       <form onSubmit={save}>
@@ -61,7 +61,7 @@ export default function EditBusiness() {
         <label style={label}>Short description<textarea rows={2} value={form.description || ''} onChange={(e) => setForm({ ...form, description: e.target.value })} style={input} /></label>
         <label style={label}>Our story<textarea rows={5} value={form.story || ''} onChange={(e) => setForm({ ...form, story: e.target.value })} style={input} placeholder="Tell visitors who you are, how long you've been on Main Street, what you're known for…" /></label>
         <label style={label}>Today’s special<input value={form.special || ''} onChange={(e) => setForm({ ...form, special: e.target.value })} style={input} placeholder="e.g. 15% off any 2 candles" /></label>
-        <div style={{ border: '1px solid #e7e0d2', borderRadius: 12, padding: 14, marginBottom: 14 }}>
+        <div style={{ border: '1px solid #D5DEE8', borderRadius: 12, padding: 14, marginBottom: 14 }}>
           <h2 style={{ fontSize: 18, marginTop: 0 }}>🎟️ Your coupon</h2>
           <p style={{ color: '#555', fontSize: 14, lineHeight: 1.5 }}>
             Visitors get a one-time QR coupon for your special above and show it at your counter.
@@ -89,7 +89,7 @@ export default function EditBusiness() {
 
         <h2 style={{ fontSize: 20 }}>Menu / offerings</h2>
         {menu.map((m, i) => (
-          <div key={i} style={{ border: '1px solid #e7e0d2', borderRadius: 10, padding: 10, marginBottom: 10 }}>
+          <div key={i} style={{ border: '1px solid #D5DEE8', borderRadius: 10, padding: 10, marginBottom: 10 }}>
             <div style={{ display: 'flex', gap: 8 }}>
               <input placeholder="Section (e.g. Favorites)" value={m.section} onChange={(e) => setItem(i, 'section', e.target.value)} style={input} />
               <input placeholder="Price" value={m.price} onChange={(e) => setItem(i, 'price', e.target.value)} style={{ ...input, maxWidth: 110 }} />
@@ -100,13 +100,13 @@ export default function EditBusiness() {
           </div>
         ))}
         <button type="button" onClick={() => setMenu([...menu, { section: '', name: '', description: '', price: '' }])}
-          style={{ background: 'white', border: '1px solid #1E4A3C', color: '#1E4A3C', padding: '9px 14px', borderRadius: 20, fontWeight: 600, cursor: 'pointer', marginBottom: 16 }}>
+          style={{ background: 'white', border: '1px solid #1B2A4A', color: '#1B2A4A', padding: '9px 14px', borderRadius: 20, fontWeight: 600, cursor: 'pointer', marginBottom: 16 }}>
           + Add menu item
         </button>
 
         <label style={label}>Add a photo (paste an https photo link)<input value={photoUrl} onChange={(e) => setPhotoUrl(e.target.value)} style={input} placeholder="https://…" /></label>
-        {msg && <p style={{ color: msg.startsWith('Saved') ? '#1E4A3C' : '#b00' }}>{msg}</p>}
-        <button disabled={saving} type="submit" style={{ background: '#1E4A3C', color: 'white', border: 'none', padding: '13px 22px', borderRadius: 24, fontWeight: 700, cursor: 'pointer' }}>
+        {msg && <p style={{ color: msg.startsWith('Saved') ? '#1B2A4A' : '#b00' }}>{msg}</p>}
+        <button disabled={saving} type="submit" style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '13px 22px', borderRadius: 24, fontWeight: 700, cursor: 'pointer' }}>
           {saving ? 'Saving…' : 'Save my page'}
         </button>
       </form>

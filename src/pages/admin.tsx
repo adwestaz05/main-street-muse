@@ -31,7 +31,7 @@ export default function Admin() {
 
   return (
     <div style={{ maxWidth: 520, margin: '0 auto', padding: 16 }}>
-      <Link href="/" style={{ color: '#1E4A3C', fontSize: 14 }}>← Map</Link>
+      <Link href="/" style={{ color: '#1B2A4A', fontSize: 14 }}>← Map</Link>
       <h1 style={{ fontSize: 26 }}>Approve a premium claim</h1>
       <p style={{ color: '#555', lineHeight: 1.55 }}>
         After verifying the owner (check the claim in Supabase → business_claims), enter the shop slug and
@@ -42,8 +42,8 @@ export default function Admin() {
         <label style={label}>Admin token *<input type="password" required value={form.token} onChange={(e) => setForm({ ...form, token: e.target.value })} style={input} autoComplete="off" /></label>
         <label style={label}>Business slug *<input required placeholder="e.g. galena-candle-co" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} style={input} /></label>
         <label style={label}>Owner email *<input required type="email" value={form.ownerEmail} onChange={(e) => setForm({ ...form, ownerEmail: e.target.value })} style={input} /></label>
-        {result && <p style={{ background: '#f4efe6', borderRadius: 10, padding: 12, lineHeight: 1.5 }}>{result}</p>}
-        <button disabled={busy} type="submit" style={{ background: '#1E4A3C', color: 'white', border: 'none', padding: '13px 22px', borderRadius: 24, fontWeight: 700, cursor: 'pointer' }}>
+        {result && <p style={{ background: '#E4EBF2', borderRadius: 10, padding: 12, lineHeight: 1.5 }}>{result}</p>}
+        <button disabled={busy} type="submit" style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '13px 22px', borderRadius: 24, fontWeight: 700, cursor: 'pointer' }}>
           {busy ? 'Activating…' : 'Activate premium + generate edit code'}
         </button>
       </form>

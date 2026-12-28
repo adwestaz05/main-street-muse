@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { LogoLockup, LogoMark } from '../components/Logo';
 
-const GREEN = '#1E4A3C', BRICK = '#A3542F', GOLD = '#D99A16', CREAM = '#FAF7F0';
+const GREEN = '#1B2A4A', BRICK = '#C0682F', GOLD = '#C9973F', CREAM = '#F2F5F8';
 const serif = "Georgia, 'Times New Roman', serif";
 
 type Tier = {
@@ -25,7 +25,6 @@ const TIERS: Tier[] = [
   {
     name: 'Premium Page', price: '$49.99', per: 'per month', promo: 'First 3 months — then $79.99/mo',
     tagline: 'Your mini-website on Main Street — built for shops without one.',
-    featured: true,
     cta: 'See an example page', href: '/example',
     features: [
       'Everything in Free, plus:',
@@ -39,7 +38,7 @@ const TIERS: Tier[] = [
     ],
   },
   {
-    name: 'Premium Plus', price: '$99.99', per: 'per month', promo: 'First 3 months — then $149.99/mo',
+    name: 'Premium Plus', price: '$99.99', per: 'per month', promo: 'First 3 months — then $149.99/mo', featured: true,
     tagline: 'For anchors of Main Street who want to lead the town.',
     cta: 'Talk to us', href: '/chamber',
     features: [
@@ -68,7 +67,7 @@ const COMPARE: [string, string, string, string][] = [
 
 export default function Pricing() {
   return (
-    <div style={{ background: CREAM, minHeight: '100vh', color: '#2b2620' }}>
+    <div style={{ background: CREAM, minHeight: '100vh', color: '#2E3440' }}>
       <style>{`@media print { .no-print { display: none !important; } body { background: white; } }`}</style>
       <div style={{ maxWidth: 1020, margin: '0 auto', padding: '22px 20px 56px' }}>
         <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
@@ -94,26 +93,26 @@ export default function Pricing() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 18, margin: '32px 0 14px', alignItems: 'stretch' }}>
           {TIERS.map((t) => (
             <section key={t.name} style={{
-              background: t.featured ? GREEN : 'white', color: t.featured ? 'white' : '#2b2620',
-              border: t.featured ? `3px solid ${GOLD}` : '1px solid #e7e0d2',
+              background: t.featured ? GREEN : 'white', color: t.featured ? 'white' : '#2E3440',
+              border: t.featured ? `3px solid ${GOLD}` : '1px solid #D5DEE8',
               borderRadius: 24, padding: '28px 24px', position: 'relative',
-              boxShadow: t.featured ? '0 14px 34px rgba(30,74,60,0.35)' : '0 4px 16px rgba(60,50,30,0.07)',
+              boxShadow: t.featured ? '0 14px 34px rgba(27,42,74,0.35)' : '0 4px 16px rgba(60,50,30,0.07)',
               display: 'flex', flexDirection: 'column',
             }}>
               {t.featured && (
-                <span style={{ position: 'absolute', top: -15, left: '50%', transform: 'translateX(-50%)', background: GOLD, color: '#2b2620', fontWeight: 900, fontSize: 13, padding: '6px 16px', borderRadius: 18, whiteSpace: 'nowrap' }}>
+                <span style={{ position: 'absolute', top: -15, left: '50%', transform: 'translateX(-50%)', background: GOLD, color: '#2E3440', fontWeight: 900, fontSize: 13, padding: '6px 16px', borderRadius: 18, whiteSpace: 'nowrap' }}>
                   ★ MOST POPULAR
                 </span>
               )}
               <h2 style={{ fontFamily: serif, fontSize: 26, margin: '4px 0 2px', color: t.featured ? 'white' : GREEN }}>{t.name}</h2>
               <div style={{ margin: '8px 0' }}>
                 <span style={{ fontFamily: serif, fontSize: 52, fontWeight: 800, color: t.featured ? GOLD : BRICK }}>{t.price}</span>
-                <span style={{ color: t.featured ? '#d8cfba' : '#7a6a55', fontWeight: 600 }}> {t.per}</span>
+                <span style={{ color: t.featured ? '#B9C7D8' : '#5B6B7F', fontWeight: 600 }}> {t.per}</span>
               </div>
               {t.promo && (
                 <p style={{ margin: '-2px 0 10px', fontWeight: 800, fontSize: 14, color: t.featured ? GOLD : BRICK }}>🎉 {t.promo}</p>
               )}
-              <p style={{ lineHeight: 1.6, color: t.featured ? '#e9e1cd' : '#555', marginTop: 0 }}>{t.tagline}</p>
+              <p style={{ lineHeight: 1.6, color: t.featured ? '#CBD8E6' : '#555', marginTop: 0 }}>{t.tagline}</p>
               <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 22px', lineHeight: 1.55, flex: 1 }}>
                 {t.features.map((f) => (
                   <li key={f} style={{ padding: '6px 0 6px 26px', position: 'relative' }}>
@@ -124,18 +123,18 @@ export default function Pricing() {
               <Link href={t.href} className="no-print" style={{
                 display: 'block', textAlign: 'center', textDecoration: 'none', fontWeight: 900, fontSize: 16,
                 padding: '14px 18px', borderRadius: 28,
-                background: t.featured ? GOLD : GREEN, color: t.featured ? '#2b2620' : 'white',
+                background: t.featured ? GOLD : GREEN, color: t.featured ? '#2E3440' : 'white',
               }}>
                 {t.cta} →
               </Link>
             </section>
           ))}
         </div>
-        <p style={{ textAlign: 'center', color: '#7a6a55', fontSize: 14 }}>
+        <p style={{ textAlign: 'center', color: '#5B6B7F', fontSize: 14 }}>
           Introductory pricing for our first towns. No setup fee. No long-term contract — cancel anytime. Churches and nonprofits list free, always.
         </p>
 
-        <section style={{ background: 'white', border: '1px solid #e7e0d2', borderRadius: 22, padding: '26px 22px', marginTop: 26, overflowX: 'auto' }}>
+        <section style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 22, padding: '26px 22px', marginTop: 26, overflowX: 'auto' }}>
           <h2 style={{ fontFamily: serif, fontSize: 28, color: GREEN, marginTop: 0 }}>Compare the tiers</h2>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15, minWidth: 560 }}>
             <thead>
@@ -149,9 +148,9 @@ export default function Pricing() {
             <tbody>
               {COMPARE.map(([row, a, b, c]) => (
                 <tr key={row}>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #eee5d3', fontWeight: 600 }}>{row}</td>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #E1E8F0', fontWeight: 600 }}>{row}</td>
                   {[a, b, c].map((v, i) => (
-                    <td key={i} style={{ padding: '10px 8px', borderBottom: '1px solid #eee5d3', textAlign: 'center', color: v === '—' ? '#bbb' : '#2b2620' }}>{v}</td>
+                    <td key={i} style={{ padding: '10px 8px', borderBottom: '1px solid #E1E8F0', textAlign: 'center', color: v === '—' ? '#bbb' : '#2E3440' }}>{v}</td>
                   ))}
                 </tr>
               ))}
@@ -165,7 +164,7 @@ export default function Pricing() {
             ['🔁', 'Refer a neighbor, earn a month', 'Premium members who refer another business earn a free month. Chambers earn a finder’s fee on signups they bring in. Main Street grows together.'],
             ['🏘️', 'Built for small towns', 'History markers, church listings, local services, events, accessibility — the whole town on one map, launching in Galena, Illinois and expanding town by town.'],
           ].map(([icon, title, text]) => (
-            <div key={title} style={{ background: '#F4EFE6', border: '1px solid #e7e0d2', borderRadius: 20, padding: 24 }}>
+            <div key={title} style={{ background: '#E4EBF2', border: '1px solid #D5DEE8', borderRadius: 20, padding: 24 }}>
               <div style={{ fontSize: 30 }}>{icon}</div>
               <h3 style={{ fontFamily: serif, fontSize: 21, color: GREEN, margin: '10px 0 6px' }}>{title}</h3>
               <p style={{ color: '#555', lineHeight: 1.65, margin: 0 }}>{text}</p>
@@ -176,7 +175,7 @@ export default function Pricing() {
         <footer style={{ textAlign: 'center', marginTop: 40 }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}><LogoMark size={54} /></div>
           <div style={{ fontFamily: serif, fontSize: 24, color: GREEN }}>Main Street Muse</div>
-          <p style={{ color: '#7a6a55', lineHeight: 1.6 }}>
+          <p style={{ color: '#5B6B7F', lineHeight: 1.6 }}>
             Small towns, beautifully easy to explore.<br />
             <span className="no-print">
               <Link href="/welcome" style={{ color: BRICK, fontWeight: 700 }}>About</Link> ·{' '}

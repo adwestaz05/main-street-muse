@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 import { townFromUrl } from '../lib/towns';
 import { isService } from '../lib/services';
+import { TownSelect } from '../components/TownSelect';
 
 // Smart day planner: builds a timed, walkable itinerary from live Main Street
 // data (hours, specials/coupons, accessibility, distance). Runs free in the
@@ -136,17 +137,18 @@ export default function Plan() {
   }
 
   const chip = (active: boolean): React.CSSProperties => ({
-    background: active ? '#1E4A3C' : 'white', color: active ? 'white' : '#1E4A3C',
-    border: '1px solid #1E4A3C', padding: '8px 13px', borderRadius: 20,
+    background: active ? '#1B2A4A' : 'white', color: active ? 'white' : '#1B2A4A',
+    border: '1px solid #1B2A4A', padding: '8px 13px', borderRadius: 20,
     fontSize: 14, fontWeight: 600, cursor: 'pointer',
   });
   const label: React.CSSProperties = { display: 'block', fontSize: 14, fontWeight: 700, margin: '16px 0 8px' };
 
   return (
-    <div style={{ background: '#faf7f0', minHeight: '100vh' }}>
+    <div style={{ background: '#F2F5F8', minHeight: '100vh' }}>
       <div style={{ maxWidth: 640, margin: '0 auto', padding: 16 }}>
-        <Link href="/" style={{ color: '#1E4A3C', fontSize: 14 }}>← Back to map</Link>
+        <Link href="/" style={{ color: '#1B2A4A', fontSize: 14 }}>← Back to map</Link>
         <h1 style={{ fontSize: 30, margin: '10px 0 4px' }}>✨ Plan my {town.name} day</h1>
+        <div style={{ margin: '8px 0' }}><TownSelect current={town.slug} path="/plan" /></div>
         <p style={{ color: '#555', lineHeight: 1.55, marginTop: 0 }}>
           Tell us your time, interests, and budget — we build a walkable Main Street
           itinerary around opening hours, coupon specials, and accessibility.
@@ -193,14 +195,14 @@ export default function Plan() {
         {stops.map((s, i) => (
           <div key={s.biz.slug}>
             {i > 0 && <div style={{ color: '#888', fontSize: 13, padding: '2px 0 2px 18px' }}>🚶 {s.walkMin} min walk</div>}
-            <div style={{ background: 'white', border: '1px solid #e7e0d2', borderRadius: 14, padding: 14, marginBottom: 8 }}>
+            <div style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 14, padding: 14, marginBottom: 8 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
                 <strong style={{ fontSize: 17 }}>{i + 1}. {s.biz.name}</strong>
-                <span style={{ color: '#1E4A3C', fontWeight: 700, whiteSpace: 'nowrap' }}>{fmt(s.start)}–{fmt(s.end)}</span>
+                <span style={{ color: '#1B2A4A', fontWeight: 700, whiteSpace: 'nowrap' }}>{fmt(s.start)}–{fmt(s.end)}</span>
               </div>
               <div style={{ color: '#666', fontSize: 14 }}>{s.biz.category} · {s.biz.description}</div>
-              {s.why && <div style={{ color: '#A3542F', fontSize: 14, marginTop: 4 }}>{s.why}</div>}
-              <Link href={`/business/${s.biz.slug}`} style={{ color: '#1E4A3C', fontSize: 14, fontWeight: 600 }}>
+              {s.why && <div style={{ color: '#C0682F', fontSize: 14, marginTop: 4 }}>{s.why}</div>}
+              <Link href={`/business/${s.biz.slug}`} style={{ color: '#1B2A4A', fontSize: 14, fontWeight: 600 }}>
                 View page{s.biz.special && s.biz.coupon_enabled !== false ? ' + get coupon' : ''} →
               </Link>
             </div>
@@ -209,11 +211,11 @@ export default function Plan() {
         {stops.length > 0 && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
             <button type="button" onClick={() => setVariant(variant + 1)}
-              style={{ background: 'white', color: '#1E4A3C', border: '1px solid #1E4A3C', padding: '12px 18px', borderRadius: 24, fontWeight: 700, cursor: 'pointer' }}>
+              style={{ background: 'white', color: '#1B2A4A', border: '1px solid #1B2A4A', padding: '12px 18px', borderRadius: 24, fontWeight: 700, cursor: 'pointer' }}>
               🔀 Another plan
             </button>
             <button type="button" onClick={sharePlan}
-              style={{ background: '#1E4A3C', color: 'white', border: 'none', padding: '12px 18px', borderRadius: 24, fontWeight: 700, cursor: 'pointer' }}>
+              style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '12px 18px', borderRadius: 24, fontWeight: 700, cursor: 'pointer' }}>
               {copied ? 'Copied ✓' : 'Share my plan'}
             </button>
           </div>

@@ -82,3 +82,13 @@ export function townFromUrl(): Town {
   if (typeof window === 'undefined') return DEFAULT_TOWN;
   return getTown(new URLSearchParams(window.location.search).get('town'));
 }
+
+// Featured on the landing page — rotate monthly (any town / any shop).
+export const FEATURED_TOWN_SLUG = 'galena';
+export const FEATURED_SHOP = {
+  slug: 'galena-candle-co', name: 'Galena Candle Co.', townSlug: 'galena',
+  townLabel: 'Galena, IL', category: 'Shopping',
+  blurb: 'Hand-poured candles in the heart of the historic district — the kind of shop you smell before you see.',
+  special: '15% off any 2 candles',
+  photo: 'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=900',
+};

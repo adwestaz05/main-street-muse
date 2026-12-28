@@ -132,14 +132,14 @@ export default function AddBusiness() {
 
   return (
     <div style={{ maxWidth: 480, margin: '0 auto', padding: 16 }}>
-      <Link href="/" style={{ color: '#1E4A3C', fontSize: 14 }}>← Back to map</Link>
+      <Link href="/" style={{ color: '#1B2A4A', fontSize: 14 }}>← Back to map</Link>
       <h1 style={{ fontSize: 24, margin: '12px 0' }}>Add a business in {town.name}</h1>
       <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
         {([['storefront', '🏪 Storefront on the map'], ['service', '🔧 Service provider']] as const).map(([v, t]) => (
           <button key={v} type="button" onClick={() => { setListingType(v); setForm({ ...form, category: v === 'service' ? 'Plumber' : 'Shopping' }); }}
             style={{ flex: 1, padding: '12px 8px', borderRadius: 14, fontWeight: 700, cursor: 'pointer',
-              background: listingType === v ? '#1E4A3C' : 'white', color: listingType === v ? 'white' : '#1E4A3C',
-              border: '1.5px solid #1E4A3C' }}>
+              background: listingType === v ? '#1B2A4A' : 'white', color: listingType === v ? 'white' : '#1B2A4A',
+              border: '1.5px solid #1B2A4A' }}>
             {t}
           </button>
         ))}
@@ -227,7 +227,7 @@ export default function AddBusiness() {
           <input type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] || null)} style={{ marginTop: 4 }} />
         </label>
         {error && <p style={{ color: 'crimson', fontSize: 14 }}>{error}</p>}
-        <button disabled={saving} type="submit" style={{ background: '#1E4A3C', color: 'white', border: 'none', padding: '12px 20px', borderRadius: 8, cursor: 'pointer' }}>
+        <button disabled={saving} type="submit" style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '12px 20px', borderRadius: 8, cursor: 'pointer' }}>
           {saving ? 'Saving…' : listingType === 'service' ? 'List my service' : 'Add to map'}
         </button>
       </form>

@@ -62,8 +62,8 @@ export default function BusinessPage() {
   const sections: string[] = Array.from(new Set<string>(menu.map((m: any) => m.section || 'Menu')));
   const website = biz.website && /^https:\/\//.test(biz.website) ? biz.website : null;
   const accessLabel = biz.accessible === true ? '♿ Accessible entrance' : biz.accessible === false ? 'Limited access' : 'Accessibility not reported';
-  const btn: React.CSSProperties = { display: 'inline-block', background: '#1E4A3C', color: 'white', textDecoration: 'none', padding: '10px 16px', borderRadius: 24, fontSize: 14, fontWeight: 600, border: 'none', cursor: 'pointer' };
-  const card: React.CSSProperties = { background: 'white', border: '1px solid #e7e0d2', borderRadius: 14, padding: 16, marginBottom: 14 };
+  const btn: React.CSSProperties = { display: 'inline-block', background: '#1B2A4A', color: 'white', textDecoration: 'none', padding: '10px 16px', borderRadius: 24, fontSize: 14, fontWeight: 600, border: 'none', cursor: 'pointer' };
+  const card: React.CSSProperties = { background: 'white', border: '1px solid #D5DEE8', borderRadius: 14, padding: 16, marginBottom: 14 };
 
   const avgStars = reviews.length ? reviews.reduce((a, r) => a + r.stars, 0) / reviews.length : null;
   async function submitReview(e: React.FormEvent) {
@@ -98,15 +98,15 @@ export default function BusinessPage() {
   }
 
   return (
-    <div style={{ background: '#faf7f0', minHeight: '100vh' }}>
+    <div style={{ background: '#F2F5F8', minHeight: '100vh' }}>
       <Link href="/" aria-label="Close and back to map"
-        style={{ position: 'fixed', top: 14, right: 14, zIndex: 50, width: 42, height: 42, borderRadius: '50%', background: 'rgba(20,40,32,0.85)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, textDecoration: 'none', boxShadow: '0 3px 10px rgba(0,0,0,0.35)' }}>
+        style={{ position: 'fixed', top: 14, right: 14, zIndex: 50, width: 42, height: 42, borderRadius: '50%', background: 'rgba(16,26,46,0.85)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, textDecoration: 'none', boxShadow: '0 3px 10px rgba(0,0,0,0.35)' }}>
         ✕
       </Link>
       <div style={{ maxWidth: 720, margin: '0 auto', padding: 16 }}>
-        <Link href="/" style={{ color: '#1E4A3C', fontSize: 14 }}>← Back to map</Link>
+        <Link href="/" style={{ color: '#1B2A4A', fontSize: 14 }}>← Back to map</Link>
         {preview === 'premium' && biz.tier !== 'premium' && (
-          <div style={{ background: '#1E4A3C', color: 'white', borderRadius: 10, padding: '10px 14px', margin: '12px 0', fontSize: 14 }}>
+          <div style={{ background: '#1B2A4A', color: 'white', borderRadius: 10, padding: '10px 14px', margin: '12px 0', fontSize: 14 }}>
             Preview: this is how the <strong>Premium page</strong> looks — a full mini-website for shops without one.
           </div>
         )}
@@ -118,15 +118,15 @@ export default function BusinessPage() {
           {biz.lat && biz.lng && <a href={`https://www.google.com/maps/dir/?api=1&destination=${biz.lat},${biz.lng}`} target="_blank" rel="noopener noreferrer" style={btn}>🧭 Directions</a>}
           {isService(biz) && biz.phone && <a href={`sms:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={btn}>💬 Text</a>}
           {website && <a href={website} target="_blank" rel="noopener noreferrer" style={btn}>🌐 Website</a>}
-          <button type="button" onClick={share} style={{ ...btn, background: 'white', color: '#1E4A3C', border: '1px solid #1E4A3C' }}>{shared ? 'Link copied ✓' : 'Share'}</button>
+          <button type="button" onClick={share} style={{ ...btn, background: 'white', color: '#1B2A4A', border: '1px solid #1B2A4A' }}>{shared ? 'Link copied ✓' : 'Share'}</button>
         </div>
 
         {biz.special && (
-          <div style={{ ...card, background: '#F4EFE6', color: '#A3542F' }}>
+          <div style={{ ...card, background: '#E4EBF2', color: '#C0682F' }}>
             <strong>Today’s special:</strong> {biz.special}
             {!coupon && biz.coupon_enabled !== false && (
               <div style={{ marginTop: 10 }}>
-                <button type="button" onClick={getCoupon} style={{ ...btn, background: '#A3542F' }}>
+                <button type="button" onClick={getCoupon} style={{ ...btn, background: '#C0682F' }}>
                   🎟️ Get my coupon code
                 </button>
                 {couponMsg && <p style={{ fontSize: 14, margin: '8px 0 0' }}>{couponMsg}</p>}
@@ -153,7 +153,7 @@ export default function BusinessPage() {
           {biz.accessibility_notes && <p style={{ color: '#555', fontSize: 14 }}>{biz.accessibility_notes}</p>}
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {AMENITIES.filter(([k]) => biz[k] === true).map(([, label]) => (
-              <span key={label} style={{ background: '#eef4f0', borderRadius: 16, padding: '4px 10px', fontSize: 13 }}>{label}</span>
+              <span key={label} style={{ background: '#EAF0F7', borderRadius: 16, padding: '4px 10px', fontSize: 13 }}>{label}</span>
             ))}
           </div>
         </div>
@@ -163,9 +163,9 @@ export default function BusinessPage() {
             <h2 style={{ marginTop: 0, fontSize: 20 }}>{['Restaurant', 'Cafe', 'Winery'].includes(biz.category) ? 'Menu' : isService(biz) ? 'Services' : 'Offerings'}</h2>
             {sections.map((sec: string) => (
               <div key={sec}>
-                <h3 style={{ color: '#A3542F', marginBottom: 4 }}>{sec}</h3>
+                <h3 style={{ color: '#C0682F', marginBottom: 4 }}>{sec}</h3>
                 {menu.filter((m: any) => (m.section || 'Menu') === sec).map((m: any, i: number) => (
-                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '8px 0', borderTop: '1px solid #f0ead9' }}>
+                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '8px 0', borderTop: '1px solid #E8EEF4' }}>
                     <div><strong>{m.name}</strong>{m.description && <div style={{ color: '#666', fontSize: 14 }}>{m.description}</div>}</div>
                     {m.price && <div style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{m.price}</div>}
                   </div>
@@ -188,7 +188,7 @@ export default function BusinessPage() {
           <h2 style={{ marginTop: 0, fontSize: 20 }}>Reviews{avgStars ? ` ★ ${avgStars.toFixed(1)}` : ''}</h2>
           {reviews.length === 0 && <p style={{ color: '#666' }}>No reviews yet — be the first.</p>}
           {reviews.map((r, i) => (
-            <div key={i} style={{ padding: '9px 0', borderTop: '1px solid #f0ead9' }}>
+            <div key={i} style={{ padding: '9px 0', borderTop: '1px solid #E8EEF4' }}>
               <div>{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)} <strong>{r.name}</strong></div>
               <p style={{ color: '#444', margin: '4px 0', lineHeight: 1.55 }}>{r.text}</p>
             </div>
@@ -197,7 +197,7 @@ export default function BusinessPage() {
             <div style={{ fontSize: 26, marginBottom: 6 }} role="radiogroup" aria-label="Your rating">
               {[1,2,3,4,5].map((n) => (
                 <button key={n} type="button" aria-label={`${n} stars`} onClick={() => setReviewForm({ ...reviewForm, stars: n })}
-                  style={{ background: 'none', border: 'none', fontSize: 26, cursor: 'pointer', color: n <= reviewForm.stars ? '#d99a16' : '#ccc', padding: 2 }}>
+                  style={{ background: 'none', border: 'none', fontSize: 26, cursor: 'pointer', color: n <= reviewForm.stars ? '#C9973F' : '#ccc', padding: 2 }}>
                   ★
                 </button>
               ))}
@@ -206,21 +206,21 @@ export default function BusinessPage() {
               style={{ width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginBottom: 8, boxSizing: 'border-box' }} />
             <textarea required placeholder="How was your visit?" rows={3} value={reviewForm.text} onChange={(e) => setReviewForm({ ...reviewForm, text: e.target.value })}
               style={{ width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginBottom: 8, boxSizing: 'border-box' }} />
-            {reviewMsg && <p style={{ color: '#1E4A3C', fontSize: 14 }}>{reviewMsg}</p>}
+            {reviewMsg && <p style={{ color: '#1B2A4A', fontSize: 14 }}>{reviewMsg}</p>}
             <button type="submit" style={btn}>Post review</button>
           </form>
         </div>
 
         {!premium && (
-          <div style={{ ...card, background: '#1E4A3C', color: 'white' }}>
+          <div style={{ ...card, background: '#1B2A4A', color: 'white' }}>
             <h2 style={{ marginTop: 0, fontSize: 20 }}>Own {biz.name}? This page could be your website.</h2>
             <p style={{ lineHeight: 1.55 }}>Premium pages include your story, photo gallery, menu or offerings, specials, and an edit link so you can update it yourself — no website needed. <Link href="/example" style={{ color: '#ffd9a8' }}>See an example premium page →</Link></p>
-            <Link href={`/claim?slug=${encodeURIComponent(biz.slug)}`} style={{ ...btn, background: 'white', color: '#1E4A3C' }}>Claim this page</Link>
+            <Link href={`/claim?slug=${encodeURIComponent(biz.slug)}`} style={{ ...btn, background: 'white', color: '#1B2A4A' }}>Claim this page</Link>
           </div>
         )}
         {premium && (
           <p style={{ color: '#888', fontSize: 13, textAlign: 'center' }}>
-            Page by Main Street Muse · <Link href={`/edit/${biz.slug}`} style={{ color: '#1E4A3C' }}>Owner? Edit your page</Link>
+            Page by Main Street Muse · <Link href={`/edit/${biz.slug}`} style={{ color: '#1B2A4A' }}>Owner? Edit your page</Link>
           </p>
         )}
       </div>
