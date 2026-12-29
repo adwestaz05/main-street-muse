@@ -1,0 +1,52 @@
+import Link from 'next/link';
+import { LogoLockup } from '../components/Logo';
+
+const step: React.CSSProperties = { background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: '18px 20px', marginBottom: 14 };
+const h2: React.CSSProperties = { fontFamily: 'Georgia, serif', color: '#1B2A4A', fontSize: 22, margin: '0 0 8px' };
+const p: React.CSSProperties = { lineHeight: 1.7, color: '#2E3440', fontSize: 17, margin: '0 0 8px' };
+
+export default function CouponGuide() {
+  return (
+    <div style={{ background: '#F2F5F8', minHeight: '100vh' }}>
+      <div style={{ maxWidth: 680, margin: '0 auto', padding: 20 }}>
+        <Link href="/welcome" style={{ color: '#1B2A4A', fontSize: 15 }}>← Home</Link>
+        <div style={{ margin: '14px 0' }}><LogoLockup size={44} subtitle="Shop owner guide" /></div>
+        <h1 style={{ fontFamily: 'Georgia, serif', color: '#1B2A4A', fontSize: 34, margin: '8px 0 6px' }}>
+          Coupons, in plain English
+        </h1>
+        <p style={{ ...p, fontSize: 18 }}>
+          One special, one tap for your customer, one code at your counter. No app for them, no scanner to buy for you.
+        </p>
+
+        <section style={step}>
+          <h2 style={h2}>1. You write your special</h2>
+          <p style={p}>Open your edit page (we send you a private code) and type your special in one line — for example, “Free cinnamon roll with any entrée.” That line is your coupon offer.</p>
+          <p style={p}>You choose: coupon on or off, how many days a code stays good (1–90), and a limit like “first 50 customers.”</p>
+        </section>
+
+        <section style={step}>
+          <h2 style={h2}>2. Your customer taps once</h2>
+          <p style={p}>On your page they tap <strong>“Get my coupon code.”</strong> They instantly get a QR code and a short code like <strong>MSM-4K7P2Q</strong>, saved on their phone. No account, no password, nothing to install.</p>
+        </section>
+
+        <section style={step}>
+          <h2 style={h2}>3. At your counter</h2>
+          <p style={p}>They show the QR code. Your staff opens <strong>/redeem</strong> on any phone or tablet and either scans it or types the short code. It says <strong>“Valid — apply the special”</strong> or tells you if it was already used or expired.</p>
+          <p style={p}>Each code works <strong>once</strong>. Nobody can screenshot and reuse it.</p>
+        </section>
+
+        <section style={step}>
+          <h2 style={h2}>4. You see the proof</h2>
+          <p style={p}>Your dashboard counts coupons given out and redeemed, by day. That is foot traffic you can count — not a promise, a number.</p>
+        </section>
+
+        <section style={step}>
+          <h2 style={h2}>Good to know</h2>
+          <p style={p}>• One active special at a time keeps it simple. Change the line anytime; new codes use the new special.</p>
+          <p style={p}>• Turn the coupon off with one switch whenever you like — holidays, busy weekends, anytime.</p>
+          <p style={p}>• Stuck? A person answers. <Link href="/contact" style={{ color: '#C0682F', fontWeight: 700 }}>Contact us</Link> and we will walk you through it.</p>
+        </section>
+      </div>
+    </div>
+  );
+}

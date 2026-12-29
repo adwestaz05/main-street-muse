@@ -77,6 +77,7 @@ export default function Example() {
                 </span>
                 <strong style={{ display: 'block', fontSize: 14 }}>{t.name}</strong>
                 <span style={{ fontSize: 11.5, opacity: 0.85, lineHeight: 1.35, display: 'block', marginTop: 2 }}>{t.blurb}</span>
+                <span style={{ fontSize: 11, opacity: 0.75, lineHeight: 1.35, display: 'block', marginTop: 4 }}><strong>Best for:</strong> {t.bestFor}</span>
               </button>
             ))}
           </div>
