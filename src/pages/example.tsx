@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import Link from 'next/link';
+import { THEMES, ACCENTS, getTheme } from '../lib/themes';
 
 // Fictional example premium page — what a paying shop's mini-website looks like.
 const MENU: [string, [string, string, string][]][] = [
@@ -28,12 +30,15 @@ const GALLERY = [
   'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800',
   'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=800',
 ];
-const btn: React.CSSProperties = { display: 'inline-block', background: '#1B2A4A', color: 'white', textDecoration: 'none', padding: '11px 18px', borderRadius: 24, fontSize: 14, fontWeight: 600 };
-const card: React.CSSProperties = { background: 'white', border: '1px solid #D5DEE8', borderRadius: 14, padding: 18, marginBottom: 14 };
-
 export default function Example() {
+  const [themeId, setThemeId] = useState('arch');
+  const [accent, setAccent] = useState<string | null>(null);
+  const [font, setFont] = useState<string | null>(null);
+  const theme = getTheme(themeId, accent, font);
+  const btn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: theme.primary, color: 'white', textDecoration: 'none', padding: '11px 18px', borderRadius: theme.radius, fontSize: 14, fontWeight: 700, minHeight: 44, boxSizing: 'border-box' };
+  const card: React.CSSProperties = { background: theme.card, border: '1px solid #D5DEE8', borderRadius: Math.min(theme.radius, 18), padding: 18, marginBottom: 14, color: theme.ink };
   return (
-    <div style={{ background: '#F2F5F8', minHeight: '100vh' }}>
+    <div style={{ background: theme.bg, minHeight: '100vh', color: theme.ink }}>
       <Link href="/" aria-label="Close and back to map"
         style={{ position: 'fixed', top: 14, right: 14, zIndex: 50, width: 42, height: 42, borderRadius: '50%', background: 'rgba(16,26,46,0.85)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, textDecoration: 'none', boxShadow: '0 3px 10px rgba(0,0,0,0.35)' }}>
         ✕
@@ -43,7 +48,7 @@ export default function Example() {
           style={{ width: '100%', height: '46vh', minHeight: 300, objectFit: 'cover', display: 'block' }} />
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '42px 18px 16px', background: 'linear-gradient(transparent, rgba(10,25,18,0.85))', color: 'white' }}>
           <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1 }}>EXAMPLE PREMIUM PAGE ★</div>
-          <h1 style={{ margin: '4px 0', fontSize: 34 }}>The Copper Kettle Café</h1>
+          <h1 style={{ margin: '4px 0', fontSize: 34, fontFamily: theme.headlineFont }}>The Copper Kettle Café</h1>
           <div>★★★★★ 4.8 · 126 reviews · Café · Galena, IL · <span title="Accessible" aria-label="Accessible">♿</span></div>
         </div>
       </div>
@@ -51,11 +56,45 @@ export default function Example() {
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
           <a href="tel:+18155550134" style={btn}>📞 Call</a>
           <a href="https://www.google.com/maps/dir/?api=1&destination=Galena+Main+Street+IL" target="_blank" rel="noopener noreferrer" style={btn}>🧭 Directions</a>
-          <span style={{ ...btn, background: '#C0682F' }}>Today: Free cinnamon roll with any entrée</span>
+          <span style={{ ...btn, background: theme.accent }}>Today: Free cinnamon roll with any entrée</span>
         </div>
 
+        <section aria-label="Design customizer" style={{ ...card, borderTop: `4px solid ${theme.accent}` }}>
+          <h2 style={{ margin: '0 0 4px', fontFamily: theme.headlineFont, color: theme.primary }}>Make it yours — try the 5 designs</h2>
+          <p style={{ color: theme.muted, lineHeight: 1.6, margin: '0 0 14px', fontSize: 14 }}>
+            Premium shops pick a design, an accent color, and a headline style. No two same-category shops in a town share a design.
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(118px,1fr))', gap: 8 }}>
+            {THEMES.map((t) => (
+              <button key={t.id} type="button" onClick={() => setThemeId(t.id)} aria-pressed={themeId === t.id}
+                style={{ textAlign: 'left', background: themeId === t.id ? t.primary : 'white', color: themeId === t.id ? 'white' : t.primary, border: `1.5px solid ${t.primary}`, borderRadius: 12, padding: '10px 12px', cursor: 'pointer', fontFamily: 'inherit' }}>
+                <span style={{ display: 'flex', gap: 5, marginBottom: 6 }}>
+                  <span style={{ width: 16, height: 16, borderRadius: '50%', background: t.primary, border: '2px solid white' }} />
+                  <span style={{ width: 16, height: 16, borderRadius: '50%', background: t.accent, border: '2px solid white' }} />
+                </span>
+                <strong style={{ display: 'block', fontSize: 14 }}>{t.name}</strong>
+                <span style={{ fontSize: 11.5, opacity: 0.85, lineHeight: 1.35, display: 'block', marginTop: 2 }}>{t.blurb}</span>
+              </button>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center', marginTop: 16 }}>
+            <span style={{ fontSize: 13, fontWeight: 800, color: theme.primary }}>Accent</span>
+            {ACCENTS.map((a) => (
+              <button key={a} type="button" aria-label={`Accent ${a}`} onClick={() => setAccent(a)}
+                style={{ width: 34, height: 34, borderRadius: '50%', background: a, border: accent === a ? `3px solid ${theme.primary}` : '2px solid white', boxShadow: '0 2px 6px rgba(0,0,0,0.25)', cursor: 'pointer' }} />
+            ))}
+            <span style={{ fontSize: 13, fontWeight: 800, color: theme.primary, marginLeft: 6 }}>Headlines</span>
+            {['serif', 'sans'].map((f) => (
+              <button key={f} type="button" onClick={() => setFont(f)}
+                style={{ background: font === f ? theme.primary : 'white', color: font === f ? 'white' : theme.primary, border: `1.5px solid ${theme.primary}`, borderRadius: 20, padding: '8px 16px', fontWeight: 700, cursor: 'pointer', fontFamily: f === 'serif' ? "Georgia, serif" : 'system-ui, sans-serif' }}>
+                {f === 'serif' ? 'Serif' : 'Sans'}
+              </button>
+            ))}
+          </div>
+        </section>
+
         <div style={card}>
-          <h2 style={{ marginTop: 0 }}>About us</h2>
+          <h2 style={{ marginTop: 0, fontFamily: theme.headlineFont, color: theme.primary }}>About us</h2>
           <p style={{ lineHeight: 1.65, color: '#3d3d3d' }}>
             The Copper Kettle has been pouring coffee on Main Street since 1998, when June and Walter Hartley
             turned a former hardware store into the café they always wished Galena had. Everything is still made

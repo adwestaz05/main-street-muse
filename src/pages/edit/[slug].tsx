@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
+import { THEMES, ACCENTS } from '../../lib/themes';
+import { AMENITIES, AmenityIcon } from '../../lib/amenities';
 
 type Item = { section: string; name: string; description: string; price: string };
 const input: React.CSSProperties = { width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginTop: 4, boxSizing: 'border-box' };
@@ -30,7 +32,9 @@ export default function EditBusiness() {
         accessibility_notes: data.accessibility_notes || '', accessible: data.accessible === true,
         coupon_enabled: data.coupon_enabled !== false,
         coupon_expires_days: data.coupon_expires_days ?? 7,
-        coupon_max_redemptions: data.coupon_max_redemptions ?? '' });
+        coupon_max_redemptions: data.coupon_max_redemptions ?? '',
+        template: data.template || 'arch', accent_color: data.accent_color || '', font_style: data.font_style || '',
+        ...Object.fromEntries(AMENITIES.map((a) => [a.key, data[a.key] === true])) });
       setMenu(Array.isArray(data.menu_items) ? data.menu_items : []);
     })();
   }, [slug]);
@@ -86,6 +90,47 @@ export default function EditBusiness() {
         <label style={label}>Website (if you have one)<input value={form.website || ''} onChange={(e) => setForm({ ...form, website: e.target.value })} style={input} placeholder="https://" /></label>
         <label style={{ ...label, fontWeight: 400 }}><input type="checkbox" checked={!!form.accessible} onChange={(e) => setForm({ ...form, accessible: e.target.checked })} /> ♿ Accessible entrance</label>
         <label style={label}>Accessibility notes<textarea rows={2} value={form.accessibility_notes || ''} onChange={(e) => setForm({ ...form, accessibility_notes: e.target.value })} style={input} placeholder="Step-free entry, accessible restroom, parking…" /></label>
+
+        <div style={{ border: '1px solid #D5DEE8', borderRadius: 12, padding: 14, marginBottom: 14 }}>
+          <h2 style={{ fontSize: 18, marginTop: 0 }}>Your design</h2>
+          <p style={{ color: '#3D4A5C', fontSize: 14, lineHeight: 1.55 }}>Pick a look, an accent, and a headline style. No two same-category shops in your town share a design.</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(110px,1fr))', gap: 8 }}>
+            {THEMES.map((t) => (
+              <button key={t.id} type="button" onClick={() => setForm({ ...form, template: t.id })} aria-pressed={form.template === t.id}
+                style={{ textAlign: 'left', background: form.template === t.id ? t.primary : 'white', color: form.template === t.id ? 'white' : t.primary, border: `1.5px solid ${t.primary}`, borderRadius: 12, padding: '10px 12px', cursor: 'pointer', fontFamily: 'inherit' }}>
+                <span style={{ display: 'flex', gap: 5, marginBottom: 6 }}>
+                  <span style={{ width: 15, height: 15, borderRadius: '50%', background: t.primary, border: '2px solid white' }} />
+                  <span style={{ width: 15, height: 15, borderRadius: '50%', background: t.accent, border: '2px solid white' }} />
+                </span>
+                <strong style={{ display: 'block', fontSize: 14 }}>{t.name}</strong>
+                <span style={{ fontSize: 11.5, opacity: 0.85, lineHeight: 1.35, display: 'block', marginTop: 2 }}>{t.blurb}</span>
+              </button>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginTop: 14 }}>
+            <span style={{ fontSize: 13, fontWeight: 800 }}>Accent</span>
+            {ACCENTS.map((a) => (
+              <button key={a} type="button" aria-label={`Accent ${a}`} onClick={() => setForm({ ...form, accent_color: a })}
+                style={{ width: 32, height: 32, borderRadius: '50%', background: a, border: form.accent_color === a ? '3px solid #1B2A4A' : '2px solid white', boxShadow: '0 2px 6px rgba(0,0,0,0.25)', cursor: 'pointer' }} />
+            ))}
+            <span style={{ fontSize: 13, fontWeight: 800 }}>Headlines</span>
+            {['serif', 'sans'].map((f) => (
+              <button key={f} type="button" onClick={() => setForm({ ...form, font_style: f })}
+                style={{ background: form.font_style === f ? '#1B2A4A' : 'white', color: form.font_style === f ? 'white' : '#1B2A4A', border: '1.5px solid #1B2A4A', borderRadius: 20, padding: '8px 16px', fontWeight: 700, cursor: 'pointer' }}>
+                {f === 'serif' ? 'Serif' : 'Sans'}
+              </button>
+            ))}
+          </div>
+          <h3 style={{ fontSize: 15, margin: '18px 0 8px' }}>Amenities & features</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            {AMENITIES.map((a) => (
+              <label key={a.key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, background: form[a.key] ? '#EAF0F7' : 'white', border: '1px solid #D5DEE8', borderRadius: 12, padding: '9px 11px', cursor: 'pointer' }}>
+                <input type="checkbox" checked={!!form[a.key]} onChange={(e) => setForm({ ...form, [a.key]: e.target.checked })} />
+                <AmenityIcon amenityKey={a.key} /> {a.label}
+              </label>
+            ))}
+          </div>
+        </div>
 
         <h2 style={{ fontSize: 20 }}>Menu / offerings</h2>
         {menu.map((m, i) => (

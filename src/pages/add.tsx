@@ -4,17 +4,8 @@ import { useRouter } from 'next/router';
 import { supabase } from '../lib/supabase';
 import { TRADES } from '../lib/services';
 import { townFromUrl } from '../lib/towns';
+import { AMENITIES } from '../lib/amenities';
 
-const AMENITIES = [
-  { key: 'accessible', label: 'Accessible entrance' },
-  { key: 'family_friendly', label: 'Family / kid friendly' },
-  { key: 'vegetarian', label: 'Vegetarian options' },
-  { key: 'gluten_free', label: 'Gluten free options' },
-  { key: 'alcohol', label: 'Serves alcohol' },
-  { key: 'happy_hour', label: 'Happy hour' },
-  { key: 'music', label: 'Live music' },
-  { key: 'dancing', label: 'Dancing' },
-];
 
 export default function AddBusiness() {
   const router = useRouter();
