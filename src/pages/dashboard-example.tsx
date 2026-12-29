@@ -77,6 +77,7 @@ export default function DashboardExample() {
                   <div style={{ width: '72%', height: `${Math.max(12, (d.views / maxViews) * 100)}%`, background: selDay === d.day ? COPPER : NAVY, borderRadius: '6px 6px 0 0' }} />
                 </div>
                 <div style={{ fontSize: 11, fontWeight: 800, color: selDay === d.day ? COPPER : SLATE, marginTop: 6 }}>{d.day.split(' ')[0]}</div>
+                <div style={{ fontSize: 11, color: SLATE }}>{d.day.split(' ').slice(1).join(' ')}</div>
                 <div style={{ fontSize: 11, color: SLATE }}>{d.views}</div>
               </button>
             ))}
