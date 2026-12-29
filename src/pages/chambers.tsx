@@ -9,6 +9,7 @@ const BENEFITS = [
   { icon: '📈', title: 'Numbers you can report', body: 'QR coupons redeemed in-store give you countable foot traffic — real numbers for your board, your city, and your grant reports, not impressions.' },
   { icon: '🏪', title: 'Member value you can point to', body: 'Every member lists free forever. Shops without websites get a premium mini-website they control. Churches and nonprofits always free.' },
   { icon: '♿', title: 'Accessible by design', body: 'Step-free filtering and accessible-only planning — a guide every visitor can use, including the ones other guides forget.' },
+  { icon: '🎨', title: 'A website for every member shop', body: 'Shops without websites choose from five premium designs, edit their own content, and never share a look with a same-category neighbor. Your main street looks as good online as it does in person.' },
   { icon: '🤝', title: 'Founding-town partnership', body: 'We seed your town, verify listings by hand, and keep events current weekly. You introduce us to members — we do the work.' },
   { icon: '💵', title: '$50 finder’s fee, every time', body: 'For every business you refer that becomes a paying Premium member, your chamber earns a $50 finder’s fee. Your recommendation pays your organization back.' },
 ];
