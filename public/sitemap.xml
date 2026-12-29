@@ -1,17 +1,78 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://mainandmuse.com/welcome/</loc></url>
-  <url><loc>https://mainandmuse.com/accessible-hotels/</loc></url>
   <url><loc>https://mainandmuse.com/plan/</loc></url>
   <url><loc>https://mainandmuse.com/pricing/</loc></url>
+  <url><loc>https://mainandmuse.com/chambers/</loc></url>
   <url><loc>https://mainandmuse.com/services/</loc></url>
   <url><loc>https://mainandmuse.com/churches/</loc></url>
-  <url><loc>https://mainandmuse.com/chambers/</loc></url>
-  <url><loc>https://mainandmuse.com/town/galena/</loc></url>
-  <url><loc>https://mainandmuse.com/town/fredericksburg-tx/</loc></url>
-  <url><loc>https://mainandmuse.com/town/cottonwood-az/</loc></url>
+  <url><loc>https://mainandmuse.com/example/</loc></url>
   <url><loc>https://mainandmuse.com/about/</loc></url>
   <url><loc>https://mainandmuse.com/contact/</loc></url>
   <url><loc>https://mainandmuse.com/privacy/</loc></url>
   <url><loc>https://mainandmuse.com/terms/</loc></url>
+  <url><loc>https://mainandmuse.com/coupon-guide/</loc></url>
+  <url><loc>https://mainandmuse.com/accessible-hotels/</loc></url>
+  <url><loc>https://mainandmuse.com/town/galena/</loc></url>
+  <url><loc>https://mainandmuse.com/town/fredericksburg-tx/</loc></url>
+  <url><loc>https://mainandmuse.com/town/cottonwood-az/</loc></url>
+  <url><loc>https://mainandmuse.com/town/tuba-city-az/</loc></url>
+  <url><loc>https://mainandmuse.com/business/galena-cellars/</loc></url>
+  <url><loc>https://mainandmuse.com/business/fried-green-tomatoes/</loc></url>
+  <url><loc>https://mainandmuse.com/business/galena-candle-co/</loc></url>
+  <url><loc>https://mainandmuse.com/business/galena-coffee-co/</loc></url>
+  <url><loc>https://mainandmuse.com/business/main-street-antiques/</loc></url>
+  <url><loc>https://mainandmuse.com/business/kaladis-coffee/</loc></url>
+  <url><loc>https://mainandmuse.com/business/galena-garlic-co/</loc></url>
+  <url><loc>https://mainandmuse.com/business/log-cabin-steakhouse/</loc></url>
+  <url><loc>https://mainandmuse.com/business/durty-gurts/</loc></url>
+  <url><loc>https://mainandmuse.com/business/galena-roasters/</loc></url>
+  <url><loc>https://mainandmuse.com/business/rathskeller-bistro-fbg/</loc></url>
+  <url><loc>https://mainandmuse.com/business/vaudeville-fbg/</loc></url>
+  <url><loc>https://mainandmuse.com/business/eaker-barbecue-fbg/</loc></url>
+  <url><loc>https://mainandmuse.com/business/burgerburger-fbg/</loc></url>
+  <url><loc>https://mainandmuse.com/business/hondos-on-main-fbg/</loc></url>
+  <url><loc>https://mainandmuse.com/business/altdorf-biergarten-fbg/</loc></url>
+  <url><loc>https://mainandmuse.com/business/old-german-bakery-fbg/</loc></url>
+  <url><loc>https://mainandmuse.com/business/java-ranch-fbg/</loc></url>
+  <url><loc>https://mainandmuse.com/business/fredericksburg-pie-company/</loc></url>
+  <url><loc>https://mainandmuse.com/business/red-baron-antique-mall-fbg/</loc></url>
+  <url><loc>https://mainandmuse.com/business/haberdashery-boutique-fbg/</loc></url>
+  <url><loc>https://mainandmuse.com/business/der-kuchen-laden-fbg/</loc></url>
+  <url><loc>https://mainandmuse.com/business/insight-gallery-fbg/</loc></url>
+  <url><loc>https://mainandmuse.com/business/fiesta-winery-main-fbg/</loc></url>
+  <url><loc>https://mainandmuse.com/business/grape-creek-on-main-fbg/</loc></url>
+  <url><loc>https://mainandmuse.com/business/fredericksburg-winery/</loc></url>
+  <url><loc>https://mainandmuse.com/business/fredericksburg-brewing-co/</loc></url>
+  <url><loc>https://mainandmuse.com/business/the-saloon-fbg/</loc></url>
+  <url><loc>https://mainandmuse.com/business/pizzeria-bocce-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/nics-italian-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/tavern-grille-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/bings-burger-station-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/ay-chihuahua-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/da-vines-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/arizona-stronghold-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/tantrum-wines-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/cellar-433-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/merkin-vineyards-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/belfry-brewery-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/crema-craft-kitchen-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/queen-b-vinyl-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/sedonuts-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/bananas-old-town-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/bind-and-banter-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/cartwheels-gallery-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/verde-valley-olive-oil-cottonwood/</loc></url>
+  <url><loc>https://mainandmuse.com/business/hogan-restaurant-tuba/</loc></url>
+  <url><loc>https://mainandmuse.com/business/tuba-city-trading-post/</loc></url>
+  <url><loc>https://mainandmuse.com/business/explore-navajo-museum/</loc></url>
+  <url><loc>https://mainandmuse.com/business/navajoland-hotel-tuba/</loc></url>
+  <url><loc>https://mainandmuse.com/business/moenkopi-legacy-inn/</loc></url>
+  <url><loc>https://mainandmuse.com/business/dennys-tuba-city/</loc></url>
+  <url><loc>https://mainandmuse.com/business/pizza-edge-tuba/</loc></url>
+  <url><loc>https://mainandmuse.com/business/china-star-tuba/</loc></url>
+  <url><loc>https://mainandmuse.com/business/bashas-dine-tuba/</loc></url>
+  <url><loc>https://mainandmuse.com/business/navajo-arts-crafts-tuba/</loc></url>
+  <url><loc>https://mainandmuse.com/business/tuba-city-twin-cinema/</loc></url>
+  <url><loc>https://mainandmuse.com/business/moenave-dinosaur-tracks/</loc></url>
 </urlset>

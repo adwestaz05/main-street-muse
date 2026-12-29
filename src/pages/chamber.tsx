@@ -88,7 +88,7 @@ export default function Chamber() {
         </div>
 
         <section style={{ background: '#E4EBF2', border: '1px solid #D5DEE8', borderRadius: 22, padding: '28px 24px', marginTop: 30 }}>
-          <h2 style={{ fontFamily: serif, fontSize: 28, color: GREEN, marginTop: 0 }}>Partner with Main Street Muse</h2>
+          <h2 style={{ fontFamily: serif, fontSize: 28, color: GREEN, marginTop: 0 }}>Partner with Main & Muse</h2>
           <p style={{ color: '#555', lineHeight: 1.65 }}>
             Chamber directors, tourism boards, and main-street associations: tell us about your town
             and we’ll set up your map, directories, event calendar, and member referral program.

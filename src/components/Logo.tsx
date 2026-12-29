@@ -1,4 +1,4 @@
-// Main Street Muse logo system (classy register, approved 2026-12-27):
+// Main & Muse logo system (classy register, approved 2026-12-27):
 //  - LogoMark: "The Arch" — art-deco gold arch framing one lit shop, muse star.
 //    Everyday symbol: app icon, headers, map.
 //  - LogoSeal: "Monogram Seal" — serif MSM in a double gold ring.
@@ -7,7 +7,7 @@
 // copper #C0682F, brass #C9973F, warm window light #FFD9A8.
 export function LogoMark({ size = 40 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="Main Street Muse logo"
+    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="Main & Muse logo"
       style={{ borderRadius: size * 0.22, flexShrink: 0 }}>
       <rect width="100" height="100" rx="22" fill="#101A2E" />
       <path d="M22 86 V44 A28 28 0 0 1 78 44 V86" fill="none" stroke="#C9973F" strokeWidth="2.4" />
@@ -24,7 +24,7 @@ export function LogoMark({ size = 40 }: { size?: number }) {
 export function LogoSeal({ size = 72, dark = true }: { size?: number; dark?: boolean }) {
   const ink = dark ? '#E4EBF2' : '#1B2A4A';
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="Main Street Muse seal"
+    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="Main & Muse seal"
       style={{ flexShrink: 0 }}>
       {dark && <circle cx="50" cy="50" r="49" fill="#101A2E" />}
       <circle cx="50" cy="50" r="44" fill="none" stroke="#C9973F" strokeWidth="1.6" />

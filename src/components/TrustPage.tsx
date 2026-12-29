@@ -21,7 +21,7 @@ export default function TrustPage({ title, intro, children }: { title: string; i
           <Link href="/pricing" style={{ color: '#FFD9A8' }}>Pricing</Link> · <Link href="/contact" style={{ color: '#FFD9A8' }}>Contact</Link> ·{' '}
           <Link href="/privacy" style={{ color: '#FFD9A8' }}>Privacy</Link> · <Link href="/terms" style={{ color: '#FFD9A8' }}>Terms</Link>
         </p>
-        <p style={{ margin: 0 }}>Main Street Muse — small towns, beautifully easy to explore.</p>
+        <p style={{ margin: 0 }}>Main & Muse — small towns, beautifully easy to explore.</p>
       </footer>
     </div>
   );

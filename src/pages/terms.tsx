@@ -6,7 +6,7 @@ export default function Terms() {
     <TrustPage title="Terms of use" intro="The short, fair version: free for visitors, free listings forever, paid plans with no long-term contract.">
       <p><em>Last updated December 28, 2026.</em></p>
       <H2>The guide</H2>
-      <p>Main Street Muse is a visitor guide. We work to keep hours, events, and details accurate, but businesses change — please confirm before traveling for something specific. Event dates marked approximate should be confirmed with the organizer.</p>
+      <p>Main & Muse is a visitor guide. We work to keep hours, events, and details accurate, but businesses change — please confirm before traveling for something specific. Event dates marked approximate should be confirmed with the organizer.</p>
       <H2>Free listings</H2>
       <p>Any legitimate local business, service provider, church, or nonprofit may list free. We review submissions before they appear and may decline or remove listings that are inaccurate, misleading, or not a fit for a family visitor guide.</p>
       <H2>Premium plans</H2>

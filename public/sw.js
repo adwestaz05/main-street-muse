@@ -1,4 +1,4 @@
-// Main Street Muse service worker: app shell offline, fresh data online.
+// Main & Muse service worker: app shell offline, fresh data online.
 const CACHE = 'msm-v1';
 const SHELL = ['/', '/plan', '/example', '/manifest.webmanifest',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];

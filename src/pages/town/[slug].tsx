@@ -148,8 +148,9 @@ export default function TownPage() {
         <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN, marginTop: 36 }}>📅 Events in {town.name}</h2>
         {events.length === 0 && (
           <p style={{ color: '#555', lineHeight: 1.6 }}>
-            No upcoming events posted yet. Festivals, markets, concerts, church suppers, school games —
-            our weekly research keeps this calendar current from official sources.
+            No upcoming events posted for {town.name} yet — we only list events verified
+            from official town, chamber, and venue calendars, so this space stays honest
+            rather than padded. Check back soon.
           </p>
         )}
         {events.map((ev) => (
@@ -174,7 +175,9 @@ export default function TownPage() {
           </div>
         ))}
         <p style={{ color: '#5B6B7F', fontSize: 14, lineHeight: 1.6 }}>
-          Events are researched from official town, chamber, and venue calendars and updated weekly.
+          {events.length > 0
+            ? 'Events are researched from official town, chamber, and venue calendars; past events drop off automatically.'
+            : 'Know of an upcoming event?'}
           Organizing something? <a href="/contact" style={{ color: GREEN, fontWeight: 700 }}>Tell us</a> and we will add it after review.
         </p>
       </main>

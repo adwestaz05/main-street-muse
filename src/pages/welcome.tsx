@@ -32,7 +32,7 @@ export default function Welcome() {
             Small towns, beautifully<br />easy to explore.
           </h1>
           <p style={{ fontSize: 'clamp(16px, 2.6vw, 20px)', lineHeight: 1.55, maxWidth: 620, margin: '0 0 22px', color: '#E6EDF4' }}>
-            Main Street Muse turns a historic downtown into your pocket guide — shops, coupon
+            Main & Muse turns a historic downtown into your pocket guide — shops, coupon
             specials, local history, and a day planned around your time, budget, and accessibility needs.
           </p>
         </div>
@@ -73,7 +73,7 @@ export default function Welcome() {
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
           </span>
           <span>
-            <span style={{ display: 'block', fontFamily: serif, fontSize: 23, lineHeight: 1.2 }}>Talk to Main Street Muse</span>
+            <span style={{ display: 'block', fontFamily: serif, fontSize: 23, lineHeight: 1.2 }}>Talk to Main & Muse</span>
             <span style={{ display: 'block', color: '#D7E1EE', lineHeight: 1.55, marginTop: 4 }}>
               “Romantic afternoon, under $100, step-free.” Say your time, budget, and mood — get a walkable day plan in seconds, then tweak it.
             </span>
@@ -171,7 +171,7 @@ export default function Welcome() {
           <div style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 18, padding: 24 }}>
             <div style={{ fontFamily: serif, fontSize: 28, color: GREEN }}>Your town next?</div>
             <p style={{ color: '#555', lineHeight: 1.55 }}>
-              Main Street Muse is expanding town by town. Chambers, tourism boards, and shop owners —
+              Main & Muse is expanding town by town. Chambers, tourism boards, and shop owners —
               we’d love to put your main street on the map.
             </p>
             <Link href="/claim" style={{ fontWeight: 800, color: BRICK, textDecoration: 'none' }}>Get in touch →</Link>
@@ -203,7 +203,7 @@ export default function Welcome() {
 
       <footer style={{ background: GREEN, color: '#B9C7D8', padding: '34px 20px', textAlign: 'center' }}>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}><LogoSeal size={72} /></div>
-        <div style={{ fontFamily: serif, fontSize: 22, color: 'white' }}>Main Street Muse</div>
+        <div style={{ fontFamily: serif, fontSize: 22, color: 'white' }}>Main & Muse</div>
         <p style={{ lineHeight: 1.6, maxWidth: 520, margin: '8px auto' }}>
           Small towns, beautifully easy to explore — one guide, many main streets.
         </p>

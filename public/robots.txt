@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+Sitemap: https://mainandmuse.com/sitemap.xml

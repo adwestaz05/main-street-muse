@@ -40,8 +40,8 @@ export async function onRequestPost(context) {
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
       body: JSON.stringify({
         from: env.MAIL_FROM, to: [ownerEmail],
-        subject: 'Your Main Street Muse premium page is live',
-        text: `Welcome to Main Street Muse premium!\n\nYour page: https://main-street-muse.pages.dev/business/${slug}\nEdit it anytime: https://main-street-muse.pages.dev/edit/${slug}\nYour owner edit code: ${code}\n\nKeep the code private — anyone with it can edit your page.`,
+        subject: 'Your Main & Muse premium page is live',
+        text: `Welcome to Main & Muse premium!\n\nYour page: https://mainandmuse.com/business/${slug}\nEdit it anytime: https://mainandmuse.com/edit/${slug}\nYour owner edit code: ${code}\n\nKeep the code private — anyone with it can edit your page.`,
       }),
     });
     emailed = mail.ok;

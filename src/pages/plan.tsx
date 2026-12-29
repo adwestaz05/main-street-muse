@@ -145,7 +145,8 @@ export default function Plan() {
 
   const scoreBase = (b: Biz) => {
     let s = 0;
-    if (b.tier === 'premium') s += 2.5;                       // tier
+    if (b.tier === 'premium_plus') s += 4.5;                  // Plus featured placement
+    else if (b.tier === 'premium') s += 2.5;                  // tier
     if (b.rating) s += (b.rating - 3.5) * 2 + Math.min(1, (b.reviews || 0) / 20); // rating
     if (b.special && b.coupon_enabled !== false) s += 3;      // coupon / special
     if (b.accessible === true) s += 0.5;
@@ -214,7 +215,7 @@ export default function Plan() {
   async function sharePlan() {
     const text = `My ${town.name} Main Street plan:\n` + stops.map((s) =>
       `${fmt(s.start)} ${s.biz.name}${s.biz.special ? ` — ${s.biz.special}` : ''}`).join('\n') +
-      `\nPlanned with Main Street Muse`;
+      `\nPlanned with Main & Muse`;
     try {
       if (navigator.share) await navigator.share({ title: `My ${town.name} day plan`, text });
       else { await navigator.clipboard.writeText(text); setCopied(true); }
@@ -259,7 +260,7 @@ export default function Plan() {
             <LogoMark size={42} />
             <div>
               <label style={{ fontFamily: serif, fontSize: 20, color: NAVY, fontWeight: 700, display: 'block' }}>
-                Talk to Main Street Muse
+                Talk to Main & Muse
               </label>
               <p style={{ color: '#3D4A5C', lineHeight: 1.6, margin: '6px 0 0', fontSize: 15 }}>
                 {heard || `Tell me what sounds good in ${town.name} — your time, your budget, your mood — and I will suggest a day shaped by local history, your interests, and your food choices.`}
@@ -336,7 +337,7 @@ export default function Plan() {
                 <div key={b.slug} style={{ minWidth: 190, maxWidth: 190, display: 'flex', flexDirection: 'column', background: 'white', border: pinned.includes(b.slug) ? `2px solid ${BRASS}` : '1px solid #D5DEE8', borderRadius: 16, overflow: 'hidden' }}>
                   <div style={{ position: 'relative' }}>
                     <img src={b.photoUrl} alt={b.name} style={{ width: '100%', height: 104, objectFit: 'cover', display: 'block' }} />
-                    {b.tier === 'premium' && (
+                    {(b.tier === 'premium' || b.tier === 'premium_plus') && (
                       <span style={{ position: 'absolute', top: 8, left: 8, background: BRASS, color: '#2E3440', fontWeight: 900, fontSize: 11, padding: '3px 9px', borderRadius: 10 }}>★ PREMIUM</span>
                     )}
                   </div>
@@ -389,7 +390,7 @@ export default function Plan() {
                   <div style={{ padding: '12px 14px', flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                       <strong style={{ fontSize: 17, color: NAVY }}>
-                        {s.biz.name}{s.biz.tier === 'premium' ? ' ★' : ''}{s.biz.accessible === true ? ' ♿' : ''}
+                        {s.biz.name}{(s.biz.tier === 'premium' || s.biz.tier === 'premium_plus') ? ' ★' : ''}{s.biz.accessible === true ? ' ♿' : ''}
                       </strong>
                       <span style={{ color: COPPER, fontWeight: 800, whiteSpace: 'nowrap' }}>{fmt(s.start)}–{fmt(s.end)}</span>
                     </div>

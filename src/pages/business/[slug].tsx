@@ -220,7 +220,7 @@ export default function BusinessPage() {
         )}
         {premium && (
           <p style={{ color: '#888', fontSize: 13, textAlign: 'center' }}>
-            Page by Main Street Muse · <Link href={`/edit/${biz.slug}`} style={{ color: '#1B2A4A' }}>Owner? Edit your page</Link>
+            Page by Main & Muse · <Link href={`/edit/${biz.slug}`} style={{ color: '#1B2A4A' }}>Owner? Edit your page</Link>
           </p>
         )}
       </div>

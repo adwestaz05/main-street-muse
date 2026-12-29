@@ -48,7 +48,7 @@ export default function EditBusiness() {
     const fields = { ...form, menu_items: menu.filter((m) => m.name.trim()), photo_url: photoUrl || null };
     const { data, error } = await supabase.rpc('update_business_page', { p_slug: slug, p_token: token.trim(), p_fields: fields });
     setSaving(false);
-    if (error) setMsg('Could not save yet — premium editing may not be activated for this page. Contact Main Street Muse.');
+    if (error) setMsg('Could not save yet — premium editing may not be activated for this page. Contact Main & Muse.');
     else if (data !== true) setMsg('That edit code did not match this page. Check it and try again.');
     else { setMsg('Saved ✓ Your page is updated.'); setPhotoUrl(''); }
   }

@@ -17,7 +17,7 @@ export default function Claim() {
     e.preventDefault(); setSaving(true); setMsg('');
     const { error } = await supabase.from('business_claims').insert({ business_slug: slug, ...form });
     setSaving(false);
-    if (error) setMsg('Online claim is not activated yet — please reach out to Main Street Muse and mention your shop name.');
+    if (error) setMsg('Online claim is not activated yet — please reach out to Main & Muse and mention your shop name.');
     else setMsg('Claim received ✓ We will verify ownership and send your premium page setup + edit code.');
   }
 
@@ -26,7 +26,7 @@ export default function Claim() {
       <Link href={slug ? `/business/${slug}` : '/'} style={{ color: '#1B2A4A', fontSize: 14 }}>← Back</Link>
       <h1 style={{ fontSize: 26 }}>Claim your premium page</h1>
       <p style={{ color: '#555', lineHeight: 1.55 }}>
-        No website? Your Main Street Muse premium page is your mini-website: story, photos, menu/offerings,
+        No website? Your Main & Muse premium page is your mini-website: story, photos, menu/offerings,
         specials, hours, directions — and you edit it yourself with a private code.
         {slug && <> Claiming: <strong>{slug.replace(/-/g, ' ')}</strong></>}
       </p>

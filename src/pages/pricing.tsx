@@ -41,30 +41,30 @@ const TIERS: Tier[] = [
   },
   {
     name: 'Premium Plus', price: '$99.99', per: 'per month', promo: 'First 3 months — then $149.99/mo', featured: true,
-    tagline: 'For anchors of Main Street who want to lead the town.',
-    cta: 'Talk to us', href: '/claim',
+    tagline: 'Founding early access for anchors of Main Street. Live now: featured planner placement + done-for-you help. Launching next: campaign templates + automated reports — founding members get them first, at this price.',
+    cta: 'Join founding Plus', href: '/claim',
     features: [
       'Everything in Premium, plus:',
-      'Featured placement in the day planner & town page',
-      'Featured events on the town calendar',
-      'Seasonal campaign templates you launch in minutes (holidays, festivals, slow Tuesdays)',
-      'Automated monthly foot-traffic & redemption report',
-      'Priority support + up to 2 done-for-you page updates a month',
-      'First access to new towns as we expand',
+      'Live now: featured placement at the top of day-planner recommendations',
+      'Live now: priority support + up to 2 done-for-you page updates a month',
+      'Live now: monthly foot-traffic & redemption report, prepared for you by our team',
+      'Launching next: seasonal campaign templates (holidays, festivals, slow Tuesdays)',
+      'Launching next: automated monthly report + featured events on the town calendar',
+      'Founding price locked while you stay subscribed; first access to new towns',
     ],
   },
 ];
 
 const COMPARE: [string, string, string, string][] = [
   ['Map pin / directory listing', '✓', '✓', '✓'],
-  ['Coupon QR specials', '✓', '✓ + controls', '✓ + campaigns'],
-  ['Day planner inclusion', '✓', '✓', '★ Featured'],
+  ['Coupon QR specials', '✓', '✓ + controls', '✓ + campaigns (launching)'],
+  ['Day planner inclusion', '✓', '✓', '★ Featured (live)'],
   ['Mini-website (story, menu, photos)', '—', '✓', '✓'],
   ['Self-edit from your phone', '—', '✓', '✓ + 2 updates/mo'],
   ['Gold premium marker', '—', '✓', '✓'],
   ['Reviews on your page', '—', '✓', '✓'],
-  ['Redemption reporting', 'Town totals', 'Your counts', 'Monthly report'],
-  ['Featured town-page & events placement', '—', '—', '✓'],
+  ['Redemption reporting', 'Town totals', 'Your counts', 'Monthly report (team-prepared)'],
+  ['Featured events placement', '—', '—', 'Launching next'],
 ];
 
 export default function Pricing() {
@@ -86,7 +86,7 @@ export default function Pricing() {
             Put your business on<br />the Main Street map
           </h1>
           <p style={{ fontSize: 18, lineHeight: 1.65, color: '#555', maxWidth: 680, margin: '0 auto' }}>
-            Visitors already walk your street with a phone in hand. Main Street Muse turns that
+            Visitors already walk your street with a phone in hand. Main & Muse turns that
             phone into a guide to your door — with coupon specials redeemed in-store and counted,
             so you can see the foot traffic it brings.
           </p>
@@ -103,7 +103,7 @@ export default function Pricing() {
             }}>
               {t.featured && (
                 <span style={{ position: 'absolute', top: -15, left: '50%', transform: 'translateX(-50%)', background: GOLD, color: '#2E3440', fontWeight: 900, fontSize: 13, padding: '6px 16px', borderRadius: 18, whiteSpace: 'nowrap' }}>
-                  ★ MOST POPULAR
+                  ★ FOUNDING — EARLY ACCESS
                 </span>
               )}
               <h2 style={{ fontFamily: serif, fontSize: 26, margin: '4px 0 2px', color: t.featured ? 'white' : GREEN }}>{t.name}</h2>
@@ -133,7 +133,7 @@ export default function Pricing() {
           ))}
         </div>
         <p style={{ textAlign: 'center', color: '#5B6B7F', fontSize: 14 }}>
-          Introductory pricing for our first towns. No setup fee. No long-term contract — cancel anytime. Churches and nonprofits list free, always.
+          Introductory pricing for our first towns. No setup fee, no long-term contract. Paid plans renew monthly at the then-current rate after any intro period; cancel anytime before renewal and you keep access through the paid month — no cancellation fee. Churches and nonprofits list free, always.
         </p>
 
         <section style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 22, padding: '26px 22px', marginTop: 26, overflowX: 'auto' }}>
@@ -162,7 +162,7 @@ export default function Pricing() {
 
         <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16, marginTop: 26 }}>
           {[
-            ['🎟️', 'Proof, not promises', 'Every coupon redemption is counted at your counter by QR scan. If Main Street Muse isn’t bringing people in, you’ll know — and so will we.'],
+            ['🎟️', 'Proof, not promises', 'Every coupon redemption is counted at your counter by QR scan. If Main & Muse isn’t bringing people in, you’ll know — and so will we.'],
             ['🔁', 'Refer a neighbor, earn a month', 'Premium members who refer another business earn a free month. Chambers earn a finder’s fee on signups they bring in. Main Street grows together.'],
             ['🏘️', 'Built for small towns', 'History markers, church listings, local services, events, accessibility — the whole town on one map, launching in Galena, Illinois and expanding town by town.'],
           ].map(([icon, title, text]) => (
@@ -176,7 +176,7 @@ export default function Pricing() {
 
         <footer style={{ textAlign: 'center', marginTop: 40 }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}><LogoSeal size={64} dark={false} /></div>
-          <div style={{ fontFamily: serif, fontSize: 24, color: GREEN }}>Main Street Muse</div>
+          <div style={{ fontFamily: serif, fontSize: 24, color: GREEN }}>Main & Muse</div>
           <p style={{ color: '#5B6B7F', lineHeight: 1.6 }}>
             Small towns, beautifully easy to explore.<br />
             <span className="no-print">

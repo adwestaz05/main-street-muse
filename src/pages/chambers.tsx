@@ -22,7 +22,7 @@ export default function Chambers() {
         <p style={{ letterSpacing: 3, fontSize: 12, fontWeight: 800, color: '#FFD9A8', margin: '0 0 8px' }}>FOR CHAMBERS & ECONOMIC DEVELOPMENT</p>
         <h1 style={{ fontFamily: serif, fontSize: 38, lineHeight: 1.15, margin: '0 auto 12px', maxWidth: 640 }}>Your town, beautifully easy to explore.</h1>
         <p style={{ color: '#D7E1EE', lineHeight: 1.65, maxWidth: 600, margin: '0 auto 22px', fontSize: 17 }}>
-          Main Street Muse is a free visitor guide built for small towns — and a measurable foot-traffic engine for the shops on your main street. No cost to your chamber. Ever.
+          Main & Muse is a free visitor guide built for small towns — and a measurable foot-traffic engine for the shops on your main street. No cost to your chamber. Ever.
         </p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
           <Link href="/welcome" style={{ background: BRASS, color: '#2E3440', textDecoration: 'none', padding: '14px 26px', borderRadius: 28, fontWeight: 900 }}>See a live town guide</Link>
@@ -52,7 +52,7 @@ export default function Chambers() {
         <section style={{ textAlign: 'center', padding: '6px 0 36px' }}>
           <h2 style={{ fontFamily: serif, color: NAVY, fontSize: 26, margin: '0 0 8px' }}>Founding towns are onboarding now</h2>
           <p style={{ color: SLATE, lineHeight: 1.65, maxWidth: 560, margin: '0 auto 18px' }}>Galena, Illinois · Fredericksburg, Texas · Cottonwood, Arizona — and room for yours. A person answers, usually our founder.</p>
-          <Link href="/contact" style={{ background: COPPER, color: 'white', textDecoration: 'none', padding: '14px 28px', borderRadius: 28, fontWeight: 900, display: 'inline-block' }}>Bring Main Street Muse to your town</Link>
+          <Link href="/contact" style={{ background: COPPER, color: 'white', textDecoration: 'none', padding: '14px 28px', borderRadius: 28, fontWeight: 900, display: 'inline-block' }}>Bring Main & Muse to your town</Link>
         </section>
       </main>
 

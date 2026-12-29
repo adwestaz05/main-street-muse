@@ -191,7 +191,7 @@ export default function Home() {
               ['showPlaceLabels', true],
               ['showRoadLabels', true],
               ['showPedestrianRoads', true],
-              // Main Street Muse palette (docs/DESIGN.md)
+              // Main & Muse palette (docs/DESIGN.md)
               ['colorBuildings', '#E9DFCE'],
               ['colorLand', '#EEF2F0'],
               ['colorWater', '#9DB8D2'],
@@ -452,7 +452,7 @@ export default function Home() {
     <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.97), rgba(27,42,74,0.94))', padding: '10px 16px 12px', zIndex: 10, borderBottom: '2px solid #C9973F', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 4px 18px rgba(16,26,46,0.4)' }}>
-        <Link href="/welcome" aria-label="Change town / About Main Street Muse" style={{ flexShrink: 0, display: 'block', borderRadius: '50%', overflow: 'hidden', border: '2px solid #C9973F', lineHeight: 0 }}>
+        <Link href="/welcome" aria-label="Change town / About Main & Muse" style={{ flexShrink: 0, display: 'block', borderRadius: '50%', overflow: 'hidden', border: '2px solid #C9973F', lineHeight: 0 }}>
           <LogoMark size={44} />
         </Link>
         <div style={{ minWidth: 0, flex: 1 }}>
@@ -499,7 +499,7 @@ export default function Home() {
       )}
       {showIosInstall && !installed && (
         <div style={{ position: 'absolute', left: 12, right: 12, bottom: 140, zIndex: 11, background: 'white', borderRadius: 14, boxShadow: '0 6px 20px rgba(0,0,0,0.3)', padding: 16, fontSize: 15, lineHeight: 1.55 }}>
-          <strong>📲 Add Main Street Muse to your home screen</strong>
+          <strong>📲 Add Main & Muse to your home screen</strong>
           <p style={{ margin: '6px 0' }}>Tap the <strong>Share</strong> button in Safari, then <strong>“Add to Home Screen.”</strong> It opens full-screen like an app and keeps working on spotty signal.</p>
           <button type="button" onClick={() => setShowIosInstall(false)}
             style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '9px 16px', borderRadius: 20, fontWeight: 700, cursor: 'pointer' }}>Got it</button>
