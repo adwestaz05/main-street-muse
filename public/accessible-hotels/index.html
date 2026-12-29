@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Accessible Hotels with Roll-In Showers — Main Street Muse</title>
+<link rel="canonical" href="https://main-street-muse.pages.dev/accessible-hotels/">
+<meta property="og:title" content="Accessible Hotels with Roll-In Showers — Main Street Muse">
+<meta property="og:description" content="Hotels with true roll-in showers and accessible rooms, labeled by confidence and backed by a source on every row.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://main-street-muse.pages.dev/accessible-hotels/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Accessible Hotels Directory","url":"https://main-street-muse.pages.dev/accessible-hotels/","description":"Hotels with true roll-in showers and accessible rooms, labeled by confidence and backed by a source on every row.","isPartOf":{"@type":"WebSite","name":"Main Street Muse","url":"https://main-street-muse.pages.dev/"}}</script>
+<meta name="description" content="Hotels with true roll-in showers and accessible rooms, labeled by confidence and backed by a source on every row.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1b2a4a; --navy-deep:#12203a; --ink:#26344a; --body:#33475e;
+  --bg:#f2f5f8; --card:#ffffff; --line:#d7e0ea; --silver:#e4ebf2;
+  --brass:#c9973f; --brass-dark:#7a5514; --copper:#a6531f;
+  --good:#1e6b3a; --warn:#8a5a00; --unknown:#5b4a8a;
+  --focus:#8a6420;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.55 "Public Sans",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3,.serif{font-family:"Lora",Georgia,serif;color:var(--navy);line-height:1.15;margin:0}
+a{color:var(--navy);text-underline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;background:var(--navy);color:#fff;z-index:60}
+.skip:focus{width:auto;height:auto;margin:0;padding:12px 16px;overflow:visible;clip:auto;clip-path:none;left:8px;top:8px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+/* Header */
+header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px}
+.mark{width:44px;height:44px;flex:0 0 44px;border-radius:10px;background:var(--navy-deep);display:grid;place-items:center}
+.wordmark{font-family:"Lora",Georgia,serif;font-weight:700;font-size:19px;color:var(--navy);white-space:nowrap}
+.wordmark em{font-style:normal;color:var(--copper)}
+.hactions{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:8px;
+  font:600 15px "Public Sans",sans-serif;text-decoration:none;border:1px solid var(--navy);cursor:pointer;background:#fff;color:var(--navy)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-deep)}
+.btn-gold{background:var(--brass);border-color:var(--brass);color:var(--navy-deep)}
+.btn-gold:hover{background:#b8892f}
+nav.menu{display:none;border-top:1px solid var(--line);background:#fff}
+nav.menu.open{display:block}
+nav.menu .wrap{display:flex;flex-wrap:wrap;gap:4px 8px;padding-top:8px;padding-bottom:12px}
+nav.menu a{display:inline-flex;align-items:center;min-height:44px;padding:8px 10px;font-weight:600;text-decoration:none}
+nav.menu a:hover{text-decoration:underline}
+/* Hero */
+.hero{background:linear-gradient(180deg,var(--navy-deep),var(--navy));color:#e9eff6}
+.hero .wrap{padding-top:44px;padding-bottom:40px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#e8c987;margin:0 0 14px}
+.hero h1{color:#fff;font-size:clamp(30px,5.4vw,46px);max-width:20ch}
+.hero p.lede{max-width:62ch;font-size:17px;color:#dbe5f0;margin:16px 0 0}
+.hero-rule{width:64px;height:3px;background:var(--brass);margin:22px 0 0;border:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px;max-width:760px}
+.stat{border-top:1px solid #41567a;padding-top:10px}
+.stat b{display:block;font-family:"Lora",Georgia,serif;font-size:26px;color:#fff}
+.stat span{font-size:13.5px;color:#c3d2e4}
+/* Sections */
+section{padding:38px 0 6px}
+h2{font-size:clamp(24px,3.6vw,32px);margin-bottom:8px}
+.sub{max-width:68ch;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+/* Finder */
+.finder{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:-26px;position:relative;box-shadow:0 10px 28px rgba(18,32,58,.10)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:13.5px;font-weight:700;color:var(--navy)}
+select,input,textarea{width:100%;min-width:0;max-width:100%;min-height:48px;padding:10px 12px;border:1px solid #9fb2c6;border-radius:8px;
+  font:400 16px "Public Sans",sans-serif;color:var(--ink);background:#fff}
+textarea{min-height:96px;resize:vertical}
+.note{font-size:14px;margin:16px 0 0}
+.countline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 4px}
+.countline p{margin:0;font-weight:700;color:var(--navy)}
+.sortwrap{display:flex;align-items:center;gap:8px}
+.sortwrap label{font-size:13.5px;font-weight:700;color:var(--navy);white-space:nowrap}
+.sortwrap select{min-height:44px;width:auto;max-width:100%}
+/* Rows */
+.rows{list-style:none;margin:0;padding:0}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:12px}
+.row-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.row h3{font-size:20px}
+.place{font-weight:600;color:var(--body);white-space:nowrap}
+.tier{font-weight:700;margin:8px 0 0}
+.tier .sym{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-size:13px;margin-right:7px;vertical-align:-5px}
+.t1{color:var(--good)} .t1 .sym{background:var(--good)}
+.t2{color:var(--warn)} .t2 .sym{background:var(--warn)}
+.t3{color:var(--unknown)} .t3 .sym{background:var(--unknown)}
+.feats{margin:6px 0 0}
+.src{margin:8px 0 0;font-size:14px}
+.src a{font-weight:600;display:inline-flex;align-items:center;min-height:40px;padding:4px 2px}
+.sample-tag{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--copper)}
+.row details{margin-top:10px;border-top:1px solid var(--silver);padding-top:6px}
+.row summary,.more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--navy)}
+.row details p{margin:4px 0 8px;max-width:68ch}
+.empty{background:var(--card);border:1px dashed #9fb2c6;border-radius:12px;padding:22px;margin-top:12px}
+.empty p{margin:0 0 6px}
+.showall{margin:18px auto 0;display:flex}
+.showall[hidden]{display:none}
+/* Tiers */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tiercard{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--brass);border-radius:12px;padding:18px}
+.tiercard h3{font-size:18px;margin-bottom:8px}
+.tiercard p{margin:0;font-size:15px}
+/* Sources + form */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin:6px 0}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+.formmsg{margin:14px 0 0;font-weight:600;color:var(--navy)}
+details.more{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 20px 14px;margin-top:14px}
+details.more p{max-width:72ch}
+/* Closing + footer */
+.closing{background:var(--navy);color:#dbe5f0;margin-top:44px}
+.closing .wrap{padding-top:38px;padding-bottom:42px}
+.closing h2{color:#fff}
+.closing p{max-width:62ch;margin:0 0 20px}
+footer{background:var(--navy-deep);color:#b9c9dc;font-size:14px}
+footer .wrap{padding-top:24px;padding-bottom:30px;display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
+footer a{color:#e8c987}
+@media (max-width:720px){
+  .wrap{padding:0 14px}
+  .hbar{gap:8px}
+  .brand{gap:7px}
+  .mark{width:38px;height:38px;flex-basis:38px}
+  .wordmark{font-size:14.5px}
+  .hactions{gap:7px}
+  .hactions .btn{height:44px;min-height:44px;padding:8px 10px;font-size:13.5px;white-space:nowrap}
+  .btn{padding:10px 12px;font-size:14px}
+  .fields,.two,.formgrid{grid-template-columns:1fr}
+  .tiers{grid-template-columns:1fr}
+  .stats{gap:10px}.stat b{font-size:21px}
+  .place{white-space:normal}
+  .sortwrap{width:100%}.sortwrap select{flex:1}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#finder">Skip to the hotel finder</a>
+
+<header>
+  <div class="wrap hbar">
+    <a class="brand" href="#top" aria-label="Main Street Muse — accessible hotels directory">
+      <span class="mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+          <path d="M6 26V15a9 9 0 0 1 18 0v11" stroke="#c9973f" stroke-width="1.8"/>
+          <path d="M10.5 26v-8a4.5 4.5 0 0 1 9 0v8" stroke="#e8c987" stroke-width="1.5"/>
+          <path d="M15 3.2l.9 1.9 2.1.3-1.5 1.5.35 2.1L15 8l-1.85 1L13.5 6.9 12 5.4l2.1-.3z" fill="#c9973f"/>
+          <path d="M4 26h22" stroke="#c9973f" stroke-width="1.8"/>
+        </svg>
+      </span>
+      <span class="wordmark">Main Street <em>Muse</em></span>
+    </a>
+    <div class="hactions">
+      <a class="btn btn-gold" href="#add-correct">Add a hotel</a>
+      <button class="btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    </div>
+  </div>
+  <nav class="menu" id="menu" aria-label="Page sections">
+    <div class="wrap">
+      <a href="#finder">Find a hotel</a>
+      <a href="#tiers">Confidence tiers</a>
+      <a href="#sources">Where information comes from</a>
+      <a href="#add-correct">Add or correct a listing</a>
+      <a href="/welcome/">Main Street Muse towns</a>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Accessible hotels directory</p>
+      <h1>I can book a room with a true roll-in shower — without guessing.</h1>
+      <p class="lede">“Accessible room” too often means a tub you can’t use. Every hotel here is labeled by what its source actually states — roll-in shower confirmed, shower type not stated, or not yet confirmed — with the source and checked date on the row.</p>
+      <hr class="hero-rule" aria-hidden="true">
+      <div class="stats">
+        <div class="stat"><b id="statHotels">28</b><span>researched hotels listed</span></div>
+        <div class="stat"><b id="statStates">17 + DC</b><span>states + DC seeded so far</span></div>
+        <div class="stat"><b>50 + DC</b><span>every state browsable now</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="finder" aria-labelledby="finder-h" style="padding-top:0">
+      <div class="finder">
+        <h2 id="finder-h">Find a hotel</h2>
+        <p class="sub">Start with your state. Anchor towns Galena, Illinois, Fredericksburg, Texas, and Cottonwood, Arizona are seeded first; coverage grows behind the scenes while you just use it.</p>
+        <div class="fields">
+          <div class="field">
+            <label for="fState">State</label>
+            <select id="fState"></select>
+          </div>
+          <div class="field">
+            <label for="fTown">Town / city</label>
+            <select id="fTown"><option value="">All towns</option></select>
+          </div>
+          <div class="field">
+            <label for="fTier">Confidence</label>
+            <select id="fTier">
+              <option value="">All confidence levels</option>
+              <option value="1">Roll-in shower confirmed</option>
+              <option value="2">Accessible room, shower not stated</option>
+              <option value="3">Not yet confirmed</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fFeature">Feature needed</label>
+            <select id="fFeature">
+              <option value="">Any feature</option>
+              <option value="roll">Roll-in shower</option>
+              <option value="grab">Grab bars</option>
+              <option value="seat">Shower seat</option>
+              <option value="step">Step-free entry / route</option>
+              <option value="parking">Accessible parking</option>
+              <option value="elevator">Elevator</option>
+              <option value="visual">Visual alarms</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="fSearch">Search hotel or town</label>
+            <input id="fSearch" type="search" autocomplete="off" placeholder="e.g. Cottonwood, Hampton, Chicago">
+          </div>
+        </div>
+        <p class="note"><strong>Please still call the hotel before you book</strong> and ask them to hold the exact accessible room type — room assignments change. Features are listed only where the source states them; a missing feature means “not stated,” not “not there.”</p>
+      </div>
+
+      <div class="countline">
+        <p id="count" aria-live="polite"></p>
+        <div class="sortwrap">
+          <label for="fSort">Sort by</label>
+          <select id="fSort">
+            <option value="updated-desc">Recently updated</option>
+            <option value="updated-asc">Oldest updated</option>
+            <option value="added-desc">Newest added</option>
+            <option value="added-asc">Oldest added</option>
+            <option value="name">Name A–Z</option>
+          </select>
+        </div>
+      </div>
+      <ul class="rows" id="rows"></ul>
+      <div id="empty"></div>
+      <button class="btn showall" id="showAll" type="button" hidden></button>
+    </section>
+
+    <section id="tiers" aria-labelledby="tiers-h">
+      <h2 id="tiers-h">Confidence, not guesswork</h2>
+      <p class="sub">Three honest levels. A hotel only earns the top label when a hotel or brand page — or an in-person verified source — states the roll-in shower outright.</p>
+      <div class="tiers">
+        <div class="tiercard">
+          <h3><span aria-hidden="true">✓</span> Roll-in shower confirmed</h3>
+          <p>The source names a roll-in shower or a mobility-accessible room type with one. Still call to hold that exact room type.</p>
+        </div>
+        <div class="tiercard">
+          <h3><span aria-hidden="true">◐</span> Accessible room, shower not stated</h3>
+          <p>Accessible rooms are stated, but the source doesn’t say roll-in or tub. Ask the hotel directly which one you’d get.</p>
+        </div>
+        <div class="tiercard">
+          <h3><span aria-hidden="true">?</span> Not yet confirmed</h3>
+          <p>Some access features are sourced, but the accessible room itself isn’t confirmed in print yet. Treat as a lead, not a promise.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-h">
+      <h2 id="sources-h">Where our information comes from</h2>
+      <p class="sub">Nothing is listed without a backed source. If we can’t back it, it doesn’t go up.</p>
+      <div class="two">
+        <div class="card">
+          <h3 class="serif" style="font-size:19px;margin-bottom:10px">Sources we use</h3>
+          <ul class="plain">
+            <li><strong>Hotel and brand pages</strong> — Marriott, Hilton, Best Western, IHG and hotel accessibility pages stating room types and features.</li>
+            <li><strong>In-person verified sources</strong> — measured accessibility listings, labeled as such on the row.</li>
+            <li><strong>Hotel and guest corrections</strong> — submitted below, checked against a source before anything changes.</li>
+          </ul>
+          <p class="note">Every row shows its source, the date we checked it, and when the listing was added and last updated. Seed listings were all researched and checked Dec 29, 2026 — nothing is backdated.</p>
+        </div>
+        <div class="card">
+          <h3 class="serif" style="font-size:19px;margin-bottom:10px">What we never do</h3>
+          <ul class="plain">
+            <li>Never call a shower “roll-in” because a room is labeled accessible.</li>
+            <li>Never copy a feature from another property in the same chain.</li>
+            <li>Never fill an empty state with invented hotels.</li>
+            <li>Never take payment for a confidence label.</li>
+          </ul>
+          <p class="note">Found something wrong — or stayed somewhere and know the real shower type? Tell us below and we’ll re-check the source.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="add-correct" aria-labelledby="add-h">
+      <h2 id="add-h">Add or correct a hotel</h2>
+      <p class="sub">Hotels and guests: send the property, what’s true about its accessible rooms, and where we can verify it. Corrections and removals use the same form.</p>
+      <form class="card" id="hotelForm" novalidate>
+        <div class="formgrid">
+          <div class="field">
+            <label for="inType">I’m sending</label>
+            <select id="inType">
+              <option>New hotel</option><option>Correction</option><option>Removal request</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inHotel">Hotel name</label>
+            <input id="inHotel" type="text" autocomplete="organization" required>
+          </div>
+          <div class="field">
+            <label for="inTown">Town / city</label>
+            <input id="inTown" type="text" required>
+          </div>
+          <div class="field">
+            <label for="inState">State</label>
+            <select id="inState" required></select>
+          </div>
+          <div class="field full">
+            <label for="inDetail">What’s true about the accessible rooms?</label>
+            <textarea id="inDetail" placeholder="e.g. Two king rooms with roll-in showers, fold-down seat, grab bars. Step-free entrance on Main St." required></textarea>
+          </div>
+          <div class="field full">
+            <label for="inSource">Where can we verify it? (link or phone)</label>
+            <input id="inSource" type="text" placeholder="Hotel accessibility page, room-type page, or front-desk number">
+          </div>
+          <div class="field full">
+            <label for="inEmail">Your email (for follow-up only)</label>
+            <input id="inEmail" type="email" autocomplete="email" required>
+          </div>
+        </div>
+        <p style="margin:18px 0 0"><button class="btn btn-primary" type="submit">Send submission</button></p>
+        <p class="formmsg" id="formMsg" aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
+
+  <div class="closing">
+    <div class="wrap">
+      <h2>Know a hotel that gets it right?</h2>
+      <p>The best listings will come from guests who’ve actually rolled into that shower and hotels proud enough to state it in print. Add one, and the next traveler books with confidence instead of hope.</p>
+      <a class="btn btn-gold" href="#add-correct">Add a hotel</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Main Street Muse · Accessible hotels directory · Listings checked Dec 29, 2026</span>
+    <span><a href="/welcome/">Explore Main Street Muse towns</a></span>
+  </div>
+</footer>
+
+<script>
+var STATES=[["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"]];
+var FEATS={roll:"Roll-in shower",grab:"Grab bars",seat:"Shower seat",step:"Step-free entry / route",parking:"Accessible parking",elevator:"Elevator",visual:"Visual alarms"};
+var TIERS={1:["t1","✓","Roll-in shower confirmed"],2:["t2","◐","Accessible room — shower type not stated"],3:["t3","?","Not yet confirmed"]};
+var D="2026-12-29";
+/* name, town, state, tier, features, source label, source url, note */
+var HOTELS=[
+["SpringHill Suites by Marriott Cottonwood","Cottonwood","AZ",1,["roll","grab","parking","step"],"Marriott room-types page","https://www.marriott.com/en-us/hotels/prccw-springhill-suites-cottonwood/rooms/","Suite, 1 King Bed, Mobility Accessible with Roll-In Shower is a named room type. Van-accessible parking and accessible routes from the public entrance are stated."],
+["Holiday Inn Express & Suites Fredericksburg","Fredericksburg","TX",1,["roll","elevator","parking"],"IHG room types via Hotwire listing","https://vacation.hotwire.com/Fredericksburg-Hotels-Holiday-Inn-Express-Suites-Fredericksburg.h4896206.Hotel-Information","King suite and two-queen rooms are named “Accessible (Mobility Roll-In Shower).” Elevator and wheelchair-accessible parking stated."],
+["Hampton Inn & Suites Fredericksburg","Fredericksburg","TX",2,["parking","step"],"Hilton hotel page","https://www.hilton.com/en/hotels/fbgtxhx-hampton-suites-fredericksburg/","Accessible rooms with mobility features and accessible parking stated; the page does not say roll-in or tub. Ask before booking."],
+["Eagle Ridge Resort & Spa","Galena","IL",2,["elevator","parking","step"],"Hotel listing accessibility summary","https://www.hotwire.com/Galena-Hotels-Eagle-Ridge-Resort-And-Spa.h37505.Hotel-Information","Wheelchair-accessible path of travel, registration desk, parking and elevator stated; shower type in accessible rooms is not stated. Villas vary — ask for a main-inn accessible room."],
+["Country Inn & Suites by Radisson, Galena","Galena","IL",3,["parking","elevator","visual","step"],"Hotel listing accessibility summary","https://www.super.com/travel/hotels/country-inn-suites-by-radisson-galena-il-galena/vlnrPNal?lv_city=Bellevue&lv_region_id=21970","Wheelchair-accessible parking, elevator, visual alarms and a stair-free path to the entrance are stated, but the accessible room and shower type are not confirmed in print yet. Call first."],
+["Residence Inn by Marriott Phoenix Airport","Phoenix","AZ",1,["roll","grab","parking"],"Marriott hotel page","https://www.marriott.com/en-us/hotels/phxra-residence-inn-phoenix-airport/","Guest-room accessibility list states roll-in shower and grab rails; van-accessible on-site parking stated."],
+["Hilton Garden Inn Chicago Downtown South Loop","Chicago","IL",1,["roll","grab","elevator","visual","step"],"Hilton hotel page","https://www.hilton.com/en/hotels/chidlgi-hilton-garden-inn-chicago-downtown-south-loop/","Hilton states accessible rooms with grab bars, roll-in showers, visual alarms, accessible elevators and an accessible public entrance."],
+["Hampton Inn Chicago-O’Hare International Airport","Schiller Park","IL",1,["roll","grab","seat","parking","step"],"Hilton hotel page","https://www.hilton.com/en/hotels/chiaphx-hampton-chicago-ohare-international-airport/","Grab bars, roll-in showers and portable shower chairs stated, with accessible parking and entrance."],
+["Best Western Plus Hawthorne Terrace Hotel","Chicago","IL",1,["roll","grab","seat"],"Best Western amenities page","https://www.bestwestern.com/en-us/book/hotel/chicago/best-western-plus-hawthorne-terrace-hotel/14151/amenities","Accessible rooms with roll-in shower, securely fastened folding seat and horizontal grab bars stated in detail."],
+["Best Western Plus Centralia Hotel & Suites","Centralia","IL",1,["roll","grab","seat"],"Best Western rooms page","https://www.bestwestern.com/en-us/book/hotel-rooms/centralia/best-western-plus-centralia-hotel-suites/14215","“Accessible – 2 Queen” room is listed as roll-in shower, mobility accessible; folding seat and grab bars stated."],
+["Courtyard by Marriott Denver Cherry Creek","Denver","CO",1,["roll","grab"],"Marriott hotel page","https://www.marriott.com/en-us/hotels/dench-courtyard-denver-cherry-creek/overview/","Guest-room accessibility list states roll-in shower and non-slip grab rails."],
+["Residence Inn by Marriott Denver Central Park","Denver","CO",1,["roll","grab","step"],"Marriott hotel page","https://www.marriott.com/en-us/hotels/denre-residence-inn-denver-central-park/overview/","Roll-in shower, grab rails and accessible routes from the public entrance stated."],
+["Hilton Nashville Downtown","Nashville","TN",1,["roll","grab","visual","step"],"Hilton hotel page","https://www.hilton.com/en/hotels/bnanshf-hilton-nashville-downtown/","Accessible rooms with grab bars, roll-in showers, visual and audible alarms, and accessible routes from the public entrance stated."],
+["Courtyard by Marriott Seattle Downtown / Lake Union","Seattle","WA",1,["roll","grab"],"Marriott hotel page","https://www.marriott.com/en-us/hotels/seacd-courtyard-seattle-downtown-lake-union/overview/","Guest-room accessibility list states roll-in shower and non-slip grab rails."],
+["Homewood Suites by Hilton Orlando Theme Parks","Orlando","FL",1,["roll","grab","elevator","parking","visual","step"],"Hilton hotel page","https://www.hilton.com/en/hotels/orlwwhw-homewood-suites-orlando-theme-parks/","Accessible routes, elevators and parking, plus grab bars, roll-in showers and visual alarms stated."],
+["Courtyard by Marriott San Diego Downtown Little Italy","San Diego","CA",1,["roll","grab","step"],"Marriott hotel page","https://www.marriott.com/en-us/hotels/sandy-courtyard-san-diego-downtown-little-italy/overview/","Roll-in shower, grab rails and accessible routes from the public entrance stated."],
+["Best Western Plus Pavilions","Anaheim","CA",1,["roll","grab","seat"],"Hotel room page","https://pavilionshotel.com/room/two-doubles-mobility-accessible/","Mobility-accessible room page states roll-in shower with folding seat and grab bars, free of curbs or lips at the entrance."],
+["Conrad New York Downtown","New York","NY",1,["roll","grab","seat"],"Wheel the World verified measurements","https://blog.wheeltheworld.com/accessible-hotels-new-york-city/","In-person verified: flat-entrance roll-in shower with grab bars throughout and a fixed shower seat; 33-inch door, 27-inch bed height."],
+["Atlanta Marriott Marquis","Atlanta","GA",1,["roll","grab","step"],"Marriott hotel page","https://www.marriott.com/en-us/hotels/atlmq-atlanta-marriott-marquis/overview/","Roll-in shower, grab rails and accessible routes from the public entrance stated."],
+["Courtyard by Marriott Charlotte Arrowood","Charlotte","NC",1,["roll","grab"],"Marriott hotel page","https://www.marriott.com/en-us/hotels/cltaw-courtyard-charlotte-arrowood/overview/","Guest-room accessibility list states roll-in shower and non-slip grab rails."],
+["Fairfield by Marriott Inn & Suites Las Vegas North","North Las Vegas","NV",1,["roll","grab","parking","step"],"Marriott hotel page","https://www.marriott.com/en-gb/hotels/lasfn-fairfield-inn-and-suites-las-vegas-north/overview/","“Mobility Accessible with Roll-In Shower” room types named; accessible on-site parking and accessible main entrance stated."],
+["Canopy by Hilton Boston Downtown","Boston","MA",1,["roll","visual"],"Hotel accessibility page","https://www.canopybostondowntown.com/accessibility","Hotel’s own accessibility page states roll-in shower guest rooms and visual strobe fire and smoke detectors."],
+["Hampton Inn Amesbury","Amesbury","MA",1,["roll","grab","parking","step","visual"],"Hilton hotel page","https://www.hilton.com/en/hotels/boselhx-hampton-amesbury/","Accessible parking and entrance, grab bars, roll-in showers and visual alarms stated."],
+["Moxy Minneapolis Uptown","Minneapolis","MN",1,["roll","grab","step"],"Marriott hotel page","https://www.marriott.com/en-us/hotels/mspox-moxy-minneapolis-uptown/overview/","“Mobility Accessible with Roll-In Shower” room types named; grab rails and accessible routes stated."],
+["Salt Lake City Marriott University Park","Salt Lake City","UT",1,["roll","grab"],"Marriott hotel page","https://www.marriott.com/en-us/hotels/slcup-salt-lake-city-marriott-university-park/overview/","Guest-room accessibility list states roll-in shower and non-slip grab rails."],
+["Hilton Garden Inn Washington DC Downtown","Washington","DC",1,["roll","grab","elevator","visual","step"],"Hilton hotel page","https://www.hilton.com/en/hotels/dcachgi-hilton-garden-inn-washington-dc-downtown/","Accessible elevators, public entrance and routes, plus grab bars, roll-in showers and visual alarms stated."],
+["DoubleTree by Hilton Washington DC Silver Spring","Silver Spring","MD",1,["roll","grab","elevator","parking","visual","step"],"Hilton hotel page","https://www.hilton.com/en/hotels/dcagsdt-doubletree-washington-dc-silver-spring/","Accessible elevators, parking including van-accessible, grab bars, roll-in showers and visual alarms stated."],
+["Hampton Inn & Suites Fredericksburg South","Fredericksburg","VA",1,["roll","elevator","parking"],"Hotel listing room types","https://www.hotwire.com/Fredericksburg-Hotels-Hampton-Inn-Suites-Fredericksburg-South.h1273405.Hotel-Information","“Mobility Accessible (Roll-In Shower)” room type named; elevator and wheelchair-accessible and van parking stated."],
+].map(function(h,i){return{name:h[0],town:h[1],state:h[2],tier:h[3],feats:h[4],srcLabel:h[5],srcUrl:h[6],note:h[7],added:D,updated:D,checked:D,sample:false,idx:i};});
+
+var $=function(id){return document.getElementById(id)};
+var stateName={}; STATES.forEach(function(s){stateName[s[0]]=s[1]});
+var real=HOTELS.filter(function(h){return !h.sample});
+$("statHotels").textContent=real.length;
+$("statStates").textContent=(new Set(real.map(function(h){return h.state}).filter(function(s){return s!=="DC"})).size)+" + DC";
+
+function fillStates(sel,allLabel){
+  sel.innerHTML="";
+  if(allLabel){var o=document.createElement("option");o.value="";o.textContent=allLabel;sel.appendChild(o);}
+  STATES.forEach(function(s){
+    var n=real.filter(function(h){return h.state===s[0]}).length;
+    var o=document.createElement("option");o.value=s[0];
+    o.textContent=s[1]+(sel.id==="fState"?" ("+n+")":"");
+    sel.appendChild(o);
+  });
+}
+fillStates($("fState"),"All states (50 + DC)");
+fillStates($("inState"),"Choose a state");
+
+var showAll=false;
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fmtDate(d){return new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}
+
+function fillTowns(){
+  var st=$("fState").value, cur=$("fTown").value;
+  var towns=[...new Set(HOTELS.filter(function(h){return !st||h.state===st}).map(function(h){return h.town}))].sort();
+  $("fTown").innerHTML='<option value="">All towns</option>'+towns.map(function(t){return '<option'+(t===cur?" selected":"")+'>'+esc(t)+"</option>"}).join("");
+  if(towns.indexOf(cur)<0)$("fTown").value="";
+}
+function filtered(){
+  var st=$("fState").value,tw=$("fTown").value,ti=$("fTier").value,fe=$("fFeature").value,q=$("fSearch").value.trim().toLowerCase();
+  var list=HOTELS.filter(function(h){
+    return (!st||h.state===st)&&(!tw||h.town===tw)&&(!ti||h.tier==ti)&&(!fe||h.feats.indexOf(fe)>=0)&&
+      (!q||(h.name+" "+h.town+" "+stateName[h.state]).toLowerCase().indexOf(q)>=0);
+  });
+  var sort=$("fSort").value;
+  list.sort(function(a,b){
+    var r=0;
+    if(sort==="name")r=a.name.localeCompare(b.name);
+    else if(sort==="updated-desc")r=b.updated.localeCompare(a.updated);
+    else if(sort==="updated-asc")r=a.updated.localeCompare(b.updated);
+    else if(sort==="added-desc")r=b.added.localeCompare(a.added);
+    else if(sort==="added-asc")r=a.added.localeCompare(b.added);
+    return r||a.name.localeCompare(b.name);
+  });
+  return list;
+}
+function render(){
+  fillTowns();
+  var list=filtered(), st=$("fState").value;
+  var realCount=list.filter(function(h){return !h.sample}).length;
+  $("count").textContent=list.length===0?"No hotels match yet":
+    realCount+" researched hotel"+(realCount===1?"":"s")+(st?" in "+stateName[st]:" nationwide");
+  var shown=showAll?list:list.slice(0,5);
+  $("rows").innerHTML=shown.map(function(h){
+    var t=TIERS[h.tier];
+    var feats=h.feats.map(function(f){return FEATS[f]}).join(" · ");
+    var src=h.srcUrl?'<a href="'+esc(h.srcUrl)+'" target="_blank" rel="noopener">Source: '+esc(h.srcLabel)+' ↗</a>':esc(h.srcLabel);
+    return '<li class="row"><div class="row-top"><h3>'+esc(h.name)+'</h3><span class="place">'+esc(h.town)+", "+h.state+"</span></div>"+
+
+      '<p class="tier '+t[0]+'"><span class="sym" aria-hidden="true">'+t[1]+"</span>"+t[2]+"</p>"+
+      '<p class="feats"><strong>Stated features:</strong> '+esc(feats)+"</p>"+
+      '<p class="src">'+src+" · Checked "+fmtDate(h.checked)+" · Added "+fmtDate(h.added)+" · Updated "+fmtDate(h.updated)+
++"</p>"+
+      "<details><summary>What to ask when you call</summary><p>"+esc(h.note)+"</p><p>Ask: “Can you hold the exact accessible room type with "+
+      (h.tier===1?"the roll-in shower":"an accessible bathroom — and is it a roll-in shower or a tub?")+
+      "” Confirm bed height, shower seat, and step-free route from parking to the room.</p></details></li>";
+  }).join("");
+  $("empty").innerHTML=list.length===0?
+    '<div class="empty"><p><strong>No researched hotels here yet'+(st?" in "+esc(stateName[st]):"")+'.</strong></p>'+
+    "<p>Every state is browsable from day one; listings appear only when a source backs them. Know a hotel here with a true roll-in shower?</p>"+
+    '<p><a href="#add-correct">Add it below</a> — with a source we can check.</p></div>':"";
+  var btn=$("showAll");
+  if(list.length>5){btn.hidden=false;btn.textContent=showAll?"Show top 5 only":"Show all "+list.length+" hotels";}
+  else btn.hidden=true;
+}
+["fState","fTown","fTier","fFeature","fSort"].forEach(function(id){$(id).addEventListener("change",function(){showAll=false;render()})});
+$("fSearch").addEventListener("input",function(){showAll=false;render()});
+$("showAll").addEventListener("click",function(){showAll=!showAll;render()});
+render();
+
+$("menuBtn").addEventListener("click",function(){
+  var m=$("menu"),open=m.classList.toggle("open");
+  this.setAttribute("aria-expanded",open?"true":"false");
+});
+$("menu").addEventListener("click",function(e){
+  if(e.target.tagName==="A"){$("menu").classList.remove("open");$("menuBtn").setAttribute("aria-expanded","false");}
+});
+
+$("hotelForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var hotel=$("inHotel").value.trim(),town=$("inTown").value.trim(),st=$("inState").value,
+      detail=$("inDetail").value.trim(),email=$("inEmail").value.trim();
+  if(!hotel||!town||!st||!detail||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+    $("formMsg").textContent="Please complete hotel, town, state, details, and a valid email — then try again.";
+    return;
+  }
+  var summary="source=accessible-hotels | "+$("inType").value+": "+hotel+", "+town+", "+st+" — "+detail+
+    ($("inSource").value.trim()?" Verify: "+$("inSource").value.trim():"");
+  var btn=e.target.querySelector("button[type=submit]");btn.disabled=true;
+  $("formMsg").textContent="Sending…";
+  fetch("https://emaiclyptntlpgdpolzu.supabase.co/rest/v1/business_claims",{method:"POST",headers:{"apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVtYWljbHlwdG50bHBnZHBvbHp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTE4MDEsImV4cCI6MjExMzcyNzgwMX0.ULHAAguTJwfqgDzO_5Z3bivTu6Yp0FnS4blrGmAF4vc","Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVtYWljbHlwdG50bHBnZHBvbHp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTE4MDEsImV4cCI6MjExMzcyNzgwMX0.ULHAAguTJwfqgDzO_5Z3bivTu6Yp0FnS4blrGmAF4vc","Content-Type":"application/json","Prefer":"return=minimal"},
+    body:JSON.stringify({business_slug:"accessible-hotels",name:hotel,email:email,phone:"",message:summary})})
+  .then(function(r){if(!r.ok)throw new Error(r.status);
+    $("formMsg").textContent="Received ✓ Thank you — we’ll check the source before anything changes.";
+    e.target.reset();})
+  .catch(function(){$("formMsg").textContent="That didn’t send. Please use the contact form at main-street-muse.pages.dev/contact and mention the hotel name.";})
+  .finally(function(){btn.disabled=false;});
+});
+</script>
+</body>
+</html>

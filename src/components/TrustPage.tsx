@@ -19,7 +19,7 @@ export default function TrustPage({ title, intro, children }: { title: string; i
         <p style={{ margin: '0 0 8px' }}>
           <Link href="/welcome" style={{ color: '#FFD9A8' }}>Home</Link> · <Link href="/about" style={{ color: '#FFD9A8' }}>About</Link> ·{' '}
           <Link href="/pricing" style={{ color: '#FFD9A8' }}>Pricing</Link> · <Link href="/contact" style={{ color: '#FFD9A8' }}>Contact</Link> ·{' '}
-          <Link href="/privacy" style={{ color: '#FFD9A8' }}>Privacy</Link> · <Link href="/terms" style={{ color: '#FFD9A8' }}>Terms</Link>
+          <Link href="/privacy" style={{ color: '#FFD9A8' }}>Privacy</Link> · <Link href="/accessible-hotels" style={{ color: '#FFD9A8' }}>Accessible hotels</Link> · <Link href="/terms" style={{ color: '#FFD9A8' }}>Terms</Link>
         </p>
         <p style={{ margin: 0 }}>Main Street Muse — small towns, beautifully easy to explore.</p>
       </footer>
