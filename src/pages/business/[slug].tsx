@@ -36,7 +36,7 @@ export default function BusinessPage() {
       const { data: rows } = await supabase.from('business_photos').select('url,is_primary').eq('business_id', data.id);
       const urls = (rows || []).filter((r: any) => /^https:\/\//.test(r.url || ''))
         .sort((a: any, b: any) => Number(b.is_primary) - Number(a.is_primary)).map((r: any) => r.url);
-      setPhotos(urls);
+      setPhotos(urls.slice(0, 6));
       const { data: revs } = await supabase.from('business_reviews').select('name,stars,text,created_at')
         .eq('business_id', data.id).eq('approved', true).order('created_at', { ascending: false }).limit(20);
       setReviews(revs || []);
@@ -177,7 +177,7 @@ export default function BusinessPage() {
 
         {premium && photos.length > 1 && (
           <div style={card}>
-            <h2 style={{ marginTop: 0, fontSize: 20 }}>Photos</h2>
+            <h2 style={{ marginTop: 0, fontSize: 20, fontFamily: theme.headlineFont, color: theme.primary, textAlign: theme.align }}>Photos</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: 8 }}>
               {photos.map((u) => <img key={u} src={u} alt={biz.name} style={{ width: '100%', height: 140, objectFit: 'cover', borderRadius: 10 }} />)}
             </div>

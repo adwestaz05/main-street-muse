@@ -28,7 +28,7 @@ const TIERS: Tier[] = [
     cta: 'See an example page', href: '/example',
     features: [
       'Everything in Free, plus:',
-      'Choose from 5 premium page designs — your colors, your photos, your story',
+      'Choose from 6 premium page designs — your colors, your photos, your story',
       'No two shops in the same category in your town share a design — yours stays yours',
       'Full mini-website: story, photo gallery, menu or services & prices',
       'Gold ★ premium marker that stands out on the map',

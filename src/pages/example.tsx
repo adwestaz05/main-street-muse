@@ -29,6 +29,9 @@ const GALLERY = [
   'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=800',
   'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800',
   'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=800',
+  'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800',
+  'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800',
+  'https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=800',
 ];
 export default function Example() {
   const [themeId, setThemeId] = useState('arch');
@@ -60,7 +63,7 @@ export default function Example() {
         </div>
 
         <section aria-label="Design customizer" style={{ ...card, borderTop: `4px solid ${theme.accent}` }}>
-          <h2 style={{ margin: '0 0 4px', fontFamily: theme.headlineFont, color: theme.primary }}>Make it yours — try the 5 designs</h2>
+          <h2 style={{ margin: '0 0 4px', fontFamily: theme.headlineFont, color: theme.primary }}>Make it yours — try the 6 designs</h2>
           <p style={{ color: theme.muted, lineHeight: 1.6, margin: '0 0 14px', fontSize: 14 }}>
             Premium shops pick a design, an accent color, and a headline style. No two same-category shops in a town share a design.
           </p>
@@ -94,7 +97,7 @@ export default function Example() {
         </section>
 
         <div style={card}>
-          <h2 style={{ marginTop: 0, fontFamily: theme.headlineFont, color: theme.primary }}>About us</h2>
+          <h2 style={{ marginTop: 0, fontFamily: theme.headlineFont, color: theme.primary, textAlign: theme.align, borderBottom: theme.heroStyle === 'masthead' ? `3px double ${theme.accent}` : 'none', paddingBottom: theme.heroStyle === 'masthead' ? 8 : 0 }}>About us</h2>
           <p style={{ lineHeight: 1.65, color: '#3d3d3d' }}>
             The Copper Kettle has been pouring coffee on Main Street since 1998, when June and Walter Hartley
             turned a former hardware store into the café they always wished Galena had. Everything is still made
