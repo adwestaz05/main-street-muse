@@ -286,9 +286,8 @@ export default function Home() {
             <button type="button" data-route data-lat="${biz.lat}" data-lng="${biz.lng}" data-label="${escapeHtml(biz.name)}"
               style="display:block;width:100%;margin-top:12px;background:#1B2A4A;color:white;border:none;padding:12px 14px;border-radius:24px;font-size:14px;font-weight:800;cursor:pointer">Walking directions</button>
             <div style="margin-top:10px;text-align:center">
-              ${isPremium
-                ? `<a href="/business/${encodeURIComponent(biz.slug)}" style="display:block;background:#C0682F;color:white;text-decoration:none;padding:12px 14px;border-radius:24px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(192,104,47,0.4)">★ View premium page</a>`
-                : `<a href="/example" style="display:block;background:#C0682F;color:white;text-decoration:none;padding:12px 14px;border-radius:24px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(192,104,47,0.4)">Own this shop? See premium pages</a>`}
+              <a href="/business/${encodeURIComponent(biz.slug)}" style="display:block;background:#C0682F;color:white;text-decoration:none;padding:12px 14px;border-radius:24px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(192,104,47,0.4)">${isPremium ? '★ View details' : 'View details'}</a>
+              ${isPremium ? '' : `<a href="/example" style="display:block;margin-top:8px;color:#5B6B7F;text-decoration:underline;font-size:12px">Own this shop? See premium pages</a>`}
             </div>
           </div>
         </div>
