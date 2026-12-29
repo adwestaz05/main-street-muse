@@ -19,6 +19,15 @@ export const TRADES: { category: string; icon: string }[] = [
   { category: 'Photography', icon: '📷' },
   { category: 'Wedding / Events', icon: '💍' },
   { category: 'Fitness / Yoga', icon: '🧘' },
+  { category: 'Property Management', icon: '🔑' },
+  { category: 'Mortgage / Lending', icon: '🏦' },
+  { category: 'Attorney / Legal', icon: '⚖️' },
+  { category: 'Accountant / Tax', icon: '🧾' },
+  { category: 'Dentist / Health', icon: '🩺' },
+  { category: 'Veterinarian', icon: '🐴' },
+  { category: 'Childcare', icon: '🧸' },
+  { category: 'Lessons / Tutoring', icon: '🎻' },
+  { category: 'Florist / Gifts', icon: '💐' },
   { category: 'Other Services', icon: '🧰' },
 ];
 export const TRADE_CATEGORIES = TRADES.map((t) => t.category);

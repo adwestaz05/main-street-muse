@@ -23,12 +23,12 @@ type Stop = { biz: Biz; start: number; end: number; walkMin: number };
 const NAVY = '#1B2A4A', DEEP = '#101A2E', COPPER = '#C0682F', BRASS = '#C9973F', SILVER = '#E4EBF2';
 const serif = "Georgia, 'Times New Roman', serif";
 const INTERESTS: { key: string; label: string; cats: string[] }[] = [
-  { key: 'food', label: 'Food', cats: ['Restaurant'] },
-  { key: 'coffee', label: 'Coffee', cats: ['Cafe'] },
-  { key: 'shopping', label: 'Shopping', cats: ['Shopping'] },
-  { key: 'wine', label: 'Wine & drinks', cats: ['Winery', 'Bar'] },
-  { key: 'relax', label: 'Relax & spa', cats: ['Spa / Wellness'] },
-  { key: 'tours', label: 'Tours & fun', cats: ['Tours & Experiences', 'Arts & Entertainment'] },
+  { key: 'food', label: 'Food', cats: ['Restaurant', 'Farmers Market'] },
+  { key: 'coffee', label: 'Coffee', cats: ['Cafe', 'Bakery / Dessert', 'Ice Cream / Sweets'] },
+  { key: 'shopping', label: 'Shopping', cats: ['Shopping', 'Antiques', 'Boutique / Clothing', 'Bookstore', 'Gallery / Art', 'Grocery / Market', 'Garden / Nursery'] },
+  { key: 'wine', label: 'Wine & drinks', cats: ['Winery', 'Bar', 'Brewery / Distillery'] },
+  { key: 'relax', label: 'Relax & spa', cats: ['Spa / Wellness', 'Salon / Barber', 'Fitness / Yoga'] },
+  { key: 'tours', label: 'Tours & fun', cats: ['Tours & Experiences', 'Ghost Tours', 'Arts & Entertainment', 'Theatre / Plays', 'Cinema', 'Museum', 'Live Music', 'Rentals (bikes, kayaks)'] },
 ];
 const DUR: Record<string, number> = { Cafe: 35, Shopping: 40, Winery: 60, Restaurant: 70, Bar: 60, 'Spa / Wellness': 75, 'Tours & Experiences': 90, 'Arts & Entertainment': 60, 'Bakery / Dessert': 25 };
 const EST: Record<string, number> = { Cafe: 12, Shopping: 35, Winery: 25, Restaurant: 32, Bar: 20, 'Spa / Wellness': 65, 'Tours & Experiences': 30, 'Arts & Entertainment': 20, 'Bakery / Dessert': 10 };
