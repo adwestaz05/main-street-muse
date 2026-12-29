@@ -66,13 +66,13 @@ export default function Redeem() {
           <div style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, marginTop: 18, textAlign: 'center' }}>
             <div style={{ background: b.bg, color: 'white', borderRadius: 12, padding: '12px 14px', fontWeight: 700, lineHeight: 1.4 }}>{b.text}</div>
             {coupon.business && <h2 style={{ margin: '16px 0 4px', fontSize: 24 }}>{coupon.business}</h2>}
-            {coupon.special && <p style={{ color: '#C0682F', fontSize: 18, fontWeight: 600, margin: '4px 0' }}>{coupon.special}</p>}
+            {coupon.special && <p style={{ color: '#9A4E20', fontSize: 18, fontWeight: 600, margin: '4px 0' }}>{coupon.special}</p>}
             {coupon.status === 'valid' && <p style={{ color: '#666', fontSize: 14 }}>Expires {fmt(coupon.expires_at)}</p>}
             {(coupon.status === 'redeemed' || coupon.status === 'redeemed_now') && coupon.redeemed_at &&
               <p style={{ color: '#666', fontSize: 14 }}>Redeemed {fmt(coupon.redeemed_at)}</p>}
             {coupon.status === 'valid' && (
               <button type="button" disabled={busy} onClick={redeem}
-                style={{ background: '#C0682F', color: 'white', border: 'none', padding: '15px 30px', borderRadius: 28, fontSize: 17, fontWeight: 800, cursor: 'pointer', marginTop: 10 }}>
+                style={{ background: '#9A4E20', color: 'white', border: 'none', padding: '15px 30px', borderRadius: 28, fontSize: 17, fontWeight: 800, cursor: 'pointer', marginTop: 10 }}>
                 {busy ? 'Redeeming…' : 'Redeem now'}
               </button>
             )}

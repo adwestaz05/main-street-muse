@@ -44,7 +44,7 @@ export default function CouponGuide() {
           <h2 style={h2}>Good to know</h2>
           <p style={p}>• One active special at a time keeps it simple. Change the line anytime; new codes use the new special.</p>
           <p style={p}>• Turn the coupon off with one switch whenever you like — holidays, busy weekends, anytime.</p>
-          <p style={p}>• Stuck? A person answers. <Link href="/contact" style={{ color: '#C0682F', fontWeight: 700 }}>Contact us</Link> and we will walk you through it.</p>
+          <p style={p}>• Stuck? A person answers. <Link href="/contact" style={{ color: '#9A4E20', fontWeight: 700 }}>Contact us</Link> and we will walk you through it.</p>
         </section>
       </div>
     </div>

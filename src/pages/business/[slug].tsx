@@ -123,7 +123,7 @@ export default function BusinessPage() {
             <strong>Today’s special:</strong> {biz.special}
             {!coupon && biz.coupon_enabled !== false && (
               <div style={{ marginTop: 10 }}>
-                <button type="button" onClick={getCoupon} style={{ ...btn, background: theme.accent }}>
+                <button type="button" onClick={getCoupon} style={{ ...btn, background: theme.accent, color: theme.dark && !biz.accent_color ? '#241A33' : 'white' }}>
                   🎟️ Get my coupon code
                 </button>
                 <p style={{ fontSize: 13, color: '#3D4A5C', margin: '8px 0 0', lineHeight: 1.5 }}>Tap to get your one-time QR code — show it at the counter, staff scans or types it. No account, no app.</p>
@@ -163,7 +163,7 @@ export default function BusinessPage() {
             <h2 style={{ marginTop: 0, fontSize: 20 }}>{['Restaurant', 'Cafe', 'Winery'].includes(biz.category) ? 'Menu' : isService(biz) ? 'Services' : 'Offerings'}</h2>
             {sections.map((sec: string) => (
               <div key={sec}>
-                <h3 style={{ color: '#C0682F', marginBottom: 4 }}>{sec}</h3>
+                <h3 style={{ color: '#9A4E20', marginBottom: 4 }}>{sec}</h3>
                 {menu.filter((m: any) => (m.section || 'Menu') === sec).map((m: any, i: number) => (
                   <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '8px 0', borderTop: '1px solid #E8EEF4' }}>
                     <div><strong>{m.name}</strong>{m.description && <div style={{ color: '#666', fontSize: 14 }}>{m.description}</div>}</div>

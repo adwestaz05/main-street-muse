@@ -5,7 +5,7 @@ import { townFromUrl } from '../lib/towns';
 import { LogoLockup } from '../components/Logo';
 import { TownSelect } from '../components/TownSelect';
 
-const GREEN = '#1B2A4A', BRICK = '#C0682F', GOLD = '#C9973F';
+const GREEN = '#1B2A4A', BRICK = '#9A4E20', GOLD = '#C9973F';
 const serif = "Georgia, 'Times New Roman', serif";
 
 export default function Chamber() {

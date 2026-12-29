@@ -80,7 +80,7 @@ export default function Services() {
               {p.hours ? ` · ${p.hours}` : ''}
             </div>
             {p.description && <p style={{ color: '#444', lineHeight: 1.55, margin: '8px 0' }}>{p.description}</p>}
-            {p.special && <div style={{ color: '#C0682F', fontWeight: 600, margin: '6px 0' }}>🎟️ {p.special}</div>}
+            {p.special && <div style={{ color: '#9A4E20', fontWeight: 600, margin: '6px 0' }}>🎟️ {p.special}</div>}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
               {p.phone && (
                 <>
@@ -95,7 +95,7 @@ export default function Services() {
                 </>
               )}
               <Link href={`/business/${p.slug}`}
-                style={{ background: '#E4EBF2', color: '#C0682F', textDecoration: 'none', padding: '10px 18px', borderRadius: 24, fontWeight: 700 }}>
+                style={{ background: '#E4EBF2', color: '#9A4E20', textDecoration: 'none', padding: '10px 18px', borderRadius: 24, fontWeight: 700 }}>
                 {p.tier === 'premium' ? '★ View page' : 'Details'}
               </Link>
             </div>
@@ -104,7 +104,7 @@ export default function Services() {
 
         {!loading && providers.length > 0 && (
           <p style={{ textAlign: 'center', color: '#555' }}>
-            Run a local service? <Link href="/add" style={{ color: '#C0682F', fontWeight: 700 }}>Get listed free →</Link>
+            Run a local service? <Link href="/add" style={{ color: '#9A4E20', fontWeight: 700 }}>Get listed free →</Link>
           </p>
         )}
       </div>

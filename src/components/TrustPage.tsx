@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { LogoSeal } from './Logo';
 
-const NAVY = '#1B2A4A', COPPER = '#C0682F', GOLD = '#C9973F';
+const NAVY = '#1B2A4A', COPPER = '#9A4E20', GOLD = '#C9973F';
 const serif = "Georgia, 'Times New Roman', serif";
 
 export default function TrustPage({ title, intro, children }: { title: string; intro: string; children: React.ReactNode }) {
@@ -19,7 +19,7 @@ export default function TrustPage({ title, intro, children }: { title: string; i
         <p style={{ margin: '0 0 8px' }}>
           <Link href="/welcome" style={{ color: '#FFD9A8' }}>Home</Link> · <Link href="/about" style={{ color: '#FFD9A8' }}>About</Link> ·{' '}
           <Link href="/pricing" style={{ color: '#FFD9A8' }}>Pricing</Link> · <Link href="/contact" style={{ color: '#FFD9A8' }}>Contact</Link> ·{' '}
-          <Link href="/privacy" style={{ color: '#FFD9A8' }}>Privacy</Link> · <Link href="/accessible-hotels" style={{ color: '#FFD9A8' }}>Accessible hotels</Link> · <Link href="/terms" style={{ color: '#FFD9A8' }}>Terms</Link>
+          <Link href="/privacy" style={{ color: '#FFD9A8' }}>Privacy</Link> · <Link href="/terms" style={{ color: '#FFD9A8' }}>Terms</Link>
         </p>
         <p style={{ margin: 0 }}>Main Street Muse — small towns, beautifully easy to explore.</p>
       </footer>

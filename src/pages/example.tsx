@@ -59,7 +59,7 @@ export default function Example() {
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
           <a href="tel:+18155550134" style={btn}>📞 Call</a>
           <a href="https://www.google.com/maps/dir/?api=1&destination=Galena+Main+Street+IL" target="_blank" rel="noopener noreferrer" style={btn}>🧭 Directions</a>
-          <span style={{ ...btn, background: theme.accent }}>Today: Free cinnamon roll with any entrée</span>
+          <span style={{ ...btn, background: theme.accent, color: theme.dark && !accent ? '#241A33' : 'white' }}>Today: Free cinnamon roll with any entrée</span>
         </div>
 
         <section aria-label="Design customizer" style={{ ...card, borderTop: `4px solid ${theme.accent}` }}>
@@ -121,7 +121,7 @@ export default function Example() {
           <h2 style={{ marginTop: 0 }}>Menu</h2>
           {MENU.map(([section, items]) => (
             <div key={section}>
-              <h3 style={{ color: '#C0682F', marginBottom: 2 }}>{section}</h3>
+              <h3 style={{ color: '#9A4E20', marginBottom: 2 }}>{section}</h3>
               {items.map(([name, desc, price]) => (
                 <div key={name} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '9px 0', borderTop: '1px solid #E8EEF4' }}>
                   <div><strong>{name}</strong><div style={{ color: '#666', fontSize: 14 }}>{desc}</div></div>

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { LogoLockup, LogoSeal } from '../components/Logo';
 import { TOWNS, FEATURED_TOWN_SLUG, FEATURED_SHOP, getTown } from '../lib/towns';
 
-const GREEN = '#1B2A4A', BRICK = '#C0682F', CREAM = '#F2F5F8', GOLD = '#C9973F';
+const GREEN = '#1B2A4A', BRICK = '#9A4E20', CREAM = '#F2F5F8', GOLD = '#C9973F';
 const serif = "Georgia, 'Times New Roman', serif";
 
 const FEATURES = [
@@ -211,7 +211,7 @@ export default function Welcome() {
           <Link href="/" style={{ color: '#FFD9A8' }}>Map</Link> · <Link href="/plan" style={{ color: '#FFD9A8' }}>Plan my day</Link> ·{' '}
           <Link href="/example" style={{ color: '#FFD9A8' }}>For businesses</Link> · <Link href="/about" style={{ color: '#FFD9A8' }}>About</Link> ·{' '}
           <Link href="/contact" style={{ color: '#FFD9A8' }}>Contact</Link> · <Link href="/privacy" style={{ color: '#FFD9A8' }}>Privacy</Link> ·{' '}
-          <Link href="/accessible-hotels" style={{ color: '#FFD9A8' }}>Accessible hotels</Link> · <Link href="/terms" style={{ color: '#FFD9A8' }}>Terms</Link>
+          <Link href="/terms" style={{ color: '#FFD9A8' }}>Terms</Link>
         </p>
       </footer>
     </div>

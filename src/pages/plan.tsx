@@ -20,7 +20,7 @@ type Biz = {
 };
 type Stop = { biz: Biz; start: number; end: number; walkMin: number };
 
-const NAVY = '#1B2A4A', DEEP = '#101A2E', COPPER = '#C0682F', BRASS = '#C9973F', SILVER = '#E4EBF2';
+const NAVY = '#1B2A4A', DEEP = '#101A2E', COPPER = '#9A4E20', BRASS = '#C9973F', SILVER = '#E4EBF2';
 const serif = "Georgia, 'Times New Roman', serif";
 const INTERESTS: { key: string; label: string; cats: string[] }[] = [
   { key: 'food', label: 'Food', cats: ['Restaurant', 'Farmers Market'] },

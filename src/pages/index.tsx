@@ -280,13 +280,13 @@ export default function Home() {
           <div style="padding:12px 14px 14px">
             <strong style="font-size:17px;display:block">${escapeHtml(biz.name)}</strong>
             <div style="font-size:13px;color:#666;margin-top:2px">${escapeHtml(biz.category || '')}</div>
-            ${biz.special ? `<div style="font-size:13px;color:#C0682F;margin-top:6px;font-weight:500">${escapeHtml(biz.special)}</div>` : ''}
+            ${biz.special ? `<div style="font-size:13px;color:#9A4E20;margin-top:6px;font-weight:500">${escapeHtml(biz.special)}</div>` : ''}
             ${iconHtml}
             ${contactLines}
             <button type="button" data-route data-lat="${biz.lat}" data-lng="${biz.lng}" data-label="${escapeHtml(biz.name)}"
               style="display:block;width:100%;margin-top:12px;background:#1B2A4A;color:white;border:none;padding:12px 14px;border-radius:24px;font-size:14px;font-weight:800;cursor:pointer">Walking directions</button>
             <div style="margin-top:10px;text-align:center">
-              <a href="/business/${encodeURIComponent(biz.slug)}" style="display:block;background:#C0682F;color:white;text-decoration:none;padding:12px 14px;border-radius:24px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(192,104,47,0.4)">${isPremium ? '★ View details' : 'View details'}</a>
+              <a href="/business/${encodeURIComponent(biz.slug)}" style="display:block;background:#9A4E20;color:white;text-decoration:none;padding:12px 14px;border-radius:24px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(154,78,32,0.4)">${isPremium ? '★ View details' : 'View details'}</a>
               ${isPremium ? '' : `<a href="/example" style="display:block;margin-top:8px;color:#5B6B7F;text-decoration:underline;font-size:12px">Own this shop? See premium pages</a>`}
             </div>
           </div>
@@ -470,12 +470,12 @@ export default function Home() {
           ['♿', accessibleOnly, () => setAccessibleOnly(!accessibleOnly)],
         ] as [string, boolean, () => void][]).map(([label, active, fn]) => (
           <button key={label} type="button" aria-pressed={active} onClick={fn}
-            style={{ background: active ? '#C0682F' : 'transparent', color: 'white', border: 'none', padding: '8px 13px', borderRadius: 20, fontSize: 13, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit' }}>
+            style={{ background: active ? '#9A4E20' : 'transparent', color: 'white', border: 'none', padding: '8px 13px', borderRadius: 20, fontSize: 13, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit' }}>
             {label}
           </button>
         ))}
         <button type="button" onClick={locateMe}
-          style={{ background: userLoc ? '#C0682F' : 'transparent', color: 'white', border: 'none', padding: '8px 13px', borderRadius: 20, fontSize: 13, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit' }}>
+          style={{ background: userLoc ? '#9A4E20' : 'transparent', color: 'white', border: 'none', padding: '8px 13px', borderRadius: 20, fontSize: 13, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit' }}>
           {locating ? '…' : '📍 Near me'}
         </button>
         {!installed && (installPrompt || isIos) && (

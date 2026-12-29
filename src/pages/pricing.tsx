@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { LogoLockup, LogoSeal } from '../components/Logo';
 
-const GREEN = '#1B2A4A', BRICK = '#C0682F', GOLD = '#C9973F', CREAM = '#F2F5F8';
+const GREEN = '#1B2A4A', BRICK = '#9A4E20', GOLD = '#C9973F', CREAM = '#F2F5F8';
 const serif = "Georgia, 'Times New Roman', serif";
 
 type Tier = {

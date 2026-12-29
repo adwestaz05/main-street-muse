@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { LogoSeal } from '../components/Logo';
 
-const NAVY = '#1B2A4A', DEEP = '#101A2E', COPPER = '#C0682F', BRASS = '#C9973F', BG = '#F2F5F8', SLATE = '#3D4A5C';
+const NAVY = '#1B2A4A', DEEP = '#101A2E', COPPER = '#9A4E20', BRASS = '#C9973F', BG = '#F2F5F8', SLATE = '#3D4A5C';
 const serif = "Georgia, 'Times New Roman', serif";
 
 const BENEFITS = [

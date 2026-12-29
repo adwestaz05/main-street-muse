@@ -50,7 +50,7 @@ export default function Churches() {
               {c.accessible === true ? ' · ♿' : ''}
             </div>
             {c.description && <p style={{ color: '#444', lineHeight: 1.55, margin: '8px 0' }}>{c.description}</p>}
-            {c.special && <div style={{ color: '#C0682F', fontWeight: 600, margin: '6px 0' }}>{c.special}</div>}
+            {c.special && <div style={{ color: '#9A4E20', fontWeight: 600, margin: '6px 0' }}>{c.special}</div>}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
               {c.lat && c.lng && (
                 <a href={`https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`} target="_blank" rel="noopener noreferrer"
@@ -65,7 +65,7 @@ export default function Churches() {
                 </a>
               )}
               <Link href={`/business/${c.slug}`}
-                style={{ background: '#E4EBF2', color: '#C0682F', textDecoration: 'none', padding: '10px 18px', borderRadius: 24, fontWeight: 700 }}>
+                style={{ background: '#E4EBF2', color: '#9A4E20', textDecoration: 'none', padding: '10px 18px', borderRadius: 24, fontWeight: 700 }}>
                 Details
               </Link>
             </div>

@@ -6,7 +6,7 @@ import { getTown } from '../../lib/towns';
 import { isService } from '../../lib/services';
 import { LogoLockup } from '../../components/Logo';
 
-const GREEN = '#1B2A4A', BRICK = '#C0682F', GOLD = '#C9973F';
+const GREEN = '#1B2A4A', BRICK = '#9A4E20', GOLD = '#C9973F';
 const serif = "Georgia, 'Times New Roman', serif";
 const input: React.CSSProperties = { width: '100%', padding: 10, borderRadius: 10, border: '1px solid #ccc', marginTop: 4, boxSizing: 'border-box' };
 const label: React.CSSProperties = { display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 12 };
