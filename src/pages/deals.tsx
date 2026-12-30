@@ -16,7 +16,7 @@ import { LogoMark } from '../components/Logo';
 type Deal = {
   id: string; slug: string; name: string; category: string | null;
   special: string; hours: string | null; lat: number | null; lng: number | null;
-  coupon_enabled?: boolean | null; photoUrl?: string;
+  coupon_enabled?: boolean | null; photoUrl?: string; special_photo_url?: string | null;
 };
 
 const NAVY = '#1B2A4A', DEEP = '#101A2E', COPPER = '#9A4E20', BRASS = '#C9973F';
@@ -59,7 +59,7 @@ export default function Deals() {
     (async () => {
       const { data, error } = await supabase
         .from('businesses')
-        .select('id,slug,name,category,special,hours,lat,lng,coupon_enabled,approved,town')
+        .select('*')
         .eq('town', town.slug)
         .not('special', 'is', null)
         .neq('special', '');
@@ -76,7 +76,7 @@ export default function Deals() {
         .filter((p: any) => /^https:\/\//.test(p.url || ''))
         .sort((a: any, b: any) => Number(b.is_primary) - Number(a.is_primary))
         .forEach((p: any) => { if (!photoBy[p.business_id]) photoBy[p.business_id] = p.url; });
-      setDeals(rows.map((b) => ({ ...b, special: b.special.trim(), photoUrl: photoBy[b.id] || FALLBACK })));
+      setDeals(rows.map((b) => ({ ...b, special: b.special.trim(), photoUrl: (/^https:\/\//.test(b.special_photo_url || '') ? b.special_photo_url : photoBy[b.id]) || FALLBACK })));
     })();
     return () => { cancelled = true; };
   }, [town.slug]);

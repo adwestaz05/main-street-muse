@@ -60,7 +60,10 @@ export default function Example() {
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
           <a href="tel:+18155550134" style={btn}>📞 Call</a>
           <a href="https://www.google.com/maps/dir/?api=1&destination=Galena+Main+Street+IL" target="_blank" rel="noopener noreferrer" style={btn}>🧭 Directions</a>
-          <span style={{ ...btn, background: theme.accent, color: theme.dark && !accent ? '#241A33' : 'white' }}>Today: Free cinnamon roll with any entrée</span>
+          <span style={{ ...btn, background: theme.accent, color: theme.dark && !accent ? '#241A33' : 'white', gap: 8, paddingLeft: 6 }}>
+            <img src="https://images.unsplash.com/photo-1509365465985-25d11c17e812?w=200" alt="" style={{ width: 34, height: 34, objectFit: 'cover', borderRadius: '50%' }} />
+            Today: Free cinnamon roll with any entrée
+          </span>
         </div>
 
         <section aria-label="Design customizer" style={{ ...card, borderTop: `4px solid ${theme.accent}` }}>

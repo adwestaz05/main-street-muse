@@ -15,6 +15,7 @@ interface Business {
   lng: number;
   category: string | null;
   special: string | null;
+  special_photo_url?: string | null;
   description: string | null;
   hours: string | null;
   phone: string | null;
@@ -292,7 +293,7 @@ export default function Home() {
           <div style="padding:12px 14px 14px">
             <strong style="font-size:17px;display:block">${escapeHtml(biz.name)}</strong>
             <div style="font-size:13px;color:#666;margin-top:2px">${escapeHtml(biz.category || '')}</div>
-            ${biz.special ? `<div style="font-size:13px;color:#9A4E20;margin-top:6px;font-weight:500">${escapeHtml(biz.special)}</div>` : ''}
+            ${biz.special ? `<div style="display:flex;gap:10px;align-items:center;margin-top:8px">${safeHttpsUrl(biz.special_photo_url) ? `<img src="${escapeHtml(safeHttpsUrl(biz.special_photo_url))}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px;flex:0 0 auto" />` : ''}<div style="font-size:13.5px;color:#9A4E20;font-weight:700;line-height:1.4">🎟️ ${escapeHtml(biz.special)}</div></div>` : ''}
             ${iconHtml}
             ${contactLines}
             <button type="button" data-route data-lat="${biz.lat}" data-lng="${biz.lng}" data-label="${escapeHtml(biz.name)}"

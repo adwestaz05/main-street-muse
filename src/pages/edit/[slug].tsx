@@ -29,7 +29,7 @@ export default function EditBusiness() {
       const { data } = await supabase.from('businesses').select('*').eq('slug', slug).single();
       if (!data) { setMsg('Business not found.'); return; }
       setName(data.name);
-      setForm({ description: data.description || '', story: data.story || '', special: data.special || '',
+      setForm({ description: data.description || '', story: data.story || '', special: data.special || '', special_photo_url: data.special_photo_url || '',
         hours: data.hours || '', phone: data.phone || '', email: data.email || '', website: data.website || '',
         accessibility_notes: data.accessibility_notes || '', accessible: data.accessible === true,
         coupon_enabled: data.coupon_enabled !== false,
@@ -46,6 +46,7 @@ export default function EditBusiness() {
     e.preventDefault();
     if (!token.trim()) { setMsg('Enter your owner edit code — it was sent when your premium page was set up.'); return; }
     if (form.website && !/^https:\/\//.test(form.website)) { setMsg('Website must start with https://'); return; }
+    if (form.special_photo_url && !/^https:\/\//.test(form.special_photo_url)) { setMsg('Special photo link must start with https://'); return; }
     if (photoUrl && !/^https:\/\//.test(photoUrl)) { setMsg('Photo link must start with https://'); return; }
     setSaving(true); setMsg('');
     if (menu.some((m) => m.photo_url && !/^https:\/\//.test(m.photo_url))) { setMsg('Menu photo links must start with https://'); return; }
@@ -76,6 +77,12 @@ export default function EditBusiness() {
         <label style={label}>Short description<textarea rows={2} value={form.description || ''} onChange={(e) => setForm({ ...form, description: e.target.value })} style={input} /></label>
         <label style={label}>Our story<textarea rows={5} value={form.story || ''} onChange={(e) => setForm({ ...form, story: e.target.value })} style={input} placeholder="Tell visitors who you are, how long you've been on Main Street, what you're known for…" /></label>
         <label style={label}>Today’s special<input value={form.special || ''} onChange={(e) => setForm({ ...form, special: e.target.value })} style={input} placeholder="e.g. 15% off any 2 candles" /></label>
+        <label style={label}>Photo for today’s special (optional)
+          <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            {form.special_photo_url && /^https:\/\//.test(form.special_photo_url) && <img src={form.special_photo_url} alt="" style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 10, flex: '0 0 auto' }} />}
+            <input value={form.special_photo_url || ''} onChange={(e) => setForm({ ...form, special_photo_url: e.target.value })} style={input} placeholder="https://… a picture of the special sells it" />
+          </span>
+        </label>
         <div style={{ border: '1px solid #D5DEE8', borderRadius: 12, padding: 14, marginBottom: 14 }}>
           <h2 style={{ fontSize: 18, marginTop: 0 }}>🎟️ Your coupon</h2>
           <p style={{ color: '#555', fontSize: 14, lineHeight: 1.5 }}>

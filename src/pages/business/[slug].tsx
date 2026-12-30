@@ -97,7 +97,11 @@ export default function BusinessPage() {
 
   const sectionBlocks: Record<SectionKey, React.ReactNode> = {
     special: biz.special ? (
-      <div key="special" style={{ ...card, borderTop: `4px solid ${theme.accent}`, color: theme.ink }}>
+      <div key="special" style={{ ...card, borderTop: `4px solid ${theme.accent}`, color: theme.ink, overflow: 'hidden' }}>
+        {safePhoto(biz.special_photo_url) && (
+          <img src={safePhoto(biz.special_photo_url)!} alt={`Today's special at ${biz.name}`} loading="lazy"
+            style={{ width: 'calc(100% + 36px)', height: 200, objectFit: 'cover', display: 'block', margin: '-18px -18px 14px' }} />
+        )}
         <strong>Today’s special:</strong> {biz.special}
         {!coupon && biz.coupon_enabled !== false && (
           <div style={{ marginTop: 10 }}>
