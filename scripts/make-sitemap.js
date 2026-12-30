@@ -26,7 +26,11 @@ async function main() {
   // Explicit Allow groups for AI search / answer-engine crawlers (a bot that
   // matches its own group ignores the * group, so disallows repeat per group).
   const disallows = 'Allow: /\nDisallow: /admin/\nDisallow: /edit/\nDisallow: /redeem/\n';
-  const aiBots = ['OAI-SearchBot', 'ChatGPT-User', 'GPTBot', 'PerplexityBot', 'Perplexity-User', 'Claude-SearchBot', 'Claude-User', 'ClaudeBot', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'Meta-ExternalAgent', 'Amazonbot', 'YouBot', 'DuckAssistBot', 'cohere-ai', 'MistralAI-User', 'Bingbot'];
+  // Brave Search has no documented differentiated UA and follows Googlebot
+  // rules, so Googlebot is listed explicitly; Bravebot is the UA seen in
+  // logs, listed too so the allow is explicit either way. DuckDuckBot is
+  // DuckDuckGo's search crawler (DuckAssistBot is its AI-answer fetcher).
+  const aiBots = ['OAI-SearchBot', 'ChatGPT-User', 'GPTBot', 'PerplexityBot', 'Perplexity-User', 'Claude-SearchBot', 'Claude-User', 'ClaudeBot', 'Googlebot', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'Meta-ExternalAgent', 'Amazonbot', 'YouBot', 'DuckDuckBot', 'DuckAssistBot', 'Bravebot', 'cohere-ai', 'MistralAI-User', 'Bingbot'];
   fs.writeFileSync(path.join(root, 'public/robots.txt'),
     `User-agent: *\n${disallows}\n` +
     aiBots.map(b => `User-agent: ${b}\n${disallows}`).join('\n') +

@@ -52,6 +52,12 @@ Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
 
+User-agent: Googlebot
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
 User-agent: Google-Extended
 Allow: /
 Disallow: /admin/
@@ -88,7 +94,19 @@ Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
 
+User-agent: DuckDuckBot
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
 User-agent: DuckAssistBot
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: Bravebot
 Allow: /
 Disallow: /admin/
 Disallow: /edit/

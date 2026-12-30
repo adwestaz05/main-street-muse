@@ -37,6 +37,7 @@ export default function App({ Component, pageProps }: AppProps) {
                   url: 'https://mainandmuse.com/',
                   logo: 'https://mainandmuse.com/icons/icon-512.png',
                   email: 'contact@mainandmuse.com',
+                  sameAs: ['https://www.facebook.com/profile.php?id=1613973495124805'],
                   description:
                     "A free visitor guide to America's small towns: shops, coupon specials, local history, accessibility, and a day planner.",
                 },
