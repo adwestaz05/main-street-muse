@@ -63,6 +63,9 @@ export default function Welcome() {
               Plan my day
             </Link>
           </div>
+          <Link href="/deals" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10, minHeight: 44, color: BRICK, fontWeight: 800, fontSize: 15.5, textDecoration: 'none' }}>
+            🎟️ See today&rsquo;s deals in town →
+          </Link>
         </div>
       </div>
 

@@ -72,6 +72,23 @@ export default function Plan() {
   const [variant, setVariant] = useState(0);
   const [copied, setCopied] = useState(false);
 
+  // Deals saved on /deals ("Add to plan") arrive here as pinned stops.
+  useEffect(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem('msm-plan-deals') || '[]');
+      if (Array.isArray(v)) setPinned(v.filter((s) => typeof s === 'string'));
+    } catch { /* private mode */ }
+  }, []);
+  function togglePin(slug: string) {
+    setPinned(pinned.includes(slug) ? pinned.filter((s) => s !== slug) : [...pinned, slug]);
+    try {
+      const v = JSON.parse(localStorage.getItem('msm-plan-deals') || '[]');
+      const cur: string[] = Array.isArray(v) ? v.filter((s) => typeof s === 'string') : [];
+      const next = cur.includes(slug) ? cur.filter((s) => s !== slug) : [...cur, slug];
+      localStorage.setItem('msm-plan-deals', JSON.stringify(next));
+    } catch { /* private mode */ }
+  }
+
   useEffect(() => {
     (async () => {
       const { data } = await supabase.from('businesses').select('*');
@@ -351,7 +368,7 @@ export default function Plan() {
                     )}
                     <div style={{ height: 9 }} />
                     <button type="button"
-                      onClick={() => setPinned(pinned.includes(b.slug) ? pinned.filter((s) => s !== b.slug) : [...pinned, b.slug])}
+                      onClick={() => togglePin(b.slug)}
                       style={{ marginTop: 'auto', background: pinned.includes(b.slug) ? BRASS : NAVY, color: pinned.includes(b.slug) ? '#2E3440' : 'white', border: 'none', padding: '8px 13px', borderRadius: 16, fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>
                       {pinned.includes(b.slug) ? '📌 Pinned' : '📌 Add to plan'}
                     </button>

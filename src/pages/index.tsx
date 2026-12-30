@@ -91,6 +91,18 @@ export default function Home() {
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [showIosInstall, setShowIosInstall] = useState(false);
   const [installed, setInstalled] = useState(false);
+  const [dismissedDeals, setDismissedDeals] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const v = JSON.parse(sessionStorage.getItem('msm-deal-nearby-dismissed') || '[]');
+      if (Array.isArray(v)) setDismissedDeals(v.filter((s) => typeof s === 'string'));
+    } catch { /* private mode */ }
+  }, []);
+  function dismissDeal(slug: string) {
+    const next = [...dismissedDeals, slug];
+    setDismissedDeals(next);
+    try { sessionStorage.setItem('msm-deal-nearby-dismissed', JSON.stringify(next)); } catch { /* private mode */ }
+  }
 
   useEffect(() => {
     const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone;
@@ -352,6 +364,14 @@ export default function Home() {
   const nearest = userLoc
     ? [...shown].map((b) => ({ biz: b, dist: distanceMeters(userLoc, b) })).sort((x, y) => x.dist - y.dist).slice(0, 5)
     : [];
+  // One gentle card, once per shop per session — never popup spam.
+  const nearbyDeal = userLoc
+    ? businesses
+        .filter((b) => b.special && b.special.trim() !== '' && b.lat && b.lng && !dismissedDeals.includes(b.slug))
+        .map((b) => ({ biz: b, dist: distanceMeters(userLoc, b) }))
+        .filter((x) => x.dist <= 300)
+        .sort((x, y) => x.dist - y.dist)[0] || null
+    : null;
 
   useEffect(() => {
     Object.values(markersRef.current).forEach(({ el, biz }) => {
@@ -463,28 +483,48 @@ export default function Home() {
         </div>
         <Link href="/welcome" style={{ fontSize: 12, color: '#FFD9A8', fontWeight: 800, textDecoration: 'none', flexShrink: 0 }}>Change town ›</Link>
       </div>
-      <div style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 84, zIndex: 10, display: 'flex', gap: 6, background: 'rgba(16,26,46,0.92)', padding: 6, borderRadius: 26, boxShadow: '0 6px 22px rgba(16,26,46,0.45)', border: '1px solid rgba(201,151,63,0.4)', maxWidth: '96vw' }}>
+      <div style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 84, zIndex: 10, display: 'flex', gap: 4, background: 'rgba(16,26,46,0.92)', padding: 5, borderRadius: 26, boxShadow: '0 6px 22px rgba(16,26,46,0.45)', border: '1px solid rgba(201,151,63,0.4)', maxWidth: '96vw' }}>
         {([
-          ['🛍️ Shops', showShops, () => setShowShops(!showShops)],
-          ['🏛️ History', showHistory, () => setShowHistory(!showHistory)],
-          ['♿', accessibleOnly, () => setAccessibleOnly(!accessibleOnly)],
-        ] as [string, boolean, () => void][]).map(([label, active, fn]) => (
-          <button key={label} type="button" aria-pressed={active} onClick={fn}
-            style={{ background: active ? '#9A4E20' : 'transparent', color: 'white', border: 'none', padding: '8px 13px', borderRadius: 20, fontSize: 13, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit' }}>
-            {label}
+          ['🛍️', 'Shops', showShops, () => setShowShops(!showShops)],
+          ['🏛️', 'History', showHistory, () => setShowHistory(!showHistory)],
+          ['♿', 'Accessible only', accessibleOnly, () => setAccessibleOnly(!accessibleOnly)],
+        ] as [string, string, boolean, () => void][]).map(([icon, label, active, fn]) => (
+          <button key={label} type="button" aria-pressed={active} aria-label={label} title={label} onClick={fn}
+            style={{ background: active ? '#9A4E20' : 'transparent', color: 'white', border: 'none', padding: '8px 12px', borderRadius: 20, fontSize: 14, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit', minHeight: 44, minWidth: 44, boxSizing: 'border-box' }}>
+            {icon}
           </button>
         ))}
+        <Link href={`/deals?town=${town.slug}`} aria-label={`Today's deals in ${town.name}`}
+          style={{ color: '#FFD9A8', textDecoration: 'none', padding: '8px 10px', borderRadius: 20, fontSize: 12.5, fontWeight: 800, whiteSpace: 'nowrap', minHeight: 44, display: 'inline-flex', alignItems: 'center', boxSizing: 'border-box' }}>
+          🎟️ Deals
+        </Link>
         <button type="button" onClick={locateMe}
-          style={{ background: userLoc ? '#9A4E20' : 'transparent', color: 'white', border: 'none', padding: '8px 13px', borderRadius: 20, fontSize: 13, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit' }}>
+          style={{ background: userLoc ? '#9A4E20' : 'transparent', color: 'white', border: 'none', padding: '8px 10px', borderRadius: 20, fontSize: 12.5, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit', minHeight: 44, boxSizing: 'border-box' }}>
           {locating ? '…' : '📍 Near me'}
         </button>
         {!installed && (installPrompt || isIos) && (
           <button type="button" onClick={installApp}
-            style={{ background: 'transparent', color: '#FFD9A8', border: 'none', padding: '8px 10px', borderRadius: 20, fontSize: 13, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit' }}>
+            style={{ background: 'transparent', color: '#FFD9A8', border: 'none', padding: '8px 10px', borderRadius: 20, fontSize: 13, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit', minHeight: 44, minWidth: 44, boxSizing: 'border-box' }}>
             📲
           </button>
         )}
       </div>
+{nearbyDeal && (
+        <div role="status" style={{ position: 'absolute', top: 86, left: 12, right: 12, maxWidth: 440, margin: '0 auto', zIndex: 10, background: 'rgba(250,247,240,0.98)', border: '1.5px solid #C9973F', borderRadius: 16, boxShadow: '0 6px 22px rgba(16,26,46,0.35)', padding: '12px 8px 12px 16px', display: 'flex', alignItems: 'flex-start', gap: 6 }}>
+          <Link href={`/business/${nearbyDeal.biz.slug}`} style={{ flex: 1, minWidth: 0, textDecoration: 'none', color: '#1B2A4A', padding: '4px 0' }}>
+            <span style={{ display: 'block', fontWeight: 800, fontSize: 15, lineHeight: 1.4 }}>
+              🎟️ Deal nearby: {nearbyDeal.biz.name} — <span style={{ color: '#9A4E20' }}>{nearbyDeal.biz.special}</span>
+            </span>
+            <span style={{ display: 'block', fontSize: 12.5, color: '#3D4A5C', marginTop: 3, lineHeight: 1.45 }}>
+              {formatDistance(nearbyDeal.dist)} · posted by the shop, confirm at the counter. Location-aware browsing — your GPS stays on this device.
+            </span>
+          </Link>
+          <button type="button" aria-label={`Dismiss deal from ${nearbyDeal.biz.name}`} onClick={() => dismissDeal(nearbyDeal.biz.slug)}
+            style={{ flexShrink: 0, width: 44, height: 44, background: 'none', border: 'none', color: '#3D4A5C', fontSize: 20, cursor: 'pointer', fontFamily: 'inherit' }}>
+            ×
+          </button>
+        </div>
+      )}
       {userLoc && nearest.length > 0 && (
         <div style={{ position: 'absolute', left: 12, bottom: 140, zIndex: 10, background: 'rgba(250,247,240,0.97)', borderRadius: 12, boxShadow: '0 4px 14px rgba(0,0,0,0.25)', padding: '10px 12px', maxWidth: 'min(320px, 72vw)' }}>
           <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Nearest to you{accessibleOnly ? ' · ♿' : ''}</div>

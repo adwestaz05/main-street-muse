@@ -16,7 +16,7 @@ export default function TownPage() {
   const pathSlug = typeof window !== 'undefined' ? decodeURIComponent(window.location.pathname.split('/').filter(Boolean).pop() || '') : '';
   const slug = (router.query.slug as string) || (pathSlug !== '[slug]' ? pathSlug : '');
   const town = getTown(slug);
-  const [counts, setCounts] = useState({ shops: 0, services: 0, churches: 0 });
+  const [counts, setCounts] = useState({ shops: 0, services: 0, churches: 0, deals: 0 });
   const [events, setEvents] = useState<any[]>([]);
   const [factIdx, setFactIdx] = useState(0);
   const [evForm, setEvForm] = useState({ title: '', event_date: '', event_time: '', location: '', description: '', submitted_by: '' });
@@ -25,12 +25,13 @@ export default function TownPage() {
   useEffect(() => {
     if (!slug) return;
     setFactIdx(new Date().getDate() % town.didYouKnow.length);
-    supabase.from('businesses').select('category,listing_type,town,approved').then(({ data }) => {
+    supabase.from('businesses').select('category,listing_type,town,approved,special').then(({ data }) => {
       const rows = ((data as any[]) || []).filter((b) => b.approved !== false && (b.town || 'galena') === town.slug);
       setCounts({
         shops: rows.filter((b) => !isService(b) && b.category !== 'Church').length,
         services: rows.filter((b) => isService(b)).length,
         churches: rows.filter((b) => b.category === 'Church').length,
+        deals: rows.filter((b) => typeof b.special === 'string' && b.special.trim() !== '').length,
       });
     });
     supabase.from('town_events').select('*').eq('town', town.slug).eq('approved', true)
@@ -86,6 +87,7 @@ export default function TownPage() {
             [`/?town=${town.slug}`, '🗺️', `${counts.shops} shops & restaurants`, 'Map, coupons & specials'],
             [`/services?town=${town.slug}`, '🔧', `${counts.services} local services`, 'Plumbers, mechanics, realtors…'],
             [`/churches?town=${town.slug}`, '⛪', `${counts.churches} churches`, 'Worship & community'],
+            [`/deals?town=${town.slug}`, '🎟️', counts.deals ? `${counts.deals} deal${counts.deals === 1 ? '' : 's'} today` : 'Deals today', counts.deals ? 'Specials from local shops' : 'Shops post specials anytime'],
             [`/plan?town=${town.slug}`, '✨', 'Plan my day', 'A walkable itinerary'],
           ].map(([href, icon, title, sub]) => (
             <Link key={href} href={href} style={{ textDecoration: 'none', color: 'inherit' }}>

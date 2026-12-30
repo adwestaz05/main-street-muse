@@ -16,7 +16,7 @@ const TIERS: Tier[] = [
     features: [
       'Photo pin on the town map (or services / churches directory)',
       'Hours, phone, website & today’s special in your popup',
-      'Coupon special visitors can claim by QR',
+      'Your special on the town deals board — in front of every visitor planning today, claimable by QR',
       'Accessibility info shown to visitors who need it',
       'Included in the day planner’s recommendations',
       'Town page, history & events bring visitors to your door',
@@ -162,7 +162,7 @@ export default function Pricing() {
 
         <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16, marginTop: 26 }}>
           {[
-            ['🎟️', 'Proof, not promises', 'Every coupon redemption is counted at your counter by QR scan. If Main & Muse isn’t bringing people in, you’ll know — and so will we.'],
+            ['🎟️', 'Proof, not promises', 'Every deals-board redemption is counted at your counter by QR scan. If Main & Muse isn’t bringing people in, you’ll know — and so will we.'],
             ['🔁', 'Refer a neighbor, earn a month', 'Premium members who refer another business earn a free month. Chambers earn a finder’s fee on signups they bring in. Main Street grows together.'],
             ['🏘️', 'Built for small towns', 'History markers, church listings, local services, events, accessibility — the whole town on one map, launching in Galena, Illinois and expanding town by town.'],
           ].map(([icon, title, text]) => (

@@ -6,7 +6,8 @@ const serif = "Georgia, 'Times New Roman', serif";
 
 const BENEFITS = [
   { icon: '🗺️', title: 'A visitor guide your town deserves', body: 'Interactive map with real shop photos, a talk-to-it day planner, historic markers, events, churches, and services — free for visitors, no app download, works on any phone.' },
-  { icon: '📈', title: 'Numbers you can report', body: 'QR coupons redeemed in-store give you countable foot traffic — real numbers for your board, your city, and your grant reports, not impressions.' },
+  { icon: '📈', title: 'Numbers you can report', body: 'QR coupons redeemed in-store give you countable foot traffic — real numbers for your city and your grant reports, not impressions.' },
+  { icon: '🎟️', title: 'A living deals board', body: 'Today’s specials from member shops in one place, moving visitors shop to shop as they plan their day — with redemption counts you can report to your board.' },
   { icon: '🏪', title: 'Member value you can point to', body: 'Every member lists free forever. Shops without websites get a premium mini-website they control. Churches and nonprofits always free.' },
   { icon: '♿', title: 'Accessible by design', body: 'Step-free filtering and accessible-only planning — a guide every visitor can use, including the ones other guides forget.' },
   { icon: '🎨', title: 'A website for every member shop', body: 'Shops without websites choose from six premium designs, edit their own content, and never share a look with a same-category neighbor. Your main street looks as good online as it does in person.' },
