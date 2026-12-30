@@ -3,9 +3,11 @@ import Head from 'next/head';
 import { useEffect } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import '../styles/globals.css';
+import { captureRef } from '../lib/ref';
 
 export default function App({ Component, pageProps }: AppProps) {
   useEffect(() => {
+    captureRef();
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => { /* offline support is progressive */ });
     }

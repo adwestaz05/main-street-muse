@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
+import { getRef } from '../lib/ref';
 
 const input: React.CSSProperties = { width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginTop: 4, boxSizing: 'border-box' };
 const label: React.CSSProperties = { display: 'block', marginBottom: 12, fontSize: 14, fontWeight: 600 };
@@ -15,7 +16,11 @@ export default function Claim() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setSaving(true); setMsg('');
-    const { error } = await supabase.from('business_claims').insert({ business_slug: slug, ...form });
+    let { error } = await supabase.from('business_claims').insert({ business_slug: slug, ...form, ref_code: getRef() });
+    if (error && /ref_code/.test(error.message || '')) {
+      // Pre-migration database: retry without ref_code
+      ({ error } = await supabase.from('business_claims').insert({ business_slug: slug, ...form }));
+    }
     setSaving(false);
     if (error) setMsg('Online claim is not activated yet — please reach out to Main & Muse and mention your shop name.');
     else setMsg('Claim received ✓ We will verify ownership and send your premium page setup + edit code.');

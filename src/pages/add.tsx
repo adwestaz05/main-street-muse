@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { TRADES } from '../lib/services';
 import { townFromUrl } from '../lib/towns';
 import { AMENITIES } from '../lib/amenities';
+import { getRef } from '../lib/ref';
 
 
 export default function AddBusiness() {
@@ -77,6 +78,7 @@ export default function AddBusiness() {
       listing_type: listingType,
       service_area: isSvc ? (form.service_area || null) : null,
       town: town.slug,
+      ref_code: getRef(),
     };
     AMENITIES.forEach(a => {
       payload[a.key] = !!amenities[a.key];
@@ -87,7 +89,7 @@ export default function AddBusiness() {
     let { error: err } = await supabase.from('businesses').insert(payload);
     if (err && !isSvc) {
       // Pre-migration database: retry without the newer columns
-      const { listing_type, service_area, town: _t, ...legacy } = payload;
+      const { listing_type, service_area, town: _t, ref_code: _r, ...legacy } = payload;
       ({ error: err } = await supabase.from('businesses').insert(legacy));
     }
 
