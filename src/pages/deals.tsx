@@ -1,5 +1,5 @@
+import Seo from '../components/Seo';
 import { useEffect, useMemo, useState } from 'react';
-import Head from 'next/head';
 import Link from 'next/link';
 import { supabase, BUSINESS_COLUMNS, BUSINESS_COLUMNS_EXT } from '../lib/supabase';
 import { townFromUrl } from '../lib/towns';
@@ -128,10 +128,9 @@ export default function Deals() {
 
   return (
     <div style={{ background: '#F2F5F8', minHeight: '100vh', color: '#2E3440' }}>
-      <Head>
-        <title>{`Today's deals in ${town.name} — Main & Muse`}</title>
-        <meta name="description" content={`Shop specials and coupon deals posted by local businesses in ${town.name}, ${town.state}.`} />
-      </Head>
+      <Seo title={`Today's deals in ${town.name} — Main & Muse`}
+        description={`Shop specials and coupon deals posted by local businesses in ${town.name}, ${town.state} — grab a one-time QR coupon and show it at the counter.`}
+        path="/deals/" />
 
       <header style={{ background: `linear-gradient(180deg, ${DEEP}, ${NAVY})`, color: 'white', borderBottom: `2px solid ${BRASS}` }}>
         <div style={{ maxWidth: 980, margin: '0 auto', padding: '14px 20px 26px' }}>

@@ -1,8 +1,11 @@
+import Seo from '../components/Seo';
 import Link from 'next/link';
 import TrustPage, { H2 } from '../components/TrustPage';
 
 export default function Contact() {
   return (
+    <>
+      <Seo title="Contact Main & Muse" description="Questions from shops, chambers, tourism bureaus, or visitors? A person answers — tell us your town and what you need." path="/contact/" />
     <TrustPage title="Contact us" intro="A person answers — usually Andrew himself. Tell us your town and what you need.">
       <H2>Shops & service providers</H2>
       <p>Claim your free listing or set up a Premium Page: <Link href="/claim">claim your page</Link> (two minutes, we verify by hand so nobody can claim someone else's shop). Not listed yet? <Link href="/add">Add your business free</Link>.</p>
@@ -13,5 +16,6 @@ export default function Contact() {
       <H2>What to expect</H2>
       <p>We reply within two business days. We never sell or share your information — see our <Link href="/privacy">privacy policy</Link>.</p>
     </TrustPage>
+    </>
   );
 }

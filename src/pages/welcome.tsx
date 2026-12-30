@@ -1,3 +1,4 @@
+import Seo from '../components/Seo';
 import Link from 'next/link';
 import { LogoLockup, LogoSeal } from '../components/Logo';
 import { TOWNS, FEATURED_TOWN_SLUG, FEATURED_SHOP, getTown } from '../lib/towns';
@@ -20,6 +21,7 @@ export default function Welcome() {
   const soon = TOWNS.filter((t) => t.comingSoon);
   return (
     <div style={{ background: CREAM, minHeight: '100vh', color: '#2E3440' }}>
+      <Seo title="Main & Muse — Small towns, beautifully easy to explore" description="Main & Muse turns a historic downtown into your pocket guide — shops, coupon specials, history, and a day planned around your time and accessibility needs." path="/welcome/" />
       {/* Hero */}
       <header style={{ position: 'relative', color: 'white' }}>
         <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1600" alt="A welcoming small-town café storefront"

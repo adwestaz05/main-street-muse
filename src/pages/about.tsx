@@ -1,8 +1,11 @@
+import Seo from '../components/Seo';
 import Link from 'next/link';
 import TrustPage, { H2 } from '../components/TrustPage';
 
 export default function About() {
   return (
+    <>
+      <Seo title="About Main & Muse — one guide, many main streets" description="Main & Muse is a free visitor guide built for America's small towns and the shops that make them worth the drive — real shops, real photos, countable foot traffic." path="/about/" />
     <TrustPage title="About Main & Muse" intro="One guide, many main streets — a free visitor guide built for America's small towns, and the shops that make them worth the drive.">
       <p>Main & Muse helps visitors explore a small town the way a local friend would show it: an interactive map of real shops with real photos, a day planner you can talk to, historic-site markers that read like plaques, town events, churches, and the service providers every town runs on.</p>
       <H2>Why we built it</H2>
@@ -17,5 +20,6 @@ export default function About() {
       <p>Main & Muse was founded by Andrew, who grew up on a farm in Lexington, Kentucky and spent 20+ years in business intelligence before building tools for small businesses. He runs it personally — when a shop claims its page or a chamber writes in, a person answers.</p>
       <p>Want your town on the map, or your shop claimed? <Link href="/contact">Say hello</Link> or <Link href="/claim">claim your page</Link>.</p>
     </TrustPage>
+    </>
   );
 }

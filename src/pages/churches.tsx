@@ -1,3 +1,4 @@
+import Seo from '../components/Seo';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
@@ -20,6 +21,9 @@ export default function Churches() {
 
   return (
     <div style={{ background: '#F2F5F8', minHeight: '100vh' }}>
+      <Seo title={`Churches in ${town.name}, ${town.state} — Main & Muse`}
+        description={`Churches in ${town.name}, ${town.state}: worship times, locations, accessibility, and a warm welcome for residents, newcomers, and visitors alike.`}
+        path="/churches/" />
       <div style={{ maxWidth: 720, margin: '0 auto', padding: 16 }}>
         <Link href={`/town/${town.slug}`} style={{ color: '#1B2A4A', fontSize: 14 }}>← {town.name} town page</Link>
         <div style={{ margin: '14px 0 4px' }}><LogoLockup size={40} subtitle={`${town.name}, ${town.state}`} /></div>

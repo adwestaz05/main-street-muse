@@ -1,3 +1,4 @@
+import Seo from '../components/Seo';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { LogoLockup, LogoSeal } from '../components/Logo';
@@ -79,6 +80,7 @@ export default function Pricing() {
   }, []);
   return (
     <div style={{ background: CREAM, minHeight: '100vh', color: '#2E3440' }}>
+      <Seo title="Pricing for shops & services — Main & Muse" description="List your business free forever, or choose a Premium Page mini-website with coupon controls and a gold map marker. No setup fee, no long-term contract." path="/pricing/" />
       <style>{`@media print { .no-print { display: none !important; } body { background: white; } }`}</style>
       <div style={{ maxWidth: 1020, margin: '0 auto', padding: '22px 20px 56px' }}>
         <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>

@@ -1,8 +1,11 @@
+import Seo from '../components/Seo';
 import Link from 'next/link';
 import TrustPage, { H2 } from '../components/TrustPage';
 
 export default function Terms() {
   return (
+    <>
+      <Seo title="Terms of use — Main & Muse" description="The short, fair version: Main & Muse is free for visitors, listings are free forever, and paid plans carry no long-term contract." path="/terms/" />
     <TrustPage title="Terms of use" intro="The short, fair version: free for visitors, free listings forever, paid plans with no long-term contract.">
       <p><em>Last updated December 28, 2026.</em></p>
       <H2>The guide</H2>
@@ -20,5 +23,6 @@ export default function Terms() {
       <H2>Changes</H2>
       <p>If we change these terms materially, we'll update this page and note the date. Questions: <Link href="/contact">contact us</Link>.</p>
     </TrustPage>
+    </>
   );
 }

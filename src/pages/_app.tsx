@@ -17,9 +17,40 @@ export default function App({ Component, pageProps }: AppProps) {
       <Head>
         <title>Main & Muse — Your guide to America's main streets</title>
         <link key="canonical" rel="canonical" href="https://mainandmuse.com/" />
-        <meta property="og:site_name" content="Main & Muse" />
-        <meta property="og:title" content="Main & Muse — Your guide to America's main streets" />
-        <meta name="description" content="Explore small-town main streets: shops, coupon specials, history, accessibility, and a day planner." />
+        <meta key="og:type" property="og:type" content="website" />
+        <meta key="og:site_name" property="og:site_name" content="Main & Muse" />
+        <meta key="og:title" property="og:title" content="Main & Muse — Your guide to America's main streets" />
+        <meta key="og:description" property="og:description" content="Explore small-town main streets: shops, coupon specials, history, accessibility, and a day planner." />
+        <meta key="og:url" property="og:url" content="https://mainandmuse.com/" />
+        <meta key="og:image" property="og:image" content="https://mainandmuse.com/icons/icon-512.png" />
+        <meta key="description" name="description" content="Explore small-town main streets: shops, coupon specials, history, accessibility, and a day planner." />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'Organization',
+                  '@id': 'https://mainandmuse.com/#organization',
+                  name: 'Main & Muse',
+                  url: 'https://mainandmuse.com/',
+                  logo: 'https://mainandmuse.com/icons/icon-512.png',
+                  email: 'contact@mainandmuse.com',
+                  description:
+                    "A free visitor guide to America's small towns: shops, coupon specials, local history, accessibility, and a day planner.",
+                },
+                {
+                  '@type': 'WebSite',
+                  '@id': 'https://mainandmuse.com/#website',
+                  name: 'Main & Muse',
+                  url: 'https://mainandmuse.com/',
+                  publisher: { '@id': 'https://mainandmuse.com/#organization' },
+                },
+              ],
+            }),
+          }}
+        />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#1B2A4A" />
         <link rel="manifest" href="/manifest.webmanifest" />

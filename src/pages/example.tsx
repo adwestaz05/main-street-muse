@@ -1,3 +1,4 @@
+import Seo from '../components/Seo';
 import { useState } from 'react';
 import Link from 'next/link';
 import { THEMES, ACCENTS, getTheme } from '../lib/themes';
@@ -43,6 +44,7 @@ export default function Example() {
   const card: React.CSSProperties = { background: theme.card, border: '1px solid #D5DEE8', borderRadius: Math.min(theme.radius, 18), padding: 18, marginBottom: 14, color: theme.ink };
   return (
     <div style={{ background: theme.bg, minHeight: '100vh', color: theme.ink }}>
+      <Seo title="Example Premium Page — Main & Muse" description="See what a Premium Page mini-website looks like for a small-town shop: menu, specials, photos, reviews, and six designs to make it yours." path="/example/" />
       <Link href="/" aria-label="Close and back to map"
         style={{ position: 'fixed', top: 14, right: 14, zIndex: 50, width: 42, height: 42, borderRadius: '50%', background: 'rgba(16,26,46,0.85)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, textDecoration: 'none', boxShadow: '0 3px 10px rgba(0,0,0,0.35)' }}>
         ✕

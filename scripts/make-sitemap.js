@@ -17,13 +17,20 @@ async function main() {
       if (r.ok) biz = (await r.json()).map(b => b.slug).filter(Boolean);
     } catch (e) { console.warn('sitemap: business fetch failed, static only', e.message); }
   }
-  const paths = ['/welcome/', '/deals/', '/plan/', '/pricing/', '/chambers/', '/services/', '/churches/', '/example/', '/about/', '/contact/', '/privacy/', '/terms/', '/coupon-guide/', '/accessible-hotels/',
+  const paths = ['/', '/welcome/', '/deals/', '/plan/', '/pricing/', '/chambers/', '/services/', '/churches/', '/example/', '/about/', '/contact/', '/privacy/', '/terms/', '/coupon-guide/', '/accessible-hotels/',
     ...towns.map(t => `/town/${t}/`), ...biz.map(s => `/business/${s}/`)];
+  const lastmod = new Date().toISOString().slice(0, 10); // build date
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    [...new Set(paths)].map(p => `  <url><loc>${BASE}${p}</loc></url>`).join('\n') + '\n</urlset>\n';
+    [...new Set(paths)].map(p => `  <url><loc>${BASE}${p}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n') + '\n</urlset>\n';
   fs.writeFileSync(path.join(root, 'public/sitemap.xml'), xml);
+  // Explicit Allow groups for AI search / answer-engine crawlers (a bot that
+  // matches its own group ignores the * group, so disallows repeat per group).
+  const disallows = 'Allow: /\nDisallow: /admin/\nDisallow: /edit/\nDisallow: /redeem/\n';
+  const aiBots = ['OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Claude-SearchBot', 'Bingbot'];
   fs.writeFileSync(path.join(root, 'public/robots.txt'),
-    `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /edit/\nDisallow: /redeem/\nSitemap: ${BASE}/sitemap.xml\n`);
+    `User-agent: *\n${disallows}\n` +
+    aiBots.map(b => `User-agent: ${b}\n${disallows}`).join('\n') +
+    `\nSitemap: ${BASE}/sitemap.xml\n`);
   console.log(`sitemap: ${paths.length} urls (${towns.length} towns, ${biz.length} businesses)`);
 }
 main();

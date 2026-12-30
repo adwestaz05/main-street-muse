@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
 import { LogoMark } from '../components/Logo';
-import { townFromUrl } from '../lib/towns';
+import { TOWNS, townFromUrl } from '../lib/towns';
 
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
@@ -471,6 +471,50 @@ export default function Home() {
 
   return (
     <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
+      {/* Crawlable homepage fallback: this route is a full-screen map PWA
+          shell, so the served HTML carries the value proposition and town/key
+          links for search engines, AI answer engines, screen readers, and
+          no-JS visitors. Visually hidden (sr-only clip, not display:none);
+          no visual change for map users. */}
+      <section aria-label="About Main & Muse" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}>
+        <h1>Main &amp; Muse — your guide to America&rsquo;s main streets</h1>
+        <p>
+          Main &amp; Muse turns a historic downtown into your pocket guide — shops, coupon
+          specials, local history, and a day planned around your time, budget, and
+          accessibility needs. Free for visitors, no app download and no account needed.
+        </p>
+        <nav aria-label="Towns">
+          <ul>
+            {TOWNS.filter((t) => !t.comingSoon).map((t) => (
+              <li key={t.slug}><Link href={`/town/${t.slug}/`}>{t.name}, {t.state} visitor guide</Link></li>
+            ))}
+          </ul>
+        </nav>
+        <nav aria-label="Explore Main & Muse">
+          <ul>
+            <li><Link href="/welcome/">Welcome to Main &amp; Muse</Link></li>
+            <li><Link href="/deals/">Today&rsquo;s deals</Link></li>
+            <li><Link href="/plan/">Plan my day</Link></li>
+            <li><Link href="/services/">Local services</Link></li>
+            <li><Link href="/churches/">Churches</Link></li>
+            <li><Link href="/pricing/">Pricing for shops &amp; services</Link></li>
+            <li><Link href="/chambers/">For chambers &amp; tourism bureaus</Link></li>
+            <li><Link href="/about/">About Main &amp; Muse</Link></li>
+            <li><Link href="/contact/">Contact us</Link></li>
+          </ul>
+        </nav>
+      </section>
+      <noscript>
+        <div style={{ position: 'absolute', inset: 0, background: '#F2F5F8', color: '#1B2A4A', padding: 24, zIndex: 50 }}>
+          <p><strong>Main &amp; Muse</strong> — small towns, beautifully easy to explore. The interactive map needs JavaScript, but you can still browse our town guides:</p>
+          <ul>
+            {TOWNS.filter((t) => !t.comingSoon).map((t) => (
+              <li key={t.slug}><a href={`/town/${t.slug}/`}>{t.name}, {t.state}</a></li>
+            ))}
+            <li><a href="/welcome/">Welcome to Main &amp; Muse</a></li>
+          </ul>
+        </div>
+      </noscript>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.97), rgba(27,42,74,0.94))', padding: '10px 16px 12px', zIndex: 10, borderBottom: '2px solid #C9973F', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 4px 18px rgba(16,26,46,0.4)' }}>
         <Link href="/welcome" aria-label="Change town / About Main & Muse" style={{ flexShrink: 0, display: 'block', borderRadius: '50%', overflow: 'hidden', border: '2px solid #C9973F', lineHeight: 0 }}>

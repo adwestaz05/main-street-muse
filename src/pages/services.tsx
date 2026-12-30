@@ -1,3 +1,4 @@
+import Seo from '../components/Seo';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
@@ -31,6 +32,9 @@ export default function Services() {
 
   return (
     <div style={{ background: '#F2F5F8', minHeight: '100vh' }}>
+      <Seo title={`Local services in ${town.name}, ${town.state} — Main & Muse`}
+        description={`Plumbers, mechanics, electricians, and the other folks who keep ${town.name} running — including pros without a storefront. Tap to call or text.`}
+        path="/services/" />
       <div style={{ maxWidth: 720, margin: '0 auto', padding: 16 }}>
         <Link href={`/?town=${town.slug}`} style={{ color: '#1B2A4A', fontSize: 14 }}>← Back to map</Link>
         <div style={{ margin: '14px 0 4px' }}><LogoLockup size={40} subtitle={`${town.name}, ${town.state}`} /></div>

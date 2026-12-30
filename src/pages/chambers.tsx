@@ -1,3 +1,4 @@
+import Seo from '../components/Seo';
 import Link from 'next/link';
 import { LogoSeal } from '../components/Logo';
 import { AiAnswerSection } from '../components/AiAnswer';
@@ -20,6 +21,7 @@ const BENEFITS = [
 export default function Chambers() {
   return (
     <div style={{ background: BG, minHeight: '100vh', fontFamily: 'system-ui,-apple-system,sans-serif', color: '#2E3440' }}>
+      <Seo title="For chambers & tourism bureaus — Main & Muse" description="A free visitor guide for your town: interactive map, day planner, deals board, and QR coupons that give chambers countable foot traffic to report." path="/chambers/" />
       <header style={{ background: `linear-gradient(135deg,${DEEP},${NAVY})`, color: 'white', padding: '44px 20px 38px', textAlign: 'center', borderBottom: `3px solid ${BRASS}` }}>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}><LogoSeal size={76} /></div>
         <p style={{ letterSpacing: 3, fontSize: 12, fontWeight: 800, color: '#FFD9A8', margin: '0 0 8px' }}>FOR CHAMBERS & ECONOMIC DEVELOPMENT</p>

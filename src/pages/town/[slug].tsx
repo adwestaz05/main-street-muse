@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { supabase } from '../../lib/supabase';
-import { getTown } from '../../lib/towns';
+import { TOWNS, getTown } from '../../lib/towns';
+import Seo from '../../components/Seo';
 import { isService } from '../../lib/services';
 import { LogoLockup } from '../../components/Logo';
 import { trackPageView } from '../../lib/track';
@@ -12,10 +13,23 @@ const serif = "Georgia, 'Times New Roman', serif";
 const input: React.CSSProperties = { width: '100%', padding: 10, borderRadius: 10, border: '1px solid #ccc', marginTop: 4, boxSizing: 'border-box' };
 const label: React.CSSProperties = { display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 12 };
 
-export default function TownPage() {
+// One static page per live town (fallback: false) so each town URL is
+// served with its own title/description/canonical/OG in the HTML — a single
+// [slug] shell would ship the homepage canonical for every town.
+export async function getStaticPaths() {
+  return {
+    paths: TOWNS.filter((t) => !t.comingSoon).map((t) => ({ params: { slug: t.slug } })),
+    fallback: false,
+  };
+}
+export async function getStaticProps({ params }: { params: { slug: string } }) {
+  return { props: { slug: params.slug } };
+}
+
+export default function TownPage({ slug: staticSlug }: { slug?: string }) {
   const router = useRouter();
   const pathSlug = typeof window !== 'undefined' ? decodeURIComponent(window.location.pathname.split('/').filter(Boolean).pop() || '') : '';
-  const slug = (router.query.slug as string) || (pathSlug !== '[slug]' ? pathSlug : '');
+  const slug = (router.query.slug as string) || staticSlug || (pathSlug !== '[slug]' ? pathSlug : '');
   const town = getTown(slug);
   const [counts, setCounts] = useState({ shops: 0, services: 0, churches: 0, deals: 0 });
   const [events, setEvents] = useState<any[]>([]);
@@ -73,6 +87,9 @@ const eventPhoto = (ev: any) =>
 
   return (
     <div style={{ background: '#F2F5F8', minHeight: '100vh', color: '#2E3440' }}>
+      <Seo title={`${town.name}, ${town.state} visitor guide — shops, deals & history | Main & Muse`}
+        description={`${town.tagline} Explore ${town.name} shops, coupon specials, historic sites, churches, services, and events — free, no app download.`}
+        path={`/town/${town.slug}/`} image={town.heroPhoto} />
       <header style={{ position: 'relative', color: 'white' }}>
         <img src={town.heroPhoto} alt={`${town.name}, ${town.state}`}
           style={{ width: '100%', height: 'min(56vh, 480px)', objectFit: 'cover', display: 'block' }} />

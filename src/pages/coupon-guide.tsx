@@ -1,3 +1,4 @@
+import Seo from '../components/Seo';
 import Link from 'next/link';
 import { LogoLockup } from '../components/Logo';
 
@@ -8,6 +9,7 @@ const p: React.CSSProperties = { lineHeight: 1.7, color: '#2E3440', fontSize: 17
 export default function CouponGuide() {
   return (
     <div style={{ background: '#F2F5F8', minHeight: '100vh' }}>
+      <Seo title="Coupons, in plain English — Main & Muse shop guide" description="How Main & Muse coupons work for shop owners: you write the special, customers tap once for a QR code, staff redeem it at the counter, and you see the proof." path="/coupon-guide/" />
       <div style={{ maxWidth: 680, margin: '0 auto', padding: 20 }}>
         <Link href="/welcome" style={{ color: '#1B2A4A', fontSize: 15 }}>← Home</Link>
         <div style={{ margin: '14px 0' }}><LogoLockup size={44} subtitle="Shop owner guide" /></div>

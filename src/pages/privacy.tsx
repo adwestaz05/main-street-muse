@@ -1,7 +1,10 @@
+import Seo from '../components/Seo';
 import TrustPage, { H2 } from '../components/TrustPage';
 
 export default function Privacy() {
   return (
+    <>
+      <Seo title="Privacy policy — Main & Muse" description="Plain language: Main & Muse collects as little as possible, never sells your information, and visitors don't need an account." path="/privacy/" />
     <TrustPage title="Privacy policy" intro="Plain language: we collect as little as possible, we never sell your information, and visitors don't need an account.">
       <p><em>Last updated December 28, 2026.</em></p>
       <H2>Visitors</H2>
@@ -17,5 +20,6 @@ export default function Privacy() {
       <H2>Your choices</H2>
       <p>Ask us to correct or delete your business information, or to remove a listing, via the contact page. We'll confirm when it's done.</p>
     </TrustPage>
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import Seo from '../components/Seo';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
@@ -250,6 +251,9 @@ export default function Plan() {
 
   return (
     <div style={{ background: '#F2F5F8', minHeight: '100vh', color: '#2E3440' }}>
+      <Seo title={`Plan my ${town.name} day — Main & Muse`}
+        description={`Build a walkable ${town.name}, ${town.state} itinerary around your time, interests, budget, and accessibility needs — coffee, lunch, shops, and history.`}
+        path="/plan/" image={town.heroPhoto} />
       {/* Hero */}
       <header style={{ position: 'relative', color: 'white' }}>
         <img src={town.heroPhoto} alt={`${town.name} Main Street`}

@@ -3,4 +3,35 @@ Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
 Sitemap: https://mainandmuse.com/sitemap.xml
