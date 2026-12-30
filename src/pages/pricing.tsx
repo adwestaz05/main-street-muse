@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { LogoLockup, LogoSeal } from '../components/Logo';
 
 const GREEN = '#1B2A4A', BRICK = '#9A4E20', GOLD = '#C9973F', CREAM = '#F2F5F8';
@@ -6,7 +7,7 @@ const serif = "Georgia, 'Times New Roman', serif";
 
 type Tier = {
   name: string; price: string; per: string; promo?: string; tagline: string; featured?: boolean;
-  cta: string; href: string; features: string[];
+  cta: string; href: string; code?: string; secondary?: { label: string; href: string }; features: string[];
 };
 const TIERS: Tier[] = [
   {
@@ -25,7 +26,8 @@ const TIERS: Tier[] = [
   {
     name: 'Premium Page', price: '$49.99', per: 'per month', promo: 'First 3 months — then $79.99/mo',
     tagline: 'Your mini-website on Main Street — built for shops without one.',
-    cta: 'See an example page', href: '/example',
+    cta: 'Start Premium', href: 'https://buy.stripe.com/3cIfZh0r1aBFby53N11Jm09', code: 'FOUNDING49',
+    secondary: { label: 'See an example page first', href: '/example' },
     features: [
       'Everything in Free, plus:',
       'Choose from 6 premium page designs — your colors, your photos, your story',
@@ -42,7 +44,7 @@ const TIERS: Tier[] = [
   {
     name: 'Premium Plus', price: '$99.99', per: 'per month', promo: 'First 3 months — then $149.99/mo', featured: true,
     tagline: 'Founding early access for anchors of Main Street. Live now: featured planner placement + done-for-you help. Launching next: campaign templates + automated reports — founding members get them first, at this price.',
-    cta: 'Join founding Plus', href: '/claim',
+    cta: 'Join founding Plus', href: 'https://buy.stripe.com/3cI9AT4HhdNR59H97l1Jm0a', code: 'FOUNDING99',
     features: [
       'Everything in Premium, plus:',
       'Live now: featured placement at the top of day-planner recommendations',
@@ -68,6 +70,10 @@ const COMPARE: [string, string, string, string][] = [
 ];
 
 export default function Pricing() {
+  const [checkout, setCheckout] = useState<string | null>(null);
+  useEffect(() => {
+    setCheckout(new URLSearchParams(window.location.search).get('checkout'));
+  }, []);
   return (
     <div style={{ background: CREAM, minHeight: '100vh', color: '#2E3440' }}>
       <style>{`@media print { .no-print { display: none !important; } body { background: white; } }`}</style>
@@ -79,6 +85,19 @@ export default function Pricing() {
             🖨️ Print / save as PDF
           </button>
         </div>
+
+        {checkout === 'success' && (
+          <div role="status" style={{ background: GREEN, color: 'white', border: `2px solid ${GOLD}`, borderRadius: 18, padding: '18px 20px', marginTop: 22, textAlign: 'center', lineHeight: 1.6 }}>
+            <strong style={{ fontSize: 18 }}>🎉 Welcome to Main &amp; Muse — your subscription is active.</strong><br />
+            We&apos;ll email your premium page setup steps shortly — watch for a message from contact@mainandmuse.com.
+            Meanwhile, <Link href="/claim" style={{ color: GOLD, fontWeight: 800 }}>claim your business listing</Link> so we can build your page.
+          </div>
+        )}
+        {checkout === 'cancelled' && (
+          <div role="status" style={{ background: 'white', color: '#2E3440', border: '1px solid #D5DEE8', borderRadius: 18, padding: '16px 20px', marginTop: 22, textAlign: 'center', lineHeight: 1.6 }}>
+            Checkout cancelled — no charge was made. Your free listing stays free, and founding intro pricing is here when you&apos;re ready.
+          </div>
+        )}
 
         <header style={{ textAlign: 'center', padding: '34px 10px 8px' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}><LogoSeal size={84} /></div>
@@ -122,18 +141,33 @@ export default function Pricing() {
                   </li>
                 ))}
               </ul>
-              <Link href={t.href} className="no-print" style={{
+              <a href={t.href} className="no-print" style={{
                 display: 'block', textAlign: 'center', textDecoration: 'none', fontWeight: 900, fontSize: 16,
                 padding: '14px 18px', borderRadius: 28,
                 background: t.featured ? GOLD : GREEN, color: t.featured ? '#2E3440' : 'white',
               }}>
                 {t.cta} →
-              </Link>
+              </a>
+              {t.code && (
+                <p className="no-print" style={{ textAlign: 'center', fontSize: 13.5, lineHeight: 1.55, margin: '10px 0 0', color: t.featured ? '#CBD8E6' : '#5B6B7F' }}>
+                  Secure checkout by Stripe. Enter code{' '}
+                  <strong style={{ color: t.featured ? GOLD : BRICK, letterSpacing: 0.5 }}>{t.code}</strong>{' '}
+                  for the intro price — ends Mar 31, 2027 or first 100 shops.
+                </p>
+              )}
+              {t.secondary && (
+                <Link href={t.secondary.href} className="no-print" style={{
+                  display: 'block', textAlign: 'center', marginTop: 10, fontWeight: 700, fontSize: 14.5,
+                  color: t.featured ? GOLD : BRICK,
+                }}>
+                  {t.secondary.label}
+                </Link>
+              )}
             </section>
           ))}
         </div>
         <p style={{ textAlign: 'center', color: '#5B6B7F', fontSize: 14 }}>
-          Introductory pricing for our first towns. No setup fee, no long-term contract. Paid plans renew monthly at the then-current rate after any intro period; cancel anytime before renewal and you keep access through the paid month — no cancellation fee. Churches and nonprofits list free, always.
+          Founding intro pricing for our first towns — use the code shown on each plan at Stripe checkout; codes end Mar 31, 2027 or after the first 100 shops per plan. No setup fee, no long-term contract. Paid plans renew monthly at the then-current rate after any intro period; cancel anytime before renewal and you keep access through the paid month — no cancellation fee. Churches and nonprofits list free, always.
         </p>
 
         <section style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 22, padding: '26px 22px', marginTop: 26, overflowX: 'auto' }}>
