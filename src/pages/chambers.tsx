@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { LogoSeal } from '../components/Logo';
+import { AiAnswerSection } from '../components/AiAnswer';
+import { VeteranSection } from '../components/Veteran';
 
 const NAVY = '#1B2A4A', DEEP = '#101A2E', COPPER = '#9A4E20', BRASS = '#C9973F', BG = '#F2F5F8', SLATE = '#3D4A5C';
 const serif = "Georgia, 'Times New Roman', serif";
@@ -50,7 +52,11 @@ export default function Chambers() {
           <Link href="/pricing" style={{ color: '#FFD9A8', fontWeight: 800 }}>See what shops pay (free listing forever) →</Link>
         </section>
 
-        <section style={{ textAlign: 'center', padding: '6px 0 36px' }}>
+        <AiAnswerSection />
+
+        <VeteranSection />
+
+        <section style={{ textAlign: 'center', padding: '26px 0 36px' }}>
           <h2 style={{ fontFamily: serif, color: NAVY, fontSize: 26, margin: '0 0 8px' }}>Founding towns are onboarding now</h2>
           <p style={{ color: SLATE, lineHeight: 1.65, maxWidth: 560, margin: '0 auto 18px' }}>Galena, Illinois · Fredericksburg, Texas · Cottonwood, Arizona — and room for yours. A person answers, usually our founder.</p>
           <Link href="/contact" style={{ background: COPPER, color: 'white', textDecoration: 'none', padding: '14px 28px', borderRadius: 28, fontWeight: 900, display: 'inline-block' }}>Bring Main & Muse to your town</Link>

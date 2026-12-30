@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 import { getRef } from '../lib/ref';
+import { OwnerKeyCompact } from '../components/OwnerKey';
 
 const input: React.CSSProperties = { width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginTop: 4, boxSizing: 'border-box' };
 const label: React.CSSProperties = { display: 'block', marginBottom: 12, fontSize: 14, fontWeight: 600 };
@@ -45,6 +46,7 @@ export default function Claim() {
           {saving ? 'Sending…' : 'Claim my page'}
         </button>
       </form>
+      <OwnerKeyCompact />
     </div>
   );
 }

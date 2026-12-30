@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import Head from 'next/head';
 import Link from 'next/link';
-import { supabase } from '../../lib/supabase';
+import { supabase, BUSINESS_COLUMNS_EXT, BUSINESS_COLUMNS } from '../../lib/supabase';
+import { TOWNS } from '../../lib/towns';
 import QRCode from 'qrcode';
 import { isService, tradeIcon } from '../../lib/services';
 import { getTheme } from '../../lib/themes';
@@ -33,7 +35,14 @@ export default function BusinessPage() {
   useEffect(() => {
     if (!slug) return;
     (async () => {
-      const { data, error } = await supabase.from('businesses').select('*').eq('slug', slug).single();
+      // Explicit public columns only (never owner_email/edit_token_hash).
+      // EXT adds pending-migration columns; retry with the base list if
+      // that migration has not landed yet.
+      let { data, error }: { data: any; error: any } =
+        await supabase.from('businesses').select(BUSINESS_COLUMNS_EXT).eq('slug', slug).single();
+      if (error) {
+        ({ data, error } = await supabase.from('businesses').select(BUSINESS_COLUMNS).eq('slug', slug).single());
+      }
       if (error || !data || data.approved === false) { setBiz(null); setLoading(false); return; }
       trackPageView('business', data.slug, data.town || 'galena');
       const { data: rows } = await supabase.from('business_photos').select('url,is_primary').eq('business_id', data.id);
@@ -221,9 +230,108 @@ export default function BusinessPage() {
   };
   const sectionOrder = normalizeSectionOrder(biz.section_order);
 
+  // Per-shop SEO + structured data. NOTE: this page is a client-rendered
+  // static export, so these tags only enter the DOM after the business
+  // loads in the browser — crawlers that don't run JS see the _app
+  // defaults instead. JS-rendering crawlers (Google) and link unfurlers
+  // that execute JS will pick them up.
+  const townObj = TOWNS.find((t) => t.slug === biz.town);
+  const townLabel = townObj ? `${townObj.name}, ${townObj.state}`
+    : String(biz.town || 'Galena').replace(/-/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase());
+  const seoTitle = `${biz.name} — ${townLabel} | Main & Muse`;
+  const rawDescription = biz.description
+    || (biz.special ? `Today's special at ${biz.name} in ${townLabel}: ${biz.special}` : null)
+    || `${biz.name} is a ${biz.category || 'local business'} in ${townLabel}. See hours, specials, photos and reviews on Main & Muse.`;
+  const flatDescription = String(rawDescription).replace(/\s+/g, ' ').trim();
+  const seoDescription = flatDescription.length > 160
+    ? `${flatDescription.slice(0, 157).replace(/\s+\S*$/, '')}…`
+    : flatDescription;
+  const canonicalUrl = `https://mainandmuse.com/business/${encodeURIComponent(biz.slug)}`;
+  // Real menu only — never publish the SAMPLE_MENU preview as structured data.
+  const realMenu = Array.isArray(biz.menu_items) && biz.menu_items.length ? biz.menu_items : null;
+  const menuSections: string[] = realMenu
+    ? Array.from(new Set<string>(realMenu.map((m: any) => m.section || 'Menu'))) : [];
+  const priceOffer = (price: any) => {
+    const m = String(price || '').trim().match(/^\$?(\d+(?:\.\d{1,2})?)$/);
+    return m ? { '@type': 'Offer', price: Number(m[1]), priceCurrency: 'USD' } : undefined;
+  };
+  const lat = Number(biz.lat);
+  const lng = Number(biz.lng);
+  const jsonLd: Record<string, any> = {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: biz.name,
+    description: biz.description || seoDescription,
+    url: canonicalUrl,
+    ...(biz.phone ? { telephone: biz.phone } : {}),
+    // Public listing email only — owner_email is never selected.
+    ...(biz.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(biz.email) ? { email: biz.email } : {}),
+    ...(hero ? { image: hero } : {}),
+    ...(biz.address ? {
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: biz.address,
+        ...(townObj ? { addressLocality: townObj.name, addressRegion: townObj.state } : {}),
+        addressCountry: 'US',
+      },
+    } : {}),
+    ...(Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0)
+      ? { geo: { '@type': 'GeoCoordinates', latitude: lat, longitude: lng } } : {}),
+    ...(website ? { sameAs: [website] } : {}),
+    ...(biz.special ? { makesOffer: { '@type': 'Offer', name: biz.special } } : {}),
+    ...(realMenu ? {
+      hasMenu: {
+        '@type': 'Menu',
+        hasMenuSection: menuSections.map((sec) => ({
+          '@type': 'MenuSection',
+          name: sec,
+          hasMenuItem: realMenu
+            .filter((m: any) => (m.section || 'Menu') === sec)
+            .map((m: any) => ({
+              '@type': 'MenuItem',
+              name: m.name,
+              ...(m.description ? { description: m.description } : {}),
+              ...(priceOffer(m.price) ? { offers: priceOffer(m.price) } : {}),
+            })),
+        })),
+      },
+    } : {}),
+    ...(reviews.length && avgStars ? {
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: Number(avgStars.toFixed(1)),
+        reviewCount: reviews.length,
+        bestRating: 5,
+        worstRating: 1,
+      },
+    } : {}),
+  };
+  // Escape < (and > &) so shop-entered text can never break out of the
+  // script tag; the result is still valid JSON.
+  const jsonLdHtml = JSON.stringify(jsonLd)
+    .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
   return (
     <div style={{ background: theme.bg, minHeight: '100vh', color: theme.ink }}>
+      <Head>
+        <title>{seoTitle}</title>
+        <meta name="description" content={seoDescription} />
+        {/* key="canonical": _app also emits a homepage canonical and
+            next/head does not dedupe link tags — _app's needs the same
+            key (or removal) or both canonicals will be in the DOM. */}
+        <link key="canonical" rel="canonical" href={canonicalUrl} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Main & Muse" />
+        <meta property="og:title" content={seoTitle} />
+        <meta property="og:description" content={seoDescription} />
+        <meta property="og:url" content={canonicalUrl} />
+        {hero && <meta property="og:image" content={hero} />}
+        <meta name="twitter:card" content={hero ? 'summary_large_image' : 'summary'} />
+        <meta name="twitter:title" content={seoTitle} />
+        <meta name="twitter:description" content={seoDescription} />
+        {hero && <meta name="twitter:image" content={hero} />}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml }} />
+      </Head>
       <Link href="/" aria-label="Close and back to map"
         style={{ position: 'fixed', top: 14, right: 14, zIndex: 50, width: 42, height: 42, borderRadius: '50%', background: 'rgba(16,26,46,0.85)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, textDecoration: 'none', boxShadow: '0 3px 10px rgba(0,0,0,0.35)' }}>
         ✕

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { supabase } from '../lib/supabase';
+import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
 import { TRADES, isService, tradeIcon } from '../lib/services';
 import { townFromUrl } from '../lib/towns';
 import { LogoLockup } from '../components/Logo';
@@ -13,7 +13,7 @@ export default function Services() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.from('businesses').select('*').then(({ data }) => {
+    supabase.from('businesses').select(BUSINESS_COLUMNS).then(({ data }) => {
       const rows = ((data as any[]) || [])
         .filter((b) => b.approved !== false && (b.town || 'galena') === town.slug && isService(b))
         .sort((a, b) => Number(b.tier === 'premium') - Number(a.tier === 'premium') || a.name.localeCompare(b.name));

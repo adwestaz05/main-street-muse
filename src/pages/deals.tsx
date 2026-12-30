@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
-import { supabase } from '../lib/supabase';
+import { supabase, BUSINESS_COLUMNS, BUSINESS_COLUMNS_EXT } from '../lib/supabase';
 import { townFromUrl } from '../lib/towns';
 import { TownSelect } from '../components/TownSelect';
 import { LogoMark } from '../components/Logo';
@@ -58,12 +58,10 @@ export default function Deals() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data, error } = await supabase
-        .from('businesses')
-        .select('*')
-        .eq('town', town.slug)
-        .not('special', 'is', null)
-        .neq('special', '');
+      const q = (cols: string) => supabase.from('businesses').select(cols)
+        .eq('town', town.slug).not('special', 'is', null).neq('special', '');
+      let { data, error } = await q(BUSINESS_COLUMNS_EXT);
+      if (error) ({ data, error } = await q(BUSINESS_COLUMNS));
       if (cancelled) return;
       if (error || !data) { setLoadError(true); setDeals([]); return; }
       const rows = (data as any[]).filter(

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { supabase } from '../lib/supabase';
+import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
 import { townFromUrl } from '../lib/towns';
 import { isService } from '../lib/services';
 import { TownSelect } from '../components/TownSelect';
@@ -91,7 +91,7 @@ export default function Plan() {
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase.from('businesses').select('*');
+      const { data } = await supabase.from('businesses').select(BUSINESS_COLUMNS);
       const list = ((data as Biz[]) || []).filter((b: any) =>
         b.approved !== false && (b.town || 'galena') === town.slug && !isService(b));
       const [{ data: photos }, { data: revs }] = await Promise.all([

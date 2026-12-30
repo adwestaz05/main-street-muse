@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { LogoLockup, LogoSeal } from '../components/Logo';
+import { OwnerKeySection } from '../components/OwnerKey';
+import { AiAnswerSection } from '../components/AiAnswer';
+import { VeteranSection } from '../components/Veteran';
 
 const GREEN = '#1B2A4A', BRICK = '#9A4E20', GOLD = '#C9973F', CREAM = '#F2F5F8';
 const serif = "Georgia, 'Times New Roman', serif";
@@ -207,6 +210,10 @@ export default function Pricing() {
             </div>
           ))}
         </section>
+
+        <OwnerKeySection />
+        <AiAnswerSection />
+        <VeteranSection />
 
         <footer style={{ textAlign: 'center', marginTop: 40 }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}><LogoSeal size={64} dark={false} /></div>

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { supabase } from '../../lib/supabase';
+import { supabase, BUSINESS_COLUMNS, BUSINESS_COLUMNS_EXT } from '../../lib/supabase';
 import { THEMES, ACCENTS } from '../../lib/themes';
 import { AMENITIES, AmenityIcon } from '../../lib/amenities';
 import { normalizeSectionOrder, SECTION_LABELS, SectionKey } from '../../lib/sections';
+import { OwnerKeyCompact } from '../../components/OwnerKey';
 
 type Item = { section: string; name: string; description: string; price: string; photo_url?: string };
 const input: React.CSSProperties = { width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginTop: 4, boxSizing: 'border-box' };
@@ -26,19 +27,21 @@ export default function EditBusiness() {
   useEffect(() => {
     if (!slug) return;
     (async () => {
-      const { data } = await supabase.from('businesses').select('*').eq('slug', slug).single();
+      let { data, error } = await supabase.from('businesses').select(BUSINESS_COLUMNS_EXT).eq('slug', slug).single();
+      if (error) ({ data, error } = await supabase.from('businesses').select(BUSINESS_COLUMNS).eq('slug', slug).single());
       if (!data) { setMsg('Business not found.'); return; }
-      setName(data.name);
-      setForm({ description: data.description || '', story: data.story || '', special: data.special || '', special_photo_url: data.special_photo_url || '',
-        hours: data.hours || '', phone: data.phone || '', email: data.email || '', website: data.website || '',
-        accessibility_notes: data.accessibility_notes || '', accessible: data.accessible === true,
-        coupon_enabled: data.coupon_enabled !== false,
-        coupon_expires_days: data.coupon_expires_days ?? 7,
-        coupon_max_redemptions: data.coupon_max_redemptions ?? '',
-        template: data.template || 'arch', accent_color: data.accent_color || '', font_style: data.font_style || '',
-        ...Object.fromEntries(AMENITIES.map((a) => [a.key, data[a.key] === true])) });
-      setMenu(Array.isArray(data.menu_items) ? data.menu_items : []);
-      setOrder(normalizeSectionOrder(data.section_order));
+      const dataAny = data as any;
+      setName(dataAny.name);
+      setForm({ description: dataAny.description || '', story: dataAny.story || '', special: dataAny.special || '', special_photo_url: dataAny.special_photo_url || '',
+        hours: dataAny.hours || '', phone: dataAny.phone || '', email: dataAny.email || '', website: dataAny.website || '',
+        accessibility_notes: dataAny.accessibility_notes || '', accessible: dataAny.accessible === true,
+        coupon_enabled: dataAny.coupon_enabled !== false,
+        coupon_expires_days: dataAny.coupon_expires_days ?? 7,
+        coupon_max_redemptions: dataAny.coupon_max_redemptions ?? '',
+        template: dataAny.template || 'arch', accent_color: dataAny.accent_color || '', font_style: dataAny.font_style || '',
+        ...Object.fromEntries(AMENITIES.map((a) => [a.key, dataAny[a.key] === true])) });
+      setMenu(Array.isArray(dataAny.menu_items) ? dataAny.menu_items : []);
+      setOrder(normalizeSectionOrder(dataAny.section_order));
     })();
   }, [slug]);
 
@@ -72,8 +75,15 @@ export default function EditBusiness() {
       <Link href={slug ? `/business/${slug}` : '/'} style={{ color: '#1B2A4A', fontSize: 14 }}>← View page</Link>
       <h1 style={{ fontSize: 26 }}>Edit {name || 'your page'}</h1>
       <p style={{ color: '#555' }}>Premium owners: update your story, specials, menu/offerings, and photos. Changes go live when you save.</p>
+      <OwnerKeyCompact />
       <form onSubmit={save}>
         <label style={label}>Owner edit code *<input type="password" value={token} onChange={(e) => setToken(e.target.value)} style={input} autoComplete="off" /></label>
+        <p style={{ color: '#43536A', fontSize: 14, lineHeight: 1.55, margin: '-4px 0 16px' }}>
+          Lost your code? We can’t recover the old one — that’s by design. We’ll verify you and
+          issue a new one, and the old one stops working.{' '}
+          <Link href="/contact" style={{ color: '#9A4E20', fontWeight: 700 }}>Ask for a new code</Link>.
+          We will never ask you for your code.
+        </p>
         <label style={label}>Short description<textarea rows={2} value={form.description || ''} onChange={(e) => setForm({ ...form, description: e.target.value })} style={input} /></label>
         <label style={label}>Our story<textarea rows={5} value={form.story || ''} onChange={(e) => setForm({ ...form, story: e.target.value })} style={input} placeholder="Tell visitors who you are, how long you've been on Main Street, what you're known for…" /></label>
         <label style={label}>Today’s special<input value={form.special || ''} onChange={(e) => setForm({ ...form, special: e.target.value })} style={input} placeholder="e.g. 15% off any 2 candles" /></label>

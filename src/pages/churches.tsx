@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { supabase } from '../lib/supabase';
+import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
 import { townFromUrl } from '../lib/towns';
 import { LogoLockup } from '../components/Logo';
 import { TownSelect } from '../components/TownSelect';
@@ -10,7 +10,7 @@ export default function Churches() {
   const [churches, setChurches] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    supabase.from('businesses').select('*').then(({ data }) => {
+    supabase.from('businesses').select(BUSINESS_COLUMNS).then(({ data }) => {
       setChurches(((data as any[]) || [])
         .filter((b) => b.approved !== false && (b.town || 'galena') === town.slug && b.category === 'Church')
         .sort((a, b) => a.name.localeCompare(b.name)));

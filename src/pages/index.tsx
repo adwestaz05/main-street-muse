@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { supabase } from '../lib/supabase';
+import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
 import { LogoMark } from '../components/Logo';
 import { townFromUrl } from '../lib/towns';
 
@@ -125,7 +125,7 @@ export default function Home() {
 
   useEffect(() => {
     async function loadBusinesses() {
-      const { data, error } = await supabase.from('businesses').select('*');
+      const { data, error } = await supabase.from('businesses').select(BUSINESS_COLUMNS);
       if (error || !data) {
         setBusinesses([]);
         setDomStatus('No businesses loaded');

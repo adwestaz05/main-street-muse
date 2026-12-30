@@ -7,10 +7,12 @@ function json(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 function makeCode() {
-  const words = ['maple','river','brick','copper','harbor','willow','summit','meadow','lantern','prairie'];
+  // Stronger codes (2026-12-30 P1): 3 words from 48 + 6 digits
+  // (~48^3 x 900k ≈ 1e11 combinations, vs ~900k before). Still readable aloud.
+  const words = ['maple','river','brick','copper','harbor','willow','summit','meadow','lantern','prairie','cedar','cobble','velvet','harvest','juniper','saddle','timber','orchard','belfry','quilt','ginger','walnut','clover','dune','ember','falcon','granite','hollow','indigo','jasper','kettle','linden','marble','nectar','onyx','pepper','quartz','rowan','saffron','tundra','umber','violet','wicker','yonder','zephyr','alder','birch','cinder'];
   const pick = () => words[crypto.getRandomValues(new Uint32Array(1))[0] % words.length];
-  const num = 1000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 9000);
-  return `${pick()}-${pick()}-${num}`;
+  const num = 100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
+  return `${pick()}-${pick()}-${pick()}-${num}`;
 }
 export async function onRequestPost(context) {
   const { request, env } = context;
