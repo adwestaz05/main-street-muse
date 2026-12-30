@@ -1,4 +1,4 @@
-# Main Street Muse
+# Main & Muse
 
 Galena, IL small-town explorer prototype.
 

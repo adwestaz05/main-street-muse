@@ -1,4 +1,4 @@
-# Main Street Muse — Design Standards
+# Main & Muse — Design Standards
 
 One overall site, many small towns. Global surfaces (landing, pricing,
 planner) are town-agnostic; towns are data underneath (`src/lib/towns.ts`).
@@ -7,7 +7,7 @@ planner) are town-agnostic; towns are data underneath (`src/lib/towns.ts`).
 - Navy `#1B2A4A` primary · deep navy `#101A2E` logo/hero base
 - Silver blue `#E4EBF2` / `#B9C7D8`, borders `#D5DEE8`, page bg `#F2F5F8`
 - Charcoal `#2E3440` text · slate `#5B6B7F` secondary text
-- Warm accents only where the eye should land: copper `#C0682F`
+- Warm accents only where the eye should land: copper `#9A4E20` for text/white-on-copper (AA); `#C0682F` decorative only
   (prices, specials, links), brass `#C9973F` (stars, badges, premium),
   warm window light `#FFD9A8`
 - Georgia serif headlines; clean sans body. Warmth comes from accents,

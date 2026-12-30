@@ -1,4 +1,4 @@
-# Adding a new town to Main Street Muse
+# Adding a new town to Main & Muse
 
 Everything built for Galena replicates: map, GPS near-me, accessibility filter,
 history markers, day planner, coupon QR redemption + owner controls, premium

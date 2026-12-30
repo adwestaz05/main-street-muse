@@ -40,7 +40,7 @@ export default function DashboardExample() {
     const csv = ['Code,Offer,Status,Issued,Redeemed/Expires', ...ROWS.map((r) => r.join(','))].join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    a.download = 'main-street-muse-coupons.csv';
+    a.download = 'main-and-muse-coupons.csv';
     a.click();
   }
   return (
