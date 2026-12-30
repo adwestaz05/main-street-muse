@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase';
 import { getTown } from '../../lib/towns';
 import { isService } from '../../lib/services';
 import { LogoLockup } from '../../components/Logo';
+import { trackPageView } from '../../lib/track';
 
 const GREEN = '#1B2A4A', BRICK = '#9A4E20', GOLD = '#C9973F';
 const serif = "Georgia, 'Times New Roman', serif";
@@ -24,6 +25,7 @@ export default function TownPage() {
 
   useEffect(() => {
     if (!slug) return;
+    if (town.slug === slug) trackPageView('town', town.slug, town.slug);
     setFactIdx(new Date().getDate() % town.didYouKnow.length);
     supabase.from('businesses').select('category,listing_type,town,approved,special').then(({ data }) => {
       const rows = ((data as any[]) || []).filter((b) => b.approved !== false && (b.town || 'galena') === town.slug);

@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { townFromUrl } from '../lib/towns';
 import { TownSelect } from '../components/TownSelect';
 import { LogoMark } from '../components/Logo';
+import { trackPageView } from '../lib/track';
 
 // Today's deals: every approved shop in the selected town with a special
 // posted. Deals are set by each shop (businesses.special); coupon_enabled
@@ -52,7 +53,7 @@ export default function Deals() {
   const [locating, setLocating] = useState(false);
   const [locMsg, setLocMsg] = useState('');
 
-  useEffect(() => { setSaved(loadSaved()); }, []);
+  useEffect(() => { setSaved(loadSaved()); trackPageView('deals', town.slug, town.slug); }, []);
 
   useEffect(() => {
     let cancelled = false;

@@ -7,6 +7,7 @@ import { isService, tradeIcon } from '../../lib/services';
 import { getTheme } from '../../lib/themes';
 import { AMENITIES, AmenityIcon } from '../../lib/amenities';
 import { normalizeSectionOrder, safePhoto, SectionKey } from '../../lib/sections';
+import { trackPageView } from '../../lib/track';
 
 const SAMPLE_MENU = [
   { section: 'Favorites', name: 'House Special', description: 'Your signature item, described in your words.', price: '$12', photo_url: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400' },
@@ -34,6 +35,7 @@ export default function BusinessPage() {
     (async () => {
       const { data, error } = await supabase.from('businesses').select('*').eq('slug', slug).single();
       if (error || !data || data.approved === false) { setBiz(null); setLoading(false); return; }
+      trackPageView('business', data.slug, data.town || 'galena');
       const { data: rows } = await supabase.from('business_photos').select('url,is_primary').eq('business_id', data.id);
       const urls = (rows || []).filter((r: any) => /^https:\/\//.test(r.url || ''))
         .sort((a: any, b: any) => Number(b.is_primary) - Number(a.is_primary)).map((r: any) => r.url);
