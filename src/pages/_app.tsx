@@ -16,7 +16,7 @@ export default function App({ Component, pageProps }: AppProps) {
     <>
       <Head>
         <title>Main & Muse — Your guide to America's main streets</title>
-        <link rel="canonical" href="https://mainandmuse.com/" />
+        <link key="canonical" rel="canonical" href="https://mainandmuse.com/" />
         <meta property="og:site_name" content="Main & Muse" />
         <meta property="og:title" content="Main & Muse — Your guide to America's main streets" />
         <meta name="description" content="Explore small-town main streets: shops, coupon specials, history, accessibility, and a day planner." />
