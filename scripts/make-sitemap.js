@@ -26,7 +26,7 @@ async function main() {
   // Explicit Allow groups for AI search / answer-engine crawlers (a bot that
   // matches its own group ignores the * group, so disallows repeat per group).
   const disallows = 'Allow: /\nDisallow: /admin/\nDisallow: /edit/\nDisallow: /redeem/\n';
-  const aiBots = ['OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Claude-SearchBot', 'Bingbot'];
+  const aiBots = ['OAI-SearchBot', 'ChatGPT-User', 'GPTBot', 'PerplexityBot', 'Perplexity-User', 'Claude-SearchBot', 'Claude-User', 'ClaudeBot', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'Meta-ExternalAgent', 'Amazonbot', 'YouBot', 'DuckAssistBot', 'cohere-ai', 'MistralAI-User', 'Bingbot'];
   fs.writeFileSync(path.join(root, 'public/robots.txt'),
     `User-agent: *\n${disallows}\n` +
     aiBots.map(b => `User-agent: ${b}\n${disallows}`).join('\n') +

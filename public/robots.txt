@@ -16,13 +16,91 @@ Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
 
+User-agent: GPTBot
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
 User-agent: PerplexityBot
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
 
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
 User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: Applebot
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: Amazonbot
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: YouBot
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: cohere-ai
+Allow: /
+Disallow: /admin/
+Disallow: /edit/
+Disallow: /redeem/
+
+User-agent: MistralAI-User
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
