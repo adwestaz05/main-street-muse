@@ -51,6 +51,23 @@ export default function TownPage() {
     }
   }
   const fmtDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+// Event photo: event's own image_url if present, else a category-matched
+// Unsplash scene (free license). Decorative mood photo, not the event itself.
+const EVENT_PHOTOS: [RegExp, string][] = [
+  [/market|farmers/i, 'https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=400'],
+  [/ghost|haunt|halloween/i, 'https://images.unsplash.com/photo-1509557965875-b88c97052f0e?w=400'],
+  [/wine|tasting|vineyard/i, 'https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=400'],
+  [/music|concert|jazz|band/i, 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=400'],
+  [/christmas|holiday|winter|snow|carnival/i, 'https://images.unsplash.com/photo-1512389142860-9c449e58a543?w=400'],
+  [/new year|eve|party|gala/i, 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=400'],
+  [/festival|fair|parade|celebrat/i, 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=400'],
+  [/tour|walk|history|heritage/i, 'https://images.unsplash.com/photo-1467269204594-9661b134dd2b?w=400'],
+  [/art|gallery|craft/i, 'https://images.unsplash.com/photo-1531058020387-3be344556be6?w=400'],
+  [/food|taste|dinner|brunch/i, 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400'],
+];
+const eventPhoto = (ev: any) =>
+  (typeof ev.image_url === 'string' && /^https:\/\//.test(ev.image_url) ? ev.image_url : null) ||
+  (EVENT_PHOTOS.find(([re]) => re.test(`${ev.title} ${ev.description || ''}`)) || [null, 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=400'])[1];
 
   return (
     <div style={{ background: '#F2F5F8', minHeight: '100vh', color: '#2E3440' }}>
@@ -156,7 +173,7 @@ export default function TownPage() {
           </p>
         )}
         {events.map((ev) => (
-          <div key={ev.id} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, marginBottom: 12, display: 'flex', gap: 16 }}>
+          <div key={ev.id} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, marginBottom: 12, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
             <div style={{ width: 92, height: 92, flexShrink: 0, borderRadius: 12, overflow: 'hidden', border: '1px solid #D5DEE8', display: 'flex', flexDirection: 'column', boxSizing: 'border-box', boxShadow: '0 3px 8px rgba(16,26,46,0.12)' }}>
               <div style={{ background: BRICK, color: 'white', textAlign: 'center', fontWeight: 800, fontSize: 13, letterSpacing: 2, padding: '5px 0', textTransform: 'uppercase' }}>
                 {new Date(ev.event_date + 'T12:00:00').toLocaleDateString([], { month: 'short' })}
@@ -166,7 +183,9 @@ export default function TownPage() {
                 <div style={{ fontSize: 11, color: '#5B6B7F', marginTop: 2 }}>{new Date(ev.event_date + 'T12:00:00').toLocaleDateString([], { weekday: 'short' })}{ev.event_time ? ` · ${ev.event_time}` : ''}</div>
               </div>
             </div>
-            <div>
+            <img src={eventPhoto(ev)} alt="" aria-hidden="true" loading="lazy"
+              style={{ width: 92, height: 92, flexShrink: 0, objectFit: 'cover', borderRadius: 12, display: 'block' }} />
+            <div style={{ minWidth: 0 }}>
               <strong style={{ fontSize: 17 }}>{ev.title}</strong>
               {ev.location && <div style={{ color: '#5B6B7F', fontSize: 14 }}>📍 {ev.location}</div>}
               {ev.description && <p style={{ color: '#555', lineHeight: 1.6, margin: '6px 0' }}>{ev.description}</p>}

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { LogoLockup, LogoSeal } from '../components/Logo';
 import { TOWNS, FEATURED_TOWN_SLUG, FEATURED_SHOP, getTown } from '../lib/towns';
+import { SeasonBadge, Snowfall } from '../components/Seasonal';
 
 const GREEN = '#1B2A4A', BRICK = '#9A4E20', CREAM = '#F2F5F8', GOLD = '#C9973F';
 const serif = "Georgia, 'Times New Roman', serif";
@@ -24,10 +25,12 @@ export default function Welcome() {
         <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1600" alt="A welcoming small-town café storefront"
           style={{ width: '100%', height: 'min(78vh, 640px)', objectFit: 'cover', display: 'block' }} />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.42), rgba(16,26,46,0.10) 45%, rgba(16,26,46,0.72))' }} />
+        <Snowfall />
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <LogoLockup size={60} dark />
         </div>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '28px 20px 34px', maxWidth: 860, margin: '0 auto' }}>
+          <SeasonBadge style={{ marginBottom: 14 }} />
           <h1 style={{ fontFamily: serif, fontSize: 'clamp(34px, 7vw, 58px)', lineHeight: 1.08, margin: '0 0 12px' }}>
             Small towns, beautifully<br />easy to explore.
           </h1>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { THEMES, ACCENTS, getTheme } from '../lib/themes';
+import { AMENITIES, AmenityIcon } from '../lib/amenities';
 
 // Fictional example premium page — what a paying shop's mini-website looks like.
 const MENU: [string, [string, string, string][]][] = [
@@ -111,8 +112,10 @@ export default function Example() {
           <p><strong>Hours:</strong> Mon–Sat 7am–3pm · Sun 8am–2pm</p>
           <p><strong>Accessibility:</strong> ♿ Step-free entrance, accessible restroom, wide aisles, large-print menus on request.</p>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {['👪 Family friendly', '🥗 Vegetarian', '🌾 Gluten free', '☕ Free Wi-Fi'].map((t) => (
-              <span key={t} style={{ background: '#EAF0F7', borderRadius: 16, padding: '4px 10px', fontSize: 13 }}>{t}</span>
+            {AMENITIES.filter((a) => ['accessible', 'family_friendly', 'vegetarian', 'gluten_free', 'wifi', 'pet_friendly', 'locally_owned'].includes(a.key)).map((a) => (
+              <span key={a.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: theme.bg, color: theme.primary, border: `1px solid ${theme.accent}`, borderRadius: 16, padding: '6px 12px', fontSize: 13, fontWeight: 600 }}>
+                <AmenityIcon amenityKey={a.key} /> {a.label}
+              </span>
             ))}
           </div>
         </div>
