@@ -95,10 +95,10 @@ export default function DashboardExample() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
             <h2 style={{ fontFamily: serif, color: NAVY, fontSize: 22, margin: 0 }}>Coupon activity</h2>
             <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" onClick={() => setShowSheet(true)} style={{ background: 'white', color: NAVY, border: `1.5px solid ${NAVY}`, padding: '10px 16px', borderRadius: 24, fontWeight: 800, cursor: 'pointer' }}>
+            <button type="button" onClick={() => setShowSheet(true)} style={{ background: 'white', color: NAVY, border: `1.5px solid ${NAVY}`, padding: '10px 16px', borderRadius: 12, fontWeight: 800, cursor: 'pointer' }}>
               View spreadsheet
             </button>
-            <button type="button" onClick={exportCsv} style={{ background: NAVY, color: 'white', border: 'none', padding: '11px 18px', borderRadius: 24, fontWeight: 800, cursor: 'pointer' }}>
+            <button type="button" onClick={exportCsv} style={{ background: NAVY, color: 'white', border: 'none', padding: '11px 18px', borderRadius: 12, fontWeight: 800, cursor: 'pointer' }}>
               Export CSV
             </button>
             </span>

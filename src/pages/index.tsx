@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
 import { LogoMark } from '../components/Logo';
 import { TOWNS, townFromUrl } from '../lib/towns';
+import { LineIcon } from '../components/Icons';
 
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
@@ -62,13 +63,13 @@ function formatDistance(m: number): string {
 
 const AMENITY_ICONS: { key: keyof Business; icon: string; label: string }[] = [
   { key: 'accessible', icon: '♿', label: 'Accessible' },
-  { key: 'family_friendly', icon: '👪', label: 'Family friendly' },
-  { key: 'vegetarian', icon: '🥗', label: 'Vegetarian' },
-  { key: 'gluten_free', icon: '🌾', label: 'Gluten free' },
-  { key: 'alcohol', icon: '🍺', label: 'Alcohol' },
-  { key: 'happy_hour', icon: '🍻', label: 'Happy hour' },
-  { key: 'music', icon: '🎵', label: 'Live music' },
-  { key: 'dancing', icon: '💃', label: 'Dancing' },
+  { key: 'family_friendly', icon: '', label: 'Family friendly' },
+  { key: 'vegetarian', icon: '', label: 'Vegetarian' },
+  { key: 'gluten_free', icon: '', label: 'Gluten free' },
+  { key: 'alcohol', icon: '', label: 'Alcohol' },
+  { key: 'happy_hour', icon: '', label: 'Happy hour' },
+  { key: 'music', icon: '', label: 'Live music' },
+  { key: 'dancing', icon: '', label: 'Dancing' },
 ];
 
 
@@ -274,7 +275,7 @@ export default function Home() {
 
       const icons = AMENITY_ICONS.filter(a => biz[a.key] === true);
       const iconHtml = icons.length
-        ? `<div style="display:flex;gap:8px;margin:10px 0;font-size:18px">${icons.map(a => `<span title="${a.label}">${a.icon}</span>`).join('')}</div>`
+        ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${icons.map(a => `<span style="border:1px solid #B9C7D8;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700;color:#1B2A4A;background:#F2F5F8">${a.icon ? a.icon + ' ' : ''}${a.label}</span>`).join('')}</div>`
         : '';
 
       const website = safeHttpsUrl(biz.website);
@@ -293,13 +294,13 @@ export default function Home() {
           <div style="padding:12px 14px 14px">
             <strong style="font-size:17px;display:block">${escapeHtml(biz.name)}</strong>
             <div style="font-size:13px;color:#666;margin-top:2px">${escapeHtml(biz.category || '')}</div>
-            ${biz.special ? `<div style="display:flex;gap:10px;align-items:center;margin-top:8px">${safeHttpsUrl(biz.special_photo_url) ? `<img src="${escapeHtml(safeHttpsUrl(biz.special_photo_url))}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px;flex:0 0 auto" />` : ''}<div style="font-size:13.5px;color:#9A4E20;font-weight:700;line-height:1.4">🎟️ ${escapeHtml(biz.special)}</div></div>` : ''}
+            ${biz.special ? `<div style="display:flex;gap:10px;align-items:center;margin-top:8px">${safeHttpsUrl(biz.special_photo_url) ? `<img src="${escapeHtml(safeHttpsUrl(biz.special_photo_url))}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px;flex:0 0 auto" />` : ''}<div style="font-size:13.5px;color:#9A4E20;font-weight:700;line-height:1.4"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9A4E20" stroke-width="1.8" style="vertical-align:-2px"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 1 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 1 0 0-4Z"/><path d="M13 6v12" stroke-dasharray="2 2"/></svg> ${escapeHtml(biz.special)}</div></div>` : ''}
             ${iconHtml}
             ${contactLines}
             <button type="button" data-route data-lat="${biz.lat}" data-lng="${biz.lng}" data-label="${escapeHtml(biz.name)}"
-              style="display:block;width:100%;margin-top:12px;background:#1B2A4A;color:white;border:none;padding:12px 14px;border-radius:24px;font-size:14px;font-weight:800;cursor:pointer">Walking directions</button>
+              style="display:block;width:100%;margin-top:12px;background:#1B2A4A;color:white;border:none;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer">Walking directions</button>
             <div style="margin-top:10px;text-align:center">
-              <a href="/business/${encodeURIComponent(biz.slug)}" style="display:block;background:#9A4E20;color:white;text-decoration:none;padding:12px 14px;border-radius:24px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(154,78,32,0.4)">${isPremium ? '★ View details' : 'View details'}</a>
+              <a href="/business/${encodeURIComponent(biz.slug)}" style="display:block;background:#9A4E20;color:white;text-decoration:none;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(154,78,32,0.4)">${isPremium ? '★ View details' : 'View details'}</a>
               ${isPremium ? '' : `<a href="/example" style="display:block;margin-top:8px;color:#5B6B7F;text-decoration:underline;font-size:12px">Own this shop? See premium pages</a>`}
             </div>
           </div>
@@ -339,8 +340,8 @@ export default function Home() {
     if (!showHistory) return;
     town.history.forEach((h) => {
       const el = document.createElement('div');
-      el.textContent = '🏛️';
-      el.style.cssText = 'width:34px;height:34px;border-radius:50%;background:#E4EBF2;border:3px solid #C0682F;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;box-shadow:0 3px 9px rgba(0,0,0,0.35)';
+      el.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7A4A1E" stroke-width="1.8" stroke-linecap="round"><path d="M3 21h18M4 18h16M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 3 3 8h18L12 3Z"/></svg>';
+      el.style.cssText = 'width:36px;height:36px;border-radius:9px;background:#F7F0DC;border:2.5px solid #C0682F;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;box-shadow:0 3px 9px rgba(0,0,0,0.35)';
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', `Historic site: ${h.name}`);
       const popup = new mapboxgl.Popup({ offset: 26, maxWidth: '320px' }).setHTML(`
@@ -408,7 +409,7 @@ export default function Home() {
       const bounds = coords.reduce((b: any, c: any) => b.extend(c), new mapboxgl.LngLatBounds(coords[0], coords[0]));
       map.fitBounds(bounds, { padding: 70, pitch: 45, duration: 900 });
       const mins = Math.max(1, Math.round(route.duration / 60));
-      setDomStatus(`🚶 ${mins} min walk to ${label}${userLoc ? '' : ' (from town center — tap Near me for your route)'}`);
+      setDomStatus(`${mins} min walk to ${label}${userLoc ? '' : ' (from town center — tap Near me for your route)'}`);
     } catch { setDomStatus('Directions unavailable right now'); }
   }
 
@@ -449,7 +450,7 @@ export default function Home() {
           }
         }
       },
-      () => { setLocating(false); setDomStatus('Location permission denied — tap 📍 to retry'); },
+      () => { setLocating(false); setDomStatus('Location permission denied — tap Near me to retry'); },
       { enableHighAccuracy: true, timeout: 10000 }
     );
   }
@@ -465,7 +466,7 @@ export default function Home() {
   const chip = (active: boolean): React.CSSProperties => ({
     background: active ? '#1B2A4A' : 'rgba(250,247,240,0.96)',
     color: active ? 'white' : '#1B2A4A',
-    border: '1px solid #1B2A4A', padding: '8px 12px', borderRadius: 20,
+    border: '1px solid #1B2A4A', padding: '8px 12px', borderRadius: 10,
     fontSize: 13, fontWeight: 600, cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
   });
 
@@ -528,37 +529,34 @@ export default function Home() {
         </div>
         <Link href="/welcome" style={{ fontSize: 12, color: '#FFD9A8', fontWeight: 800, textDecoration: 'none', flexShrink: 0 }}>Change town ›</Link>
       </div>
-      <div style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 84, zIndex: 10, display: 'flex', gap: 4, background: 'rgba(16,26,46,0.92)', padding: 5, borderRadius: 26, boxShadow: '0 6px 22px rgba(16,26,46,0.45)', border: '1px solid rgba(201,151,63,0.4)', maxWidth: '96vw' }}>
+      {/* Labeled square toggles — History lives here only */}
+      <div role="group" aria-label="Map layers" style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 92, zIndex: 10, display: 'flex', gap: 6, maxWidth: '96vw', flexWrap: 'wrap', justifyContent: 'center' }}>
         {([
-          ['🛍️', 'Shops', showShops, () => setShowShops(!showShops)],
-          ['🏛️', 'History', showHistory, () => setShowHistory(!showHistory)],
-          ['♿', 'Accessible only', accessibleOnly, () => setAccessibleOnly(!accessibleOnly)],
+          ['shop', 'Shops', showShops, () => setShowShops(!showShops)],
+          ['landmark', 'History', showHistory, () => setShowHistory(!showHistory)],
+          ['accessible', 'Accessible', accessibleOnly, () => setAccessibleOnly(!accessibleOnly)],
         ] as [string, string, boolean, () => void][]).map(([icon, label, active, fn]) => (
-          <button key={label} type="button" aria-pressed={active} aria-label={label} title={label} onClick={fn}
-            style={{ background: active ? '#9A4E20' : 'transparent', color: 'white', border: 'none', padding: '8px 12px', borderRadius: 20, fontSize: 14, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit', minHeight: 44, minWidth: 44, boxSizing: 'border-box' }}>
-            {icon}
+          <button key={label} type="button" aria-pressed={active} onClick={fn}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: active ? '#9A4E20' : 'rgba(16,26,46,0.92)', color: 'white', border: '1px solid rgba(201,151,63,0.55)', padding: '8px 13px', borderRadius: 10, fontSize: 13.5, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit', minHeight: 44, boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(16,26,46,0.35)' }}>
+            <LineIcon name={icon} size={17} />{label}
           </button>
         ))}
-        <Link href={`/deals?town=${town.slug}`} aria-label={`Today's deals in ${town.name}`}
-          style={{ color: '#FFD9A8', textDecoration: 'none', padding: '8px 10px', borderRadius: 20, fontSize: 12.5, fontWeight: 800, whiteSpace: 'nowrap', minHeight: 44, display: 'inline-flex', alignItems: 'center', boxSizing: 'border-box' }}>
-          🎟️ Deals
-        </Link>
-        <button type="button" onClick={locateMe}
-          style={{ background: userLoc ? '#9A4E20' : 'transparent', color: 'white', border: 'none', padding: '8px 10px', borderRadius: 20, fontSize: 12.5, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit', minHeight: 44, boxSizing: 'border-box' }}>
-          {locating ? '…' : '📍 Near me'}
+        <button type="button" onClick={locateMe} aria-pressed={!!userLoc}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: userLoc ? '#9A4E20' : 'rgba(16,26,46,0.92)', color: 'white', border: '1px solid rgba(201,151,63,0.55)', padding: '8px 13px', borderRadius: 10, fontSize: 13.5, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit', minHeight: 44, boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(16,26,46,0.35)' }}>
+          <LineIcon name="pin" size={17} />{locating ? 'Locating…' : 'Near me'}
         </button>
         {!installed && (installPrompt || isIos) && (
-          <button type="button" onClick={installApp}
-            style={{ background: 'transparent', color: '#FFD9A8', border: 'none', padding: '8px 10px', borderRadius: 20, fontSize: 13, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit', minHeight: 44, minWidth: 44, boxSizing: 'border-box' }}>
-            📲
+          <button type="button" onClick={installApp} aria-label="Install Main & Muse"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: 'rgba(16,26,46,0.92)', color: '#FFD9A8', border: '1px solid rgba(201,151,63,0.55)', padding: '8px 13px', borderRadius: 10, fontSize: 13.5, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit', minHeight: 44, boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(16,26,46,0.35)' }}>
+            <LineIcon name="install" size={17} />Install
           </button>
         )}
       </div>
-{nearbyDeal && (
+      {nearbyDeal && (
         <div role="status" style={{ position: 'absolute', top: 86, left: 12, right: 12, maxWidth: 440, margin: '0 auto', zIndex: 10, background: 'rgba(250,247,240,0.98)', border: '1.5px solid #C9973F', borderRadius: 16, boxShadow: '0 6px 22px rgba(16,26,46,0.35)', padding: '12px 8px 12px 16px', display: 'flex', alignItems: 'flex-start', gap: 6 }}>
           <Link href={`/business/${nearbyDeal.biz.slug}`} style={{ flex: 1, minWidth: 0, textDecoration: 'none', color: '#1B2A4A', padding: '4px 0' }}>
             <span style={{ display: 'block', fontWeight: 800, fontSize: 15, lineHeight: 1.4 }}>
-              🎟️ Deal nearby: {nearbyDeal.biz.name} — <span style={{ color: '#9A4E20' }}>{nearbyDeal.biz.special}</span>
+              Deal nearby: {nearbyDeal.biz.name} — <span style={{ color: '#9A4E20' }}>{nearbyDeal.biz.special}</span>
             </span>
             <span style={{ display: 'block', fontSize: 12.5, color: '#3D4A5C', marginTop: 3, lineHeight: 1.45 }}>
               {formatDistance(nearbyDeal.dist)} · posted by the shop, confirm at the counter. Location-aware browsing — your GPS stays on this device.
@@ -584,28 +582,24 @@ export default function Home() {
       )}
       {showIosInstall && !installed && (
         <div style={{ position: 'absolute', left: 12, right: 12, bottom: 140, zIndex: 11, background: 'white', borderRadius: 14, boxShadow: '0 6px 20px rgba(0,0,0,0.3)', padding: 16, fontSize: 15, lineHeight: 1.55 }}>
-          <strong>📲 Add Main & Muse to your home screen</strong>
+          <strong>Add Main & Muse to your home screen</strong>
           <p style={{ margin: '6px 0' }}>Tap the <strong>Share</strong> button in Safari, then <strong>“Add to Home Screen.”</strong> It opens full-screen like an app and keeps working on spotty signal.</p>
           <button type="button" onClick={() => setShowIosInstall(false)}
-            style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '9px 16px', borderRadius: 20, fontWeight: 700, cursor: 'pointer' }}>Got it</button>
+            style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '9px 16px', borderRadius: 12, fontWeight: 700, cursor: 'pointer' }}>Got it</button>
         </div>
       )}
-      <nav aria-label="Main" style={{ position: 'absolute', left: 12, right: 12, bottom: 16, zIndex: 10, background: 'rgba(30,74,60,0.97)', borderRadius: 26, boxShadow: '0 6px 22px rgba(16,26,46,0.4)', display: 'flex', justifyContent: 'space-around', padding: '9px 6px' }}>
-        {[
-          ['🗺️', 'Map', `/?town=${town.slug}`, true],
-          ['✨', 'Plan my day', `/plan?town=${town.slug}`, false],
-          ['🏛️', 'History', '', false],
-          ['🏘️', 'Town', `/town/${town.slug}`, false],
-          ['ℹ️', 'About', '/welcome', false],
-        ].map(([icon, label, href, active]: any) => href ? (
-          <Link key={label} href={href} style={{ color: active ? '#FFD9A8' : 'white', textDecoration: 'none', textAlign: 'center', fontSize: 11.5, fontWeight: 700, lineHeight: 1.25, minWidth: 56 }}>
-            <span style={{ display: 'block', fontSize: 19 }}>{icon}</span>{label}
+      <nav aria-label="Main" style={{ position: 'absolute', left: 12, right: 12, bottom: 14, zIndex: 10, background: 'rgba(16,26,46,0.97)', border: '1px solid rgba(201,151,63,0.45)', borderRadius: 12, boxShadow: '0 6px 22px rgba(16,26,46,0.45)', display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', padding: 6, gap: 4 }}>
+        {([
+          ['map', 'Map', `/?town=${town.slug}`, true],
+          ['ticket', 'Deals', `/deals?town=${town.slug}`, false],
+          ['spark', 'Plan', `/plan?town=${town.slug}`, false],
+          ['town', 'Town', `/town/${town.slug}`, false],
+          ['info', 'About', '/about', false],
+        ] as [string, string, string, boolean][]).map(([icon, label, href, active]) => (
+          <Link key={label} href={href} aria-current={active ? 'page' : undefined}
+            style={{ color: active ? '#101A2E' : 'white', background: active ? '#C9973F' : 'transparent', textDecoration: 'none', textAlign: 'center', fontSize: 11.5, fontWeight: 800, lineHeight: 1.3, borderRadius: 9, padding: '7px 2px 6px', minHeight: 52, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+            <LineIcon name={icon} size={21} />{label}
           </Link>
-        ) : (
-          <button key={label} type="button" onClick={() => setShowHistory(!showHistory)} aria-pressed={showHistory}
-            style={{ background: 'none', border: 'none', color: showHistory ? '#FFD9A8' : 'white', textAlign: 'center', fontSize: 11.5, fontWeight: 700, lineHeight: 1.25, minWidth: 56, cursor: 'pointer', fontFamily: 'inherit', padding: 0 }}>
-            <span style={{ display: 'block', fontSize: 19 }}>{icon}</span>{label}
-          </button>
         ))}
       </nav>
     </div>

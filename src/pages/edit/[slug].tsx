@@ -94,7 +94,7 @@ export default function EditBusiness() {
           </span>
         </label>
         <div style={{ border: '1px solid #D5DEE8', borderRadius: 12, padding: 14, marginBottom: 14 }}>
-          <h2 style={{ fontSize: 18, marginTop: 0 }}>🎟️ Your coupon</h2>
+          <h2 style={{ fontSize: 18, marginTop: 0 }}>Your coupon</h2>
           <p style={{ color: '#555', fontSize: 14, lineHeight: 1.5 }}>
             Visitors get a one-time QR coupon for your special above and show it at your counter.
             You control it:
@@ -145,7 +145,7 @@ export default function EditBusiness() {
             <span style={{ fontSize: 13, fontWeight: 800 }}>Headlines</span>
             {['serif', 'sans'].map((f) => (
               <button key={f} type="button" onClick={() => setForm({ ...form, font_style: f })}
-                style={{ background: form.font_style === f ? '#1B2A4A' : 'white', color: form.font_style === f ? 'white' : '#1B2A4A', border: '1.5px solid #1B2A4A', borderRadius: 20, padding: '8px 16px', fontWeight: 700, cursor: 'pointer' }}>
+                style={{ background: form.font_style === f ? '#1B2A4A' : 'white', color: form.font_style === f ? 'white' : '#1B2A4A', border: '1.5px solid #1B2A4A', borderRadius: 12, padding: '8px 16px', fontWeight: 700, cursor: 'pointer' }}>
                 {f === 'serif' ? 'Serif' : 'Sans'}
               </button>
             ))}
@@ -195,13 +195,13 @@ export default function EditBusiness() {
           </div>
         ))}
         <button type="button" onClick={() => setMenu([...menu, { section: '', name: '', description: '', price: '' }])}
-          style={{ background: 'white', border: '1px solid #1B2A4A', color: '#1B2A4A', padding: '9px 14px', borderRadius: 20, fontWeight: 600, cursor: 'pointer', marginBottom: 16 }}>
+          style={{ background: 'white', border: '1px solid #1B2A4A', color: '#1B2A4A', padding: '9px 14px', borderRadius: 12, fontWeight: 600, cursor: 'pointer', marginBottom: 16 }}>
           + Add menu item
         </button>
 
         <label style={label}>Add a photo — up to 6 on your page (paste an https photo link)<input value={photoUrl} onChange={(e) => setPhotoUrl(e.target.value)} style={input} placeholder="https://…" /></label>
         {msg && <p style={{ color: msg.startsWith('Saved') ? '#1B2A4A' : '#b00' }}>{msg}</p>}
-        <button disabled={saving} type="submit" style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '13px 22px', borderRadius: 24, fontWeight: 700, cursor: 'pointer' }}>
+        <button disabled={saving} type="submit" style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '13px 22px', borderRadius: 12, fontWeight: 700, cursor: 'pointer' }}>
           {saving ? 'Saving…' : 'Save my page'}
         </button>
       </form>

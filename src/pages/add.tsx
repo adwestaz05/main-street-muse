@@ -128,7 +128,7 @@ export default function AddBusiness() {
       <Link href="/" style={{ color: '#1B2A4A', fontSize: 14 }}>← Back to map</Link>
       <h1 style={{ fontSize: 24, margin: '12px 0' }}>Add a business in {town.name}</h1>
       <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-        {([['storefront', '🏪 Storefront on the map'], ['service', '🔧 Service provider']] as const).map(([v, t]) => (
+        {([['storefront', 'Storefront on the map'], ['service', 'Service provider']] as const).map(([v, t]) => (
           <button key={v} type="button" onClick={() => { setListingType(v); setForm({ ...form, category: v === 'service' ? 'Plumber' : 'Shopping' }); }}
             style={{ flex: 1, padding: '12px 8px', borderRadius: 14, fontWeight: 700, cursor: 'pointer',
               background: listingType === v ? '#1B2A4A' : 'white', color: listingType === v ? 'white' : '#1B2A4A',

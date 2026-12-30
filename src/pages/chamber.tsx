@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { LineIcon, IconTile } from '../components/Icons';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 import { townFromUrl } from '../lib/towns';
@@ -47,14 +48,14 @@ export default function Chamber() {
         <div style={{ margin: '16px 0 6px' }}><LogoLockup size={44} subtitle={`${town.name}, ${town.state}`} /></div>
         <div style={{ margin: '8px 0' }}><TownSelect current={town.slug} path='/chamber' /></div>
         <h1 style={{ fontFamily: serif, fontSize: 'clamp(30px,6vw,44px)', color: GREEN, margin: '10px 0 8px' }}>
-          🤝 {town.chamber.name}
+          {town.chamber.name}
         </h1>
         <p style={{ fontSize: 18, lineHeight: 1.65, color: '#444', maxWidth: 700 }}>{town.chamber.blurb}</p>
         {(town.chamber.website || town.chamber.phone || town.chamber.email) && (
           <p style={{ color: '#555' }}>
             {town.chamber.website && <a href={town.chamber.website} target="_blank" rel="noopener noreferrer" style={{ color: GREEN, fontWeight: 700 }}>Chamber website →</a>}
-            {town.chamber.phone && <> · 📞 {town.chamber.phone}</>}
-            {town.chamber.email && <> · ✉️ {town.chamber.email}</>}
+            {town.chamber.phone && <> · {town.chamber.phone}</>}
+            {town.chamber.email && <> · {town.chamber.email}</>}
           </p>
         )}
 
@@ -74,20 +75,20 @@ export default function Chamber() {
         <h2 style={{ fontFamily: serif, fontSize: 30, color: GREEN }}>How the partnership works</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 16 }}>
           {[
-            ['🏪', 'Members get discovered', 'Every chamber member can list free on the map and in the services & churches directories. Premium pages give shops without websites a mini-website they edit themselves.'],
-            ['🎟️', 'Foot traffic you can count', 'Coupon specials are redeemed by QR in-store and counted per business — real numbers for member reports, grant applications, and tourism boards, not guesswork.'],
-            ['🔁', 'Referrals that reward', 'Members who refer another business earn a free premium month; the chamber earns a finder’s fee on premium signups it brings in. Everybody wins when Main Street grows.'],
-            ['📅', 'One town calendar', 'Festivals, markets, concerts, and community events in one place on the town page — submitted free, reviewed quickly, shared by visitors planning their day.'],
+            ['shop', 'Members get discovered', 'Every chamber member can list free on the map and in the services & churches directories. Premium pages give shops without websites a mini-website they edit themselves.'],
+            ['ticket', 'Foot traffic you can count', 'Coupon specials are redeemed by QR in-store and counted per business — real numbers for member reports, grant applications, and tourism boards, not guesswork.'],
+            ['repeat', 'Referrals that reward', 'Members who refer another business earn a free premium month; the chamber earns a finder’s fee on premium signups it brings in. Everybody wins when Main Street grows.'],
+            ['reservations', 'One town calendar', 'Festivals, markets, concerts, and community events in one place on the town page — submitted free, reviewed quickly, shared by visitors planning their day.'],
           ].map(([icon, title, text]) => (
             <div key={title} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 18, padding: 22 }}>
-              <div style={{ fontSize: 30 }}>{icon}</div>
+              <IconTile name={icon} />
               <h3 style={{ fontFamily: serif, fontSize: 20, color: GREEN, margin: '10px 0 6px' }}>{title}</h3>
               <p style={{ color: '#555', lineHeight: 1.65, margin: 0 }}>{text}</p>
             </div>
           ))}
         </div>
 
-        <section style={{ background: '#E4EBF2', border: '1px solid #D5DEE8', borderRadius: 22, padding: '28px 24px', marginTop: 30 }}>
+        <section style={{ background: '#E4EBF2', border: '1px solid #D5DEE8', borderRadius: 12, padding: '28px 24px', marginTop: 30 }}>
           <h2 style={{ fontFamily: serif, fontSize: 28, color: GREEN, marginTop: 0 }}>Partner with Main & Muse</h2>
           <p style={{ color: '#555', lineHeight: 1.65 }}>
             Chamber directors, tourism boards, and main-street associations: tell us about your town
@@ -99,7 +100,7 @@ export default function Chamber() {
             <label style={label}>About your town / chamber<textarea rows={4} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} style={input}
               placeholder="Town, number of member businesses, what you’d like to accomplish…" /></label>
             {msg && <p style={{ color: GREEN, fontWeight: 600 }}>{msg}</p>}
-            <button type="submit" style={{ background: BRICK, color: 'white', border: 'none', padding: '13px 24px', borderRadius: 26, fontWeight: 800, fontSize: 16, cursor: 'pointer' }}>
+            <button type="submit" style={{ background: BRICK, color: 'white', border: 'none', padding: '13px 24px', borderRadius: 12, fontWeight: 800, fontSize: 16, cursor: 'pointer' }}>
               Start the conversation
             </button>
           </form>

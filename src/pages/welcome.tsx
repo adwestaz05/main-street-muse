@@ -2,18 +2,19 @@ import Seo from '../components/Seo';
 import Link from 'next/link';
 import { LogoLockup, LogoSeal } from '../components/Logo';
 import { TOWNS, FEATURED_TOWN_SLUG, FEATURED_SHOP, getTown } from '../lib/towns';
-import { SeasonBadge, Snowfall } from '../components/Seasonal';
+import { Snowfall } from '../components/Seasonal';
+import { LineIcon, IconTile } from '../components/Icons';
 
 const GREEN = '#1B2A4A', BRICK = '#9A4E20', CREAM = '#F2F5F8', GOLD = '#C9973F';
 const serif = "Georgia, 'Times New Roman', serif";
 
 const FEATURES = [
-  { icon: '🗺️', title: 'A living map of Main Street', text: 'Every shop, café, and tasting room as a photo pin on a 3D map — tap for hours, specials, and directions. GPS shows what is near you right now.' },
-  { icon: '🎟️', title: 'Coupon specials, one tap', text: 'Grab a one-time QR coupon for a shop’s special and show it at the counter. No clipping, no apps to juggle, no screenshots reused.' },
-  { icon: '✨', title: 'Plan my day', text: 'Tell us your time, interests, and budget. We build a walkable itinerary around opening hours — coffee in the morning, lunch at midday, history in between.' },
-  { icon: '🏛️', title: 'History where you stand', text: 'Bronze markers tell the town’s story on the spot — the oldest building, the market house jail, the hotel where Lincoln spoke.' },
-  { icon: '♿', title: 'Accessibility first', text: 'Filter for step-free entrances, see accessibility notes before you go, and plan a day that works for everyone in your group.' },
-  { icon: '📲', title: 'Installs like an app', text: 'Add it to your home screen in seconds. It opens full-screen and keeps working when small-town signal gets spotty.' },
+  { icon: 'map', title: 'A living map of Main Street', text: 'Every shop, café, and tasting room as a photo pin on a 3D map — tap for hours, specials, and directions. GPS shows what is near you right now.' },
+  { icon: 'ticket', title: 'Coupon specials, one tap', text: 'Grab a one-time QR coupon for a shop’s special and show it at the counter. No clipping, no apps to juggle, no screenshots reused.' },
+  { icon: 'spark', title: 'Plan my day', text: 'Tell us your time, interests, and budget. We build a walkable itinerary around opening hours — coffee in the morning, lunch at midday, history in between.' },
+  { icon: 'landmark', title: 'History where you stand', text: 'Bronze markers tell the town’s story on the spot — the oldest building, the market house jail, the hotel where Lincoln spoke.' },
+  { icon: 'accessible', title: 'Accessibility first', text: 'Filter for step-free entrances, see accessibility notes before you go, and plan a day that works for everyone in your group.' },
+  { icon: 'install', title: 'Installs like an app', text: 'Add it to your home screen in seconds. It opens full-screen and keeps working when small-town signal gets spotty.' },
 ];
 
 export default function Welcome() {
@@ -25,31 +26,30 @@ export default function Welcome() {
       {/* Hero */}
       <header style={{ position: 'relative', color: 'white' }}>
         <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1600" alt="A welcoming small-town café storefront"
-          style={{ width: '100%', height: 'min(78vh, 640px)', objectFit: 'cover', display: 'block' }} />
+          style={{ width: '100%', height: 'min(52vh, 520px)', minHeight: 380, objectFit: 'cover', display: 'block' }} />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.42), rgba(16,26,46,0.10) 45%, rgba(16,26,46,0.72))' }} />
         <Snowfall />
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <LogoLockup size={60} dark />
         </div>
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '28px 20px 34px', maxWidth: 860, margin: '0 auto' }}>
-          <SeasonBadge style={{ marginBottom: 14 }} />
-          <h1 style={{ fontFamily: serif, fontSize: 'clamp(34px, 7vw, 58px)', lineHeight: 1.08, margin: '0 0 12px' }}>
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '20px 20px 58px', maxWidth: 860, margin: '0 auto' }}>
+          <p style={{ letterSpacing: 3, fontSize: 12, fontWeight: 800, color: '#FFD9A8', textTransform: 'uppercase', margin: '0 0 10px' }}>Free visitor guide · No app download</p>
+          <h1 style={{ fontFamily: serif, fontSize: 'clamp(32px, 6vw, 52px)', lineHeight: 1.08, margin: '0 0 12px' }}>
             Small towns, beautifully<br />easy to explore.
           </h1>
           <p style={{ fontSize: 'clamp(16px, 2.6vw, 20px)', lineHeight: 1.55, maxWidth: 620, margin: '0 0 22px', color: '#E6EDF4' }}>
-            Main & Muse turns a historic downtown into your pocket guide — shops, coupon
-            specials, local history, and a day planned around your time, budget, and accessibility needs.
+            Shops, deals, history and a day planned around you — in Galena, Fredericksburg &amp; Cottonwood.
           </p>
         </div>
       </header>
 
       {/* Town selector card — overlaps hero, primary action */}
       <div style={{ maxWidth: 860, margin: '-44px auto 0', padding: '0 20px', position: 'relative', zIndex: 2 }}>
-        <div style={{ background: 'white', borderRadius: 20, boxShadow: '0 14px 34px rgba(16,26,46,0.22)', padding: '20px 20px 22px', border: '1px solid #D5DEE8' }}>
+        <div style={{ background: 'white', borderRadius: 12, boxShadow: '0 14px 34px rgba(16,26,46,0.22)', padding: '20px 20px 22px', border: '1px solid #D5DEE8' }}>
           <label htmlFor="town-select" style={{ display: 'block', fontFamily: serif, fontSize: 20, color: GREEN, marginBottom: 10 }}>Where are you headed?</label>
           <select id="town-select" aria-label="Choose a town" defaultValue=""
             onChange={(e) => { if (e.target.value) window.location.href = e.target.value; }}
-            style={{ width: '100%', background: CREAM, color: GREEN, border: '1.5px solid #B9C7D8', padding: '15px 16px', borderRadius: 14, fontWeight: 800, fontSize: 17, cursor: 'pointer', marginBottom: 12 }}>
+            style={{ width: '100%', background: CREAM, color: GREEN, border: '1.5px solid #B9C7D8', padding: '15px 16px', borderRadius: 10, fontWeight: 800, fontSize: 17, cursor: 'pointer', marginBottom: 12 }}>
             <option value="">Choose a town…</option>
             {TOWNS.filter((t) => !t.comingSoon).map((t) => (
               <option key={t.slug} value={`/town/${t.slug}`}>{t.name}, {t.state}</option>
@@ -59,25 +59,22 @@ export default function Welcome() {
             ))}
           </select>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <Link href="/" style={{ background: GOLD, color: '#2E3440', textDecoration: 'none', padding: '15px 10px', borderRadius: 14, fontWeight: 900, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 54, boxSizing: 'border-box' }}>
+            <Link href="/" style={{ background: GOLD, color: '#2E3440', textDecoration: 'none', padding: '15px 10px', borderRadius: 10, fontWeight: 900, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 54, boxSizing: 'border-box' }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
               Explore the map
             </Link>
-            <Link href="/plan" style={{ background: GREEN, color: 'white', textDecoration: 'none', padding: '15px 10px', borderRadius: 14, fontWeight: 800, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 54, boxSizing: 'border-box' }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>
-              Plan my day
+            <Link href="/deals" style={{ background: GREEN, color: 'white', textDecoration: 'none', padding: '15px 10px', borderRadius: 10, fontWeight: 800, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 54, boxSizing: 'border-box' }}>
+              <LineIcon name="ticket" size={20} />
+              Today&rsquo;s deals
             </Link>
           </div>
-          <Link href="/deals" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10, minHeight: 44, color: BRICK, fontWeight: 800, fontSize: 15.5, textDecoration: 'none' }}>
-            🎟️ See today&rsquo;s deals in town →
-          </Link>
         </div>
       </div>
 
       {/* Talk to the planner — flagship */}
       <section style={{ maxWidth: 860, margin: '22px auto 0', padding: '0 20px' }}>
-        <Link href="/plan" style={{ display: 'flex', alignItems: 'center', gap: 16, background: `linear-gradient(135deg,#101A2E,${GREEN})`, color: 'white', textDecoration: 'none', borderRadius: 20, padding: '22px 22px', border: `1px solid ${GOLD}` }}>
-          <span style={{ flexShrink: 0, width: 58, height: 58, borderRadius: '50%', background: GOLD, color: '#2E3440', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Link href="/plan" style={{ display: 'flex', alignItems: 'center', gap: 16, background: `linear-gradient(135deg,#101A2E,${GREEN})`, color: 'white', textDecoration: 'none', borderRadius: 12, padding: '22px 22px', border: `1px solid ${GOLD}` }}>
+          <span style={{ flexShrink: 0, width: 58, height: 58, borderRadius: 12, background: GOLD, color: '#2E3440', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
           </span>
           <span>
@@ -99,7 +96,7 @@ export default function Welcome() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(270px,1fr))', gap: 16, margin: '24px 0 10px' }}>
           {FEATURES.map((f) => (
             <div key={f.title} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 18, padding: 22 }}>
-              <div style={{ fontSize: 32 }}>{f.icon}</div>
+              <IconTile name={f.icon} />
               <h3 style={{ fontFamily: serif, fontSize: 20, color: GREEN, margin: '10px 0 6px' }}>{f.title}</h3>
               <p style={{ color: '#555', lineHeight: 1.6, margin: 0 }}>{f.text}</p>
             </div>
@@ -124,13 +121,13 @@ export default function Welcome() {
         {/* Featured this month */}
         {(() => { const ft = getTown(FEATURED_TOWN_SLUG); return (
         <section style={{ margin: '34px 0 6px' }}>
-          <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN, margin: '0 0 14px' }}>⭐ Featured this month</h2>
+          <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN, margin: '0 0 14px' }}>Featured this month</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 16 }}>
             <Link href={`/town/${ft.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-              <div style={{ borderRadius: 20, overflow: 'hidden', background: 'white', border: '1px solid #D5DEE8', height: '100%' }}>
+              <div style={{ borderRadius: 12, overflow: 'hidden', background: 'white', border: '1px solid #D5DEE8', height: '100%' }}>
                 <div style={{ position: 'relative' }}>
                   <img src={ft.heroPhoto} alt={`${ft.name}, ${ft.state}`} style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} />
-                  <span style={{ position: 'absolute', top: 14, left: 14, background: GOLD, color: '#2E3440', fontWeight: 900, fontSize: 13, padding: '6px 14px', borderRadius: 16 }}>🏘️ TOWN OF THE MONTH</span>
+                  <span style={{ position: 'absolute', top: 14, left: 14, background: GOLD, color: '#2E3440', fontWeight: 900, fontSize: 13, padding: '6px 12px', borderRadius: 8 }}>TOWN OF THE MONTH</span>
                 </div>
                 <div style={{ padding: 22 }}>
                   <div style={{ fontFamily: serif, fontSize: 28, color: GREEN }}>{ft.name}, {ft.state}</div>
@@ -140,16 +137,16 @@ export default function Welcome() {
               </div>
             </Link>
             <Link href={`/?town=${FEATURED_SHOP.townSlug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-              <div style={{ borderRadius: 20, overflow: 'hidden', background: 'white', border: '1px solid #D5DEE8', height: '100%' }}>
+              <div style={{ borderRadius: 12, overflow: 'hidden', background: 'white', border: '1px solid #D5DEE8', height: '100%' }}>
                 <div style={{ position: 'relative' }}>
                   <img src={FEATURED_SHOP.photo} alt={FEATURED_SHOP.name} style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} />
-                  <span style={{ position: 'absolute', top: 14, left: 14, background: BRICK, color: 'white', fontWeight: 900, fontSize: 13, padding: '6px 14px', borderRadius: 16 }}>🛍️ SHOP OF THE MONTH</span>
+                  <span style={{ position: 'absolute', top: 14, left: 14, background: BRICK, color: 'white', fontWeight: 900, fontSize: 13, padding: '6px 12px', borderRadius: 8 }}>SHOP OF THE MONTH</span>
                 </div>
                 <div style={{ padding: 22 }}>
                   <div style={{ fontFamily: serif, fontSize: 28, color: GREEN }}>{FEATURED_SHOP.name}</div>
                   <p style={{ color: '#5B6B7F', fontWeight: 700, margin: '4px 0' }}>{FEATURED_SHOP.category} · {FEATURED_SHOP.townLabel}</p>
                   <p style={{ color: '#555', lineHeight: 1.6 }}>{FEATURED_SHOP.blurb}</p>
-                  <p style={{ fontWeight: 800, color: BRICK }}>🎟️ {FEATURED_SHOP.special}</p>
+                  <p style={{ fontWeight: 800, color: BRICK, display: 'flex', alignItems: 'center', gap: 8 }}><LineIcon name="ticket" size={18} /> {FEATURED_SHOP.special}</p>
                   <span style={{ fontWeight: 800, color: BRICK }}>Find it on the map →</span>
                 </div>
               </div>
@@ -187,7 +184,7 @@ export default function Welcome() {
         </div>
 
         {/* For businesses */}
-        <section style={{ background: '#E4EBF2', border: '1px solid #D5DEE8', borderRadius: 22, padding: '30px 26px', margin: '34px 0' }}>
+        <section style={{ background: '#E4EBF2', border: '1px solid #D5DEE8', borderRadius: 12, padding: '30px 26px', margin: '34px 0' }}>
           <h2 style={{ fontFamily: serif, fontSize: 30, color: GREEN, marginTop: 0 }}>Own a shop on Main Street?</h2>
           <p style={{ color: '#555', fontSize: 17, lineHeight: 1.65, maxWidth: 720 }}>
             A free listing puts your photo pin on the map. A <strong>premium page</strong> is your mini-website —
@@ -196,13 +193,13 @@ export default function Welcome() {
             foot traffic it brings through your door.
           </p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
-            <Link href="/example" style={{ background: GREEN, color: 'white', textDecoration: 'none', padding: '13px 22px', borderRadius: 26, fontWeight: 800 }}>
+            <Link href="/example" style={{ background: GREEN, color: 'white', textDecoration: 'none', padding: '13px 22px', borderRadius: 12, fontWeight: 800 }}>
               See an example premium page
             </Link>
-            <Link href="/add" style={{ background: 'white', color: GREEN, border: `1.5px solid ${GREEN}`, textDecoration: 'none', padding: '13px 22px', borderRadius: 26, fontWeight: 700 }}>
+            <Link href="/add" style={{ background: 'white', color: GREEN, border: `1.5px solid ${GREEN}`, textDecoration: 'none', padding: '13px 22px', borderRadius: 12, fontWeight: 700 }}>
               Add your business free
             </Link>
-            <Link href="/pricing" style={{ background: GOLD, color: '#2E3440', textDecoration: 'none', padding: '13px 22px', borderRadius: 26, fontWeight: 800 }}>
+            <Link href="/pricing" style={{ background: GOLD, color: '#2E3440', textDecoration: 'none', padding: '13px 22px', borderRadius: 12, fontWeight: 800 }}>
               See plans & pricing
             </Link>
           </div>

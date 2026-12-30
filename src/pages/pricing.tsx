@@ -1,4 +1,5 @@
 import Seo from '../components/Seo';
+import { LineIcon, IconTile } from '../components/Icons';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { LogoLockup, LogoSeal } from '../components/Logo';
@@ -91,14 +92,14 @@ export default function Pricing() {
         <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <Link href="/welcome" style={{ textDecoration: 'none' }}><LogoLockup size={42} /></Link>
           <button type="button" onClick={() => window.print()}
-            style={{ background: 'white', color: GREEN, border: `1.5px solid ${GREEN}`, padding: '10px 18px', borderRadius: 24, fontWeight: 800, cursor: 'pointer' }}>
-            🖨️ Print / save as PDF
+            style={{ background: 'white', color: GREEN, border: `1.5px solid ${GREEN}`, padding: '10px 18px', borderRadius: 12, fontWeight: 800, cursor: 'pointer' }}>
+            Print / save as PDF
           </button>
         </div>
 
         {checkout === 'success' && (
           <div role="status" style={{ background: GREEN, color: 'white', border: `2px solid ${GOLD}`, borderRadius: 18, padding: '18px 20px', marginTop: 22, textAlign: 'center', lineHeight: 1.6 }}>
-            <strong style={{ fontSize: 18 }}>🎉 Welcome to Main &amp; Muse — your subscription is active.</strong><br />
+            <strong style={{ fontSize: 18 }}>Welcome to Main &amp; Muse — your subscription is active.</strong><br />
             We&apos;ll email your premium page setup steps shortly — watch for a message from contact@mainandmuse.com.
             Meanwhile, <Link href="/claim" style={{ color: GOLD, fontWeight: 800 }}>claim your business listing</Link> so we can build your page.
           </div>
@@ -126,7 +127,7 @@ export default function Pricing() {
             <section key={t.name} style={{
               background: t.featured ? GREEN : 'white', color: t.featured ? 'white' : '#2E3440',
               border: t.featured ? `3px solid ${GOLD}` : '1px solid #D5DEE8',
-              borderRadius: 24, padding: '28px 24px', position: 'relative',
+              borderRadius: 12, padding: '28px 24px', position: 'relative',
               boxShadow: t.featured ? '0 14px 34px rgba(27,42,74,0.35)' : '0 4px 16px rgba(60,50,30,0.07)',
               display: 'flex', flexDirection: 'column',
             }}>
@@ -141,7 +142,7 @@ export default function Pricing() {
                 <span style={{ color: t.featured ? '#B9C7D8' : '#5B6B7F', fontWeight: 600 }}> {t.per}</span>
               </div>
               {t.promo && (
-                <p style={{ margin: '-2px 0 10px', fontWeight: 800, fontSize: 14, color: t.featured ? GOLD : BRICK }}>🎉 {t.promo}</p>
+                <p style={{ margin: '-2px 0 10px', fontWeight: 800, fontSize: 14, color: t.featured ? GOLD : BRICK }}>{t.promo}</p>
               )}
               <p style={{ lineHeight: 1.6, color: t.featured ? '#CBD8E6' : '#555', marginTop: 0 }}>{t.tagline}</p>
               <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 22px', lineHeight: 1.55, flex: 1 }}>
@@ -153,7 +154,7 @@ export default function Pricing() {
               </ul>
               <a href={t.href} className="no-print" style={{
                 display: 'block', textAlign: 'center', textDecoration: 'none', fontWeight: 900, fontSize: 16,
-                padding: '14px 18px', borderRadius: 28,
+                padding: '14px 18px', borderRadius: 12,
                 background: t.featured ? GOLD : GREEN, color: t.featured ? '#2E3440' : 'white',
               }}>
                 {t.cta} →
@@ -180,7 +181,7 @@ export default function Pricing() {
           Founding intro pricing for our first towns — use the code shown on each plan at Stripe checkout; codes end Mar 31, 2027 or after the first 100 shops per plan. No setup fee, no long-term contract. Paid plans renew monthly at the then-current rate after any intro period; cancel anytime before renewal and you keep access through the paid month — no cancellation fee. Churches and nonprofits list free, always.
         </p>
 
-        <section style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 22, padding: '26px 22px', marginTop: 26, overflowX: 'auto' }}>
+        <section style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 12, padding: '26px 22px', marginTop: 26, overflowX: 'auto' }}>
           <h2 style={{ fontFamily: serif, fontSize: 28, color: GREEN, marginTop: 0 }}>Compare the tiers</h2>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15, minWidth: 560 }}>
             <thead>
@@ -206,12 +207,12 @@ export default function Pricing() {
 
         <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16, marginTop: 26 }}>
           {[
-            ['🎟️', 'Proof, not promises', 'Every deals-board redemption is counted at your counter by QR scan. If Main & Muse isn’t bringing people in, you’ll know — and so will we.'],
-            ['🔁', 'Refer a neighbor, earn a month', 'Premium members who refer another business earn a free month. Chambers earn a finder’s fee on signups they bring in. Main Street grows together.'],
-            ['🏘️', 'Built for small towns', 'History markers, church listings, local services, events, accessibility — the whole town on one map, launching in Galena, Illinois and expanding town by town.'],
+            ['ticket', 'Proof, not promises', 'Every deals-board redemption is counted at your counter by QR scan. If Main & Muse isn’t bringing people in, you’ll know — and so will we.'],
+            ['repeat', 'Refer a neighbor, earn a month', 'Premium members who refer another business earn a free month. Chambers earn a finder’s fee on signups they bring in. Main Street grows together.'],
+            ['town', 'Built for small towns', 'History markers, church listings, local services, events, accessibility — the whole town on one map, launching in Galena, Illinois and expanding town by town.'],
           ].map(([icon, title, text]) => (
-            <div key={title} style={{ background: '#E4EBF2', border: '1px solid #D5DEE8', borderRadius: 20, padding: 24 }}>
-              <div style={{ fontSize: 30 }}>{icon}</div>
+            <div key={title} style={{ background: '#E4EBF2', border: '1px solid #D5DEE8', borderRadius: 12, padding: 24 }}>
+              <IconTile name={icon} />
               <h3 style={{ fontFamily: serif, fontSize: 21, color: GREEN, margin: '10px 0 6px' }}>{title}</h3>
               <p style={{ color: '#555', lineHeight: 1.65, margin: 0 }}>{text}</p>
             </div>

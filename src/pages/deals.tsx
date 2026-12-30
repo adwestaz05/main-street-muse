@@ -121,7 +121,7 @@ export default function Deals() {
 
   const chip = (active: boolean): React.CSSProperties => ({
     background: active ? NAVY : 'white', color: active ? 'white' : NAVY,
-    border: `1.5px solid ${NAVY}`, padding: '10px 16px', borderRadius: 24,
+    border: `1.5px solid ${NAVY}`, padding: '10px 16px', borderRadius: 12,
     fontSize: 14, fontWeight: 800, cursor: 'pointer', minHeight: 44, boxSizing: 'border-box',
     fontFamily: 'inherit', whiteSpace: 'nowrap',
   });
@@ -157,8 +157,8 @@ export default function Deals() {
         {/* Location-aware browsing (optional, on-device) */}
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <button type="button" onClick={useMyLocation} disabled={locating} aria-pressed={!!userLoc}
-            style={{ background: userLoc ? COPPER : 'white', color: userLoc ? 'white' : COPPER, border: `1.5px solid ${COPPER}`, padding: '10px 18px', borderRadius: 24, fontWeight: 800, fontSize: 15, cursor: locating ? 'wait' : 'pointer', minHeight: 44, boxSizing: 'border-box', fontFamily: 'inherit' }}>
-            📍 {locating ? 'Finding you…' : userLoc ? 'Nearest first ✓' : 'Use my location'}
+            style={{ background: userLoc ? COPPER : 'white', color: userLoc ? 'white' : COPPER, border: `1.5px solid ${COPPER}`, padding: '10px 18px', borderRadius: 12, fontWeight: 800, fontSize: 15, cursor: locating ? 'wait' : 'pointer', minHeight: 44, boxSizing: 'border-box', fontFamily: 'inherit' }}>
+            {locating ? 'Finding you…' : userLoc ? 'Nearest first ✓' : 'Use my location'}
           </button>
           <span style={{ color: '#3D4A5C', fontSize: 14, lineHeight: 1.45 }}>
             Location-aware browsing: GPS sorts deals by distance and stays on your device — never sent anywhere.
@@ -169,7 +169,7 @@ export default function Deals() {
         {savedHere > 0 && (
           <Link href={`/plan?town=${town.slug}`}
             style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, background: NAVY, color: 'white', textDecoration: 'none', borderRadius: 16, padding: '14px 18px', marginTop: 16, fontWeight: 800, minHeight: 44, boxSizing: 'border-box' }}>
-            <span>📌 {savedHere} deal{savedHere === 1 ? '' : 's'} saved to your plan</span>
+            <span>{savedHere} deal{savedHere === 1 ? '' : 's'} saved to your plan</span>
             <span style={{ color: '#FFD9A8', whiteSpace: 'nowrap' }}>Plan my day →</span>
           </Link>
         )}
@@ -194,7 +194,7 @@ export default function Deals() {
             <p style={{ color: '#3D4A5C', lineHeight: 1.6, margin: '0 0 16px' }}>
               Something interrupted the connection. The map still shows every shop and its special.
             </p>
-            <Link href={`/?town=${town.slug}`} style={{ display: 'inline-flex', alignItems: 'center', background: COPPER, color: 'white', textDecoration: 'none', padding: '12px 22px', borderRadius: 24, fontWeight: 800, minHeight: 44, boxSizing: 'border-box' }}>
+            <Link href={`/?town=${town.slug}`} style={{ display: 'inline-flex', alignItems: 'center', background: COPPER, color: 'white', textDecoration: 'none', padding: '12px 22px', borderRadius: 12, fontWeight: 800, minHeight: 44, boxSizing: 'border-box' }}>
               Open the {town.name} map
             </Link>
           </div>
@@ -209,8 +209,8 @@ export default function Deals() {
               Shops add specials anytime, so check back — or browse the map for every
               shop, café, and tasting room in town.
             </p>
-            <Link href={`/?town=${town.slug}`} style={{ display: 'inline-flex', alignItems: 'center', background: COPPER, color: 'white', textDecoration: 'none', padding: '12px 22px', borderRadius: 24, fontWeight: 800, minHeight: 44, boxSizing: 'border-box' }}>
-              🗺️ Browse the {town.name} map
+            <Link href={`/?town=${town.slug}`} style={{ display: 'inline-flex', alignItems: 'center', background: COPPER, color: 'white', textDecoration: 'none', padding: '12px 22px', borderRadius: 12, fontWeight: 800, minHeight: 44, boxSizing: 'border-box' }}>
+              Browse the {town.name} map
             </Link>
           </div>
         )}
@@ -239,10 +239,10 @@ export default function Deals() {
                       style={{ width: '100%', height: 160, objectFit: 'cover', display: 'block' }} />
                     <div style={{ padding: '14px 16px 4px' }}>
                       <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: 0.6, textTransform: 'uppercase', color: '#3D4A5C' }}>
-                        {d.category || 'Local shop'}{dist != null ? ` · 📍 ${formatDistance(dist)}` : ''}
+                        {d.category || 'Local shop'}{dist != null ? ` · ${formatDistance(dist)} away` : ''}
                       </div>
                       <h2 style={{ fontFamily: serif, fontSize: 22, color: NAVY, margin: '4px 0 6px', lineHeight: 1.2 }}>{d.name}</h2>
-                      <p style={{ color: COPPER, fontWeight: 800, fontSize: 16, lineHeight: 1.45, margin: 0 }}>🎟️ {d.special}</p>
+                      <p style={{ color: COPPER, fontWeight: 800, fontSize: 16, lineHeight: 1.45, margin: 0 }}>{d.special}</p>
                       <p style={{ color: '#3D4A5C', fontSize: 13.5, lineHeight: 1.5, margin: '6px 0 0' }}>
                         {d.coupon_enabled !== false ? 'Coupon code on the shop page · ' : ''}posted by the shop — confirm at the counter{d.hours ? ` · ${d.hours}` : ''}
                       </p>
@@ -250,8 +250,8 @@ export default function Deals() {
                   </Link>
                   <div style={{ padding: '12px 16px 16px', marginTop: 'auto' }}>
                     <button type="button" aria-pressed={isSaved} onClick={() => toggleSaved(d.slug)}
-                      style={{ width: '100%', background: isSaved ? NAVY : 'white', color: isSaved ? 'white' : NAVY, border: `1.5px solid ${NAVY}`, padding: '11px 16px', borderRadius: 24, fontWeight: 800, fontSize: 15, cursor: 'pointer', minHeight: 44, boxSizing: 'border-box', fontFamily: 'inherit' }}>
-                      {isSaved ? '📌 Added to plan ✓' : '📌 Add to plan'}
+                      style={{ width: '100%', background: isSaved ? NAVY : 'white', color: isSaved ? 'white' : NAVY, border: `1.5px solid ${NAVY}`, padding: '11px 16px', borderRadius: 12, fontWeight: 800, fontSize: 15, cursor: 'pointer', minHeight: 44, boxSizing: 'border-box', fontFamily: 'inherit' }}>
+                      {isSaved ? 'Added to plan ✓' : 'Add to plan'}
                     </button>
                   </div>
                 </article>
@@ -262,12 +262,12 @@ export default function Deals() {
 
         <nav aria-label="More in town" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 32 }}>
           {[
-            [`/?town=${town.slug}`, `🗺️ ${town.name} map`],
-            [`/plan?town=${town.slug}`, '✨ Plan my day'],
-            [`/town/${town.slug}`, `🏘️ About ${town.name}`],
+            [`/?town=${town.slug}`, `${town.name} map`],
+            [`/plan?town=${town.slug}`, 'Plan my day'],
+            [`/town/${town.slug}`, `About ${town.name}`],
           ].map(([href, label]) => (
             <Link key={href} href={href}
-              style={{ display: 'inline-flex', alignItems: 'center', background: 'white', color: NAVY, border: '1.5px solid #B9C7D8', textDecoration: 'none', padding: '10px 18px', borderRadius: 24, fontWeight: 800, fontSize: 14.5, minHeight: 44, boxSizing: 'border-box' }}>
+              style={{ display: 'inline-flex', alignItems: 'center', background: 'white', color: NAVY, border: '1.5px solid #B9C7D8', textDecoration: 'none', padding: '10px 18px', borderRadius: 12, fontWeight: 800, fontSize: 14.5, minHeight: 44, boxSizing: 'border-box' }}>
               {label}
             </Link>
           ))}

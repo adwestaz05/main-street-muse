@@ -23,7 +23,7 @@ export function SeasonBadge({ style }: { style?: React.CSSProperties }) {
   if (!season) return null;
   const b = BADGE[season];
   return (
-    <span style={{ display: 'inline-block', background: b.bg, color: b.fg, padding: '6px 14px', borderRadius: 20, fontSize: 13, fontWeight: 700, letterSpacing: 0.4, backdropFilter: 'blur(4px)', ...style }}>
+    <span style={{ display: 'inline-block', background: b.bg, color: b.fg, padding: '6px 14px', borderRadius: 8, fontSize: 13, fontWeight: 700, letterSpacing: 0.4, backdropFilter: 'blur(4px)', ...style }}>
       {b.label}
     </span>
   );

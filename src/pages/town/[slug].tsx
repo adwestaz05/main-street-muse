@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { LineIcon, IconTile } from '../../components/Icons';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { supabase } from '../../lib/supabase';
@@ -96,8 +97,8 @@ const eventPhoto = (ev: any) =>
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.45), rgba(16,26,46,0.15) 45%, rgba(16,26,46,0.8))' }} />
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <Link href="/welcome" style={{ textDecoration: 'none' }}><LogoLockup size={40} dark /></Link>
-          <Link href={`/?town=${town.slug}`} style={{ background: 'white', color: GREEN, textDecoration: 'none', padding: '10px 18px', borderRadius: 24, fontWeight: 700 }}>
-            🗺️ Open the map
+          <Link href={`/?town=${town.slug}`} style={{ background: 'white', color: GREEN, textDecoration: 'none', padding: '10px 18px', borderRadius: 12, fontWeight: 700 }}>
+            Open the map
           </Link>
         </div>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '24px 20px 28px', maxWidth: 900, margin: '0 auto' }}>
@@ -120,15 +121,15 @@ const eventPhoto = (ev: any) =>
         {/* Quick links */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, margin: '22px 0' }}>
           {[
-            [`/?town=${town.slug}`, '🗺️', `${counts.shops} shops & restaurants`, 'Map, coupons & specials'],
-            [`/services?town=${town.slug}`, '🔧', `${counts.services} local services`, 'Plumbers, mechanics, realtors…'],
-            [`/churches?town=${town.slug}`, '⛪', `${counts.churches} churches`, 'Worship & community'],
-            [`/deals?town=${town.slug}`, '🎟️', counts.deals ? `${counts.deals} deal${counts.deals === 1 ? '' : 's'} today` : 'Deals today', counts.deals ? 'Specials from local shops' : 'Shops post specials anytime'],
-            [`/plan?town=${town.slug}`, '✨', 'Plan my day', 'A walkable itinerary'],
+            [`/?town=${town.slug}`, 'map', `${counts.shops} shops & restaurants`, 'Map, coupons & specials'],
+            [`/services?town=${town.slug}`, 'wrench', `${counts.services} local services`, 'Plumbers, mechanics, realtors…'],
+            [`/churches?town=${town.slug}`, 'church', `${counts.churches} churches`, 'Worship & community'],
+            [`/deals?town=${town.slug}`, 'ticket', counts.deals ? `${counts.deals} deal${counts.deals === 1 ? '' : 's'} today` : 'Deals today', counts.deals ? 'Specials from local shops' : 'Shops post specials anytime'],
+            [`/plan?town=${town.slug}`, 'spark', 'Plan my day', 'A walkable itinerary'],
           ].map(([href, icon, title, sub]) => (
             <Link key={href} href={href} style={{ textDecoration: 'none', color: 'inherit' }}>
               <div style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, height: '100%', boxSizing: 'border-box' }}>
-                <div style={{ fontSize: 28 }}>{icon}</div>
+                <IconTile name={icon} />
                 <div style={{ fontWeight: 800, color: GREEN, marginTop: 6 }}>{title}</div>
                 <div style={{ color: '#5B6B7F', fontSize: 14 }}>{sub}</div>
               </div>
@@ -137,13 +138,13 @@ const eventPhoto = (ev: any) =>
         </div>
 
         {/* Did you know */}
-        <section style={{ background: GREEN, color: 'white', borderRadius: 22, padding: '26px 24px', margin: '26px 0' }}>
-          <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: 2, color: GOLD }}>💡 DID YOU KNOW?</div>
+        <section style={{ background: GREEN, color: 'white', borderRadius: 12, padding: '26px 24px', margin: '26px 0' }}>
+          <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: 2, color: GOLD }}>DID YOU KNOW?</div>
           <p style={{ fontFamily: serif, fontSize: 'clamp(19px,3.4vw,25px)', lineHeight: 1.5, margin: '12px 0 18px' }}>
             {town.didYouKnow[factIdx]}
           </p>
           <button type="button" onClick={() => setFactIdx((factIdx + 1) % town.didYouKnow.length)}
-            style={{ background: 'white', color: GREEN, border: 'none', padding: '10px 18px', borderRadius: 22, fontWeight: 800, cursor: 'pointer' }}>
+            style={{ background: 'white', color: GREEN, border: 'none', padding: '10px 18px', borderRadius: 12, fontWeight: 800, cursor: 'pointer' }}>
             Another one →
           </button>
         </section>
@@ -163,27 +164,27 @@ const eventPhoto = (ev: any) =>
         </div>
 
         {/* Historic sites */}
-        <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN }}>🏛️ Historic sites</h2>
+        <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN }}>Historic sites</h2>
         {town.history.map((h) => (
           <div key={h.name} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, marginBottom: 12, display: 'flex', gap: 16 }}>
             <div style={{ flexShrink: 0, width: 92, textAlign: 'center' }}>
               {h.photo
                 ? <img src={h.photo} alt={h.name} loading="lazy" style={{ width: 92, height: 92, objectFit: 'cover', borderRadius: 12, display: 'block', border: '2px solid #C9973F' }} />
-                : <div style={{ width: 92, height: 92, borderRadius: 12, background: '#E4EBF2', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 34 }}>🏛️</div>}
+                : <div style={{ width: 92, height: 92, borderRadius: 12, background: '#E4EBF2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9A4E20' }}><LineIcon name="landmark" size={40} /></div>}
               <div style={{ fontFamily: serif, fontWeight: 800, color: BRICK, fontSize: 17, marginTop: 6, whiteSpace: 'nowrap' }}>{h.year}</div>
             </div>
             <div>
               <strong style={{ fontSize: 17, display: 'block', lineHeight: 1.25 }}>{h.name}</strong>
-              <div style={{ color: '#5B6B7F', fontSize: 14, marginTop: 2 }}>📍 {h.address}</div>
+              <div style={{ color: '#5B6B7F', fontSize: 14, marginTop: 2 }}>{h.address}</div>
               <p style={{ color: '#555', lineHeight: 1.6, margin: '6px 0 8px' }}>{h.blurb}</p>
               <a href={`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}`} target="_blank" rel="noopener noreferrer"
-                style={{ color: GREEN, fontWeight: 700, fontSize: 14 }}>🧭 Directions</a>
+                style={{ color: GREEN, fontWeight: 700, fontSize: 14 }}>Directions</a>
             </div>
           </div>
         ))}
 
         {/* Events */}
-        <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN, marginTop: 36 }}>📅 Events in {town.name}</h2>
+        <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN, marginTop: 36 }}>Events in {town.name}</h2>
         {events.length === 0 && (
           <p style={{ color: '#555', lineHeight: 1.6 }}>
             No upcoming events posted for {town.name} yet — we only list events verified
@@ -206,7 +207,7 @@ const eventPhoto = (ev: any) =>
               style={{ width: 92, height: 92, flexShrink: 0, objectFit: 'cover', borderRadius: 12, display: 'block' }} />
             <div style={{ minWidth: 0 }}>
               <strong style={{ fontSize: 17 }}>{ev.title}</strong>
-              {ev.location && <div style={{ color: '#5B6B7F', fontSize: 14 }}>📍 {ev.location}</div>}
+              {ev.location && <div style={{ color: '#5B6B7F', fontSize: 14 }}>{ev.location}</div>}
               {ev.description && <p style={{ color: '#555', lineHeight: 1.6, margin: '6px 0' }}>{ev.description}</p>}
               {ev.link && /^https:\/\//.test(ev.link) && (
                 <a href={ev.link} target="_blank" rel="noopener noreferrer" style={{ color: GREEN, fontWeight: 700, fontSize: 14 }}>More info →</a>

@@ -242,7 +242,7 @@ export default function Plan() {
 
   const chip = (active: boolean): React.CSSProperties => ({
     background: active ? NAVY : 'white', color: active ? 'white' : NAVY,
-    border: `1.5px solid ${active ? NAVY : '#B9C7D8'}`, padding: '9px 15px', borderRadius: 22,
+    border: `1.5px solid ${active ? NAVY : '#B9C7D8'}`, padding: '9px 15px', borderRadius: 12,
     fontSize: 14, fontWeight: 700, cursor: 'pointer',
   });
   const sliderLabel: React.CSSProperties = {
@@ -276,7 +276,7 @@ export default function Plan() {
 
       <main style={{ maxWidth: 760, margin: '0 auto', padding: '22px 18px 60px' }}>
         {/* Prompt — talk to Muse */}
-        <div style={{ background: 'white', border: `1.5px solid ${BRASS}`, borderRadius: 20, padding: 20, boxShadow: '0 10px 30px rgba(27,42,74,0.12)', marginTop: -8 }}>
+        <div style={{ background: 'white', border: `1.5px solid ${BRASS}`, borderRadius: 12, padding: 20, boxShadow: '0 10px 30px rgba(27,42,74,0.12)', marginTop: -8 }}>
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
             <LogoMark size={42} />
             <div>
@@ -325,7 +325,7 @@ export default function Plan() {
         </div>
 
         {/* Sliders */}
-        <div style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 20, padding: '6px 18px 18px', marginTop: 16 }}>
+        <div style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 12, padding: '6px 18px 18px', marginTop: 16 }}>
           <div style={sliderLabel}><span>Time on Main Street</span><span style={{ color: COPPER }}>{hoursAvail} hours</span></div>
           <input type="range" min={1} max={10} step={0.5} value={hoursAvail}
             onChange={(e) => setHoursAvail(parseFloat(e.target.value))}
@@ -368,13 +368,13 @@ export default function Plan() {
                       {b.category}{b.rating ? ` · ★ ${b.rating.toFixed(1)} (${b.reviews})` : ''}{b.accessible === true ? ' · ♿' : ''}
                     </div>
                     {b.special && b.coupon_enabled !== false && (
-                      <div style={{ fontSize: 13, color: COPPER, fontWeight: 700, marginTop: 4 }}>🎟️ {b.special}</div>
+                      <div style={{ fontSize: 13, color: COPPER, fontWeight: 700, marginTop: 4 }}>{b.special}</div>
                     )}
                     <div style={{ height: 9 }} />
                     <button type="button"
                       onClick={() => togglePin(b.slug)}
                       style={{ marginTop: 'auto', background: pinned.includes(b.slug) ? BRASS : NAVY, color: pinned.includes(b.slug) ? '#2E3440' : 'white', border: 'none', padding: '8px 13px', borderRadius: 16, fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>
-                      {pinned.includes(b.slug) ? '📌 Pinned' : '📌 Add to plan'}
+                      {pinned.includes(b.slug) ? 'Pinned' : 'Add to plan'}
                     </button>
                   </div>
                 </div>
@@ -391,8 +391,8 @@ export default function Plan() {
         )}
         {stops.length > 0 && (
           <p style={{ color: '#5B6B7F', fontWeight: 600 }}>
-            {stops.length} stops · 🚶 ~{totalWalk} min walking · est. ${estSpend} of ${budgetDollars}
-            {coupons ? ` · 🎟️ ${coupons} coupon special${coupons === 1 ? '' : 's'}` : ''}
+            {stops.length} stops · ~{totalWalk} min walking · est. ${estSpend} of ${budgetDollars}
+            {coupons ? ` · ${coupons} coupon special${coupons === 1 ? '' : 's'}` : ''}
           </p>
         )}
         <div style={{ position: 'relative', marginTop: 8 }}>
@@ -401,7 +401,7 @@ export default function Plan() {
           )}
           {stops.map((s, i) => (
             <div key={s.biz.slug}>
-              {i > 0 && <div style={{ color: '#64748C', fontSize: 13, padding: '3px 0 3px 46px', fontWeight: 600 }}>🚶 {s.walkMin} min walk</div>}
+              {i > 0 && <div style={{ color: '#64748C', fontSize: 13, padding: '3px 0 3px 46px', fontWeight: 600 }}>{s.walkMin} min walk</div>}
               <div style={{ display: 'flex', gap: 12, alignItems: 'stretch', marginBottom: 10, position: 'relative' }}>
                 <div style={{ width: 36, height: 36, borderRadius: '50%', background: NAVY, color: BRASS, fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, zIndex: 1, border: `2px solid ${BRASS}` }}>
                   {i + 1}
@@ -420,7 +420,7 @@ export default function Plan() {
                       {s.biz.hours ? ` · ${s.biz.hours}` : ''}
                     </div>
                     {s.biz.special && s.biz.coupon_enabled !== false && (
-                      <div style={{ color: COPPER, fontSize: 14, fontWeight: 700, marginTop: 3 }}>🎟️ {s.biz.special}</div>
+                      <div style={{ color: COPPER, fontSize: 14, fontWeight: 700, marginTop: 3 }}>{s.biz.special}</div>
                     )}
                     <Link href={`/business/${s.biz.slug}`} style={{ color: NAVY, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
                       View page{s.biz.special && s.biz.coupon_enabled !== false ? ' + get coupon' : ''} →
@@ -434,11 +434,11 @@ export default function Plan() {
         {stops.length > 0 && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
             <button type="button" onClick={() => setVariant(variant + 1)}
-              style={{ background: 'white', color: NAVY, border: `1.5px solid ${NAVY}`, padding: '13px 20px', borderRadius: 26, fontWeight: 800, cursor: 'pointer' }}>
-              🔀 Another plan
+              style={{ background: 'white', color: NAVY, border: `1.5px solid ${NAVY}`, padding: '13px 20px', borderRadius: 12, fontWeight: 800, cursor: 'pointer' }}>
+              Another plan
             </button>
             <button type="button" onClick={sharePlan}
-              style={{ background: NAVY, color: 'white', border: 'none', padding: '13px 20px', borderRadius: 26, fontWeight: 800, cursor: 'pointer' }}>
+              style={{ background: NAVY, color: 'white', border: 'none', padding: '13px 20px', borderRadius: 12, fontWeight: 800, cursor: 'pointer' }}>
               {copied ? 'Copied ✓' : 'Share my plan'}
             </button>
           </div>

@@ -40,8 +40,8 @@ export default function Example() {
   const [accent, setAccent] = useState<string | null>(null);
   const [font, setFont] = useState<string | null>(null);
   const theme = getTheme(themeId, accent, font);
-  const btn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: theme.primary, color: 'white', textDecoration: 'none', padding: '11px 18px', borderRadius: theme.radius, fontSize: 14, fontWeight: 700, minHeight: 44, boxSizing: 'border-box' };
-  const card: React.CSSProperties = { background: theme.card, border: '1px solid #D5DEE8', borderRadius: Math.min(theme.radius, 18), padding: 18, marginBottom: 14, color: theme.ink };
+  const btn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: theme.primary, color: 'white', textDecoration: 'none', padding: '11px 18px', borderRadius: Math.min(theme.radius, 12), fontSize: 14, fontWeight: 700, minHeight: 44, boxSizing: 'border-box' };
+  const card: React.CSSProperties = { background: theme.card, border: '1px solid #D5DEE8', borderRadius: Math.min(theme.radius, 12), padding: 18, marginBottom: 14, color: theme.ink };
   return (
     <div style={{ background: theme.bg, minHeight: '100vh', color: theme.ink }}>
       <Seo title="Example Premium Page — Main & Muse" description="See what a Premium Page mini-website looks like for a small-town shop: menu, specials, photos, reviews, and six designs to make it yours." path="/example/" />
@@ -60,8 +60,8 @@ export default function Example() {
       </div>
       <div style={{ maxWidth: 720, margin: '0 auto', padding: 16 }}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-          <a href="tel:+18155550134" style={btn}>📞 Call</a>
-          <a href="https://www.google.com/maps/dir/?api=1&destination=Galena+Main+Street+IL" target="_blank" rel="noopener noreferrer" style={btn}>🧭 Directions</a>
+          <a href="tel:+18155550134" style={btn}>Call</a>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=Galena+Main+Street+IL" target="_blank" rel="noopener noreferrer" style={btn}>Directions</a>
           <span style={{ ...btn, background: theme.accent, color: theme.dark && !accent ? '#241A33' : 'white', gap: 8, paddingLeft: 6 }}>
             <img src="https://images.unsplash.com/photo-1509365465985-25d11c17e812?w=200" alt="" style={{ width: 34, height: 34, objectFit: 'cover', borderRadius: '50%' }} />
             Today: Free cinnamon roll with any entrée
@@ -96,7 +96,7 @@ export default function Example() {
             <span style={{ fontSize: 13, fontWeight: 800, color: theme.primary, marginLeft: 6 }}>Headlines</span>
             {['serif', 'sans'].map((f) => (
               <button key={f} type="button" onClick={() => setFont(f)}
-                style={{ background: font === f ? theme.primary : 'white', color: font === f ? 'white' : theme.primary, border: `1.5px solid ${theme.primary}`, borderRadius: 20, padding: '8px 16px', fontWeight: 700, cursor: 'pointer', fontFamily: f === 'serif' ? "Georgia, serif" : 'system-ui, sans-serif' }}>
+                style={{ background: font === f ? theme.primary : 'white', color: font === f ? 'white' : theme.primary, border: `1.5px solid ${theme.primary}`, borderRadius: 12, padding: '8px 16px', fontWeight: 700, cursor: 'pointer', fontFamily: f === 'serif' ? "Georgia, serif" : 'system-ui, sans-serif' }}>
                 {f === 'serif' ? 'Serif' : 'Sans'}
               </button>
             ))}
@@ -118,7 +118,7 @@ export default function Example() {
           <p><strong>Accessibility:</strong> ♿ Step-free entrance, accessible restroom, wide aisles, large-print menus on request.</p>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {AMENITIES.filter((a) => ['accessible', 'family_friendly', 'vegetarian', 'gluten_free', 'wifi', 'pet_friendly', 'locally_owned'].includes(a.key)).map((a) => (
-              <span key={a.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: theme.bg, color: theme.primary, border: `1px solid ${theme.accent}`, borderRadius: 16, padding: '6px 12px', fontSize: 13, fontWeight: 600 }}>
+              <span key={a.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: theme.bg, color: theme.primary, border: `1px solid ${theme.accent}`, borderRadius: 10, padding: '6px 12px', fontSize: 13, fontWeight: 600 }}>
                 <AmenityIcon amenityKey={a.key} /> {a.label}
               </span>
             ))}

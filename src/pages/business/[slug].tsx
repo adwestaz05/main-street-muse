@@ -71,8 +71,8 @@ export default function BusinessPage() {
   const website = biz.website && /^https:\/\//.test(biz.website) ? biz.website : null;
   const accessLabel = biz.accessible === true ? '♿ Accessible entrance' : biz.accessible === false ? 'Limited access' : 'Accessibility not reported';
   const theme = getTheme((router.query.theme as string) || biz.template, biz.accent_color, biz.font_style);
-  const btn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: theme.primary, color: 'white', textDecoration: 'none', padding: '11px 18px', borderRadius: theme.radius, fontSize: 14, fontWeight: 700, border: 'none', cursor: 'pointer', minHeight: 44, boxSizing: 'border-box' };
-  const card: React.CSSProperties = { background: theme.card, border: '1px solid #D5DEE8', borderRadius: Math.min(theme.radius, 18), padding: 18, marginBottom: 14, color: theme.ink };
+  const btn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: theme.primary, color: 'white', textDecoration: 'none', padding: '11px 18px', borderRadius: Math.min(theme.radius, 12), fontSize: 14, fontWeight: 700, border: 'none', cursor: 'pointer', minHeight: 44, boxSizing: 'border-box' };
+  const card: React.CSSProperties = { background: theme.card, border: '1px solid #D5DEE8', borderRadius: Math.min(theme.radius, 12), padding: 18, marginBottom: 14, color: theme.ink };
 
   const avgStars = reviews.length ? reviews.reduce((a, r) => a + r.stars, 0) / reviews.length : null;
   async function submitReview(e: React.FormEvent) {
@@ -117,7 +117,7 @@ export default function BusinessPage() {
         {!coupon && biz.coupon_enabled !== false && (
           <div style={{ marginTop: 10 }}>
             <button type="button" onClick={getCoupon} style={{ ...btn, background: theme.accent, color: theme.dark && !biz.accent_color ? '#241A33' : 'white' }}>
-              🎟️ Get my coupon code
+              Get my coupon code
             </button>
             <p style={{ fontSize: 13, color: '#3D4A5C', margin: '8px 0 0', lineHeight: 1.5 }}>Tap to get your one-time QR code — show it at the counter, staff scans or types it. No account, no app.</p>
             {couponMsg && <p style={{ fontSize: 14, margin: '8px 0 0' }}>{couponMsg}</p>}
@@ -141,7 +141,7 @@ export default function BusinessPage() {
         <p style={{ color: '#444', lineHeight: 1.55 }}>{biz.story || biz.description || 'No description yet.'}</p>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {AMENITIES.filter((a) => biz[a.key] === true).map((a) => (
-            <span key={a.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: theme.bg, color: theme.primary, border: `1px solid ${theme.accent}`, borderRadius: 16, padding: '6px 12px', fontSize: 13, fontWeight: 600 }}>
+            <span key={a.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: theme.bg, color: theme.primary, border: `1px solid ${theme.accent}`, borderRadius: 10, padding: '6px 12px', fontSize: 13, fontWeight: 600 }}>
               <AmenityIcon amenityKey={a.key} /> {a.label}
             </span>
           ))}
@@ -347,10 +347,10 @@ export default function BusinessPage() {
         <h1 style={{ fontFamily: theme.headlineFont, color: theme.primary, fontSize: 34, margin: '4px 0' }}>{biz.name} {biz.accessible === true && <span title="Accessible" style={{ fontSize: 22 }}>♿</span>}</h1>
         <p style={{ color: '#666', margin: '0 0 12px' }}>{avgStars ? `★ ${avgStars.toFixed(1)} · ${reviews.length} review${reviews.length === 1 ? '' : 's'} · ` : ''}{isService(biz) ? `${tradeIcon(biz.category)} ${biz.category}` : biz.category || 'Local business'}{biz.service_area ? ` · Serves ${biz.service_area}` : ' · Galena, IL'}{premium ? ' · ★ Premium page' : ''}</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-          {biz.phone && <a href={`tel:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={btn}>📞 Call</a>}
-          {biz.lat && biz.lng && <a href={`/?town=${biz.town || 'galena'}`} style={btn}>🧭 Directions on our map</a>}
-          {isService(biz) && biz.phone && <a href={`sms:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={btn}>💬 Text</a>}
-          {website && <a href={website} target="_blank" rel="noopener noreferrer" style={btn}>🌐 Website</a>}
+          {biz.phone && <a href={`tel:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={btn}>Call</a>}
+          {biz.lat && biz.lng && <a href={`/?town=${biz.town || 'galena'}`} style={btn}>Directions on our map</a>}
+          {isService(biz) && biz.phone && <a href={`sms:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={btn}>Text</a>}
+          {website && <a href={website} target="_blank" rel="noopener noreferrer" style={btn}>Website</a>}
           <button type="button" onClick={share} style={{ ...btn, background: 'white', color: '#1B2A4A', border: '1px solid #1B2A4A' }}>{shared ? 'Link copied ✓' : 'Share'}</button>
         </div>
 

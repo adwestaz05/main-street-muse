@@ -42,7 +42,7 @@ export default function Claim() {
         <label style={label}>Phone<input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} style={input} /></label>
         <label style={label}>Anything we should know?<textarea rows={3} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} style={input} placeholder="No website, want menu + photos, best time to reach me…" /></label>
         {msg && <p style={{ color: msg.startsWith('Claim received') ? '#1B2A4A' : '#b00' }}>{msg}</p>}
-        <button disabled={saving} type="submit" style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '13px 22px', borderRadius: 24, fontWeight: 700, cursor: 'pointer' }}>
+        <button disabled={saving} type="submit" style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '13px 22px', borderRadius: 12, fontWeight: 700, cursor: 'pointer' }}>
           {saving ? 'Sending…' : 'Claim my page'}
         </button>
       </form>

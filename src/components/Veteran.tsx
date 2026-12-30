@@ -117,7 +117,7 @@ export function VeteranSection() {
             <p style={{ fontSize: 12, letterSpacing: 2, textTransform: 'uppercase', color: COPPER, fontWeight: 800, margin: '0 0 6px' }}>Sample listing</p>
             <h3 style={{ fontFamily: serif, color: NAVY, fontSize: 25, margin: '0 0 4px' }}>Main Street Café</h3>
             <p style={{ color: '#43536B', margin: 0 }}>Café · Galena, IL</p>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 14, background: NAVY, color: '#fff', fontWeight: 700, fontSize: 14, padding: '9px 14px', borderRadius: 999 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 14, background: NAVY, color: '#fff', fontWeight: 700, fontSize: 14, padding: '9px 14px', borderRadius: 8 }}>
               <svg viewBox="0 0 48 48" width="19" height="19" fill="none" stroke="#FFD9A8" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="24" cy="24" r="15" />
                 <path d="M24 15l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z" fill="#FFD9A8" stroke="none" />
