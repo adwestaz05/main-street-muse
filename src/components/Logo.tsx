@@ -46,7 +46,7 @@ export function LogoLockup({ size = 40, dark = false, subtitle }: { size?: numbe
           display: 'block', fontFamily: "Georgia, 'Times New Roman', serif", fontWeight: 700,
           fontSize: size * 0.5, color: dark ? '#E4EBF2' : '#1B2A4A', letterSpacing: 0.6,
         }}>
-          Main Street <span style={{ color: dark ? '#E8A87C' : '#9A4E20' }}>Muse</span>
+          Main <span style={{ color: dark ? '#E8A87C' : '#9A4E20' }}>&amp;</span> Muse
         </span>
         {subtitle && (
           <span style={{ display: 'block', fontSize: size * 0.3, color: dark ? '#B9C7D8' : '#5B6B7F', marginTop: 2 }}>
