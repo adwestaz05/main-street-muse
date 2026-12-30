@@ -4,21 +4,21 @@ import { THEMES, ACCENTS, getTheme } from '../lib/themes';
 import { AMENITIES, AmenityIcon } from '../lib/amenities';
 
 // Fictional example premium page — what a paying shop's mini-website looks like.
-const MENU: [string, [string, string, string][]][] = [
+const MENU: [string, [string, string, string, string?][]][] = [
   ['Breakfast', [
-    ['Main Street Skillet', 'Eggs, smoked bacon, crispy potatoes, cheddar, sourdough toast.', '$14'],
-    ['Buttermilk Pancakes', 'Whipped honey butter and warm maple syrup. Add blueberries +$2.', '$11'],
-    ['Garden Veggie Omelet', 'Three eggs, peppers, spinach, mushrooms, goat cheese.', '$13'],
+    ['Main Street Skillet', 'Eggs, smoked bacon, crispy potatoes, cheddar, sourdough toast.', '$14', 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400'],
+    ['Buttermilk Pancakes', 'Whipped honey butter and warm maple syrup. Add blueberries +$2.', '$11', 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400'],
+    ['Garden Veggie Omelet', 'Three eggs, peppers, spinach, mushrooms, goat cheese.', '$13', 'https://images.unsplash.com/photo-1510693206972-df098062cb71?w=400'],
   ]],
   ['Lunch', [
-    ['Copper Kettle Burger', 'Half-pound local beef, aged cheddar, house pickles, brioche bun.', '$16'],
-    ['Chicken Pot Pie', 'Our signature since 1998 — flaky crust, creamy filling, side salad.', '$15'],
-    ['Harvest Grain Bowl', 'Quinoa, roasted vegetables, greens, tahini dressing. Vegan.', '$13'],
+    ['Copper Kettle Burger', 'Half-pound local beef, aged cheddar, house pickles, brioche bun.', '$16', 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400'],
+    ['Chicken Pot Pie', 'Our signature since 1998 — flaky crust, creamy filling, side salad.', '$15', 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=400'],
+    ['Harvest Grain Bowl', 'Quinoa, roasted vegetables, greens, tahini dressing. Vegan.', '$13', 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400'],
   ]],
   ['Bakery & Coffee', [
-    ['Cinnamon Roll', 'Baked every morning, cream-cheese frosting.', '$6'],
-    ['Espresso Drinks', 'Latte, cappuccino, seasonal specials. Oat milk available.', '$4–6'],
-    ['Whole Pies to Go', 'Apple, pecan, or seasonal fruit. Order a day ahead.', '$24'],
+    ['Cinnamon Roll', 'Baked every morning, cream-cheese frosting.', '$6', 'https://images.unsplash.com/photo-1509365465985-25d11c17e812?w=400'],
+    ['Espresso Drinks', 'Latte, cappuccino, seasonal specials. Oat milk available.', '$4–6', 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400'],
+    ['Whole Pies to Go', 'Apple, pecan, or seasonal fruit. Order a day ahead.', '$24', 'https://images.unsplash.com/photo-1621743478914-cc8a86d7e7b5?w=400'],
   ]],
 ];
 const REVIEWS = [
@@ -125,14 +125,26 @@ export default function Example() {
           {MENU.map(([section, items]) => (
             <div key={section}>
               <h3 style={{ color: '#9A4E20', marginBottom: 2 }}>{section}</h3>
-              {items.map(([name, desc, price]) => (
+              <div aria-label={`${section} photos`} style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 8, WebkitOverflowScrolling: 'touch' }}>
+                {items.filter((i) => i[3]).map(([name, , price, photo]) => (
+                  <figure key={name} style={{ margin: 0, flex: '0 0 auto', scrollSnapAlign: 'start', width: 150 }}>
+                    <img src={photo} alt={name} loading="lazy" style={{ width: 150, height: 110, objectFit: 'cover', borderRadius: 10, display: 'block' }} />
+                    <figcaption style={{ fontSize: 12.5, fontWeight: 600, marginTop: 4 }}>{name} · {price}</figcaption>
+                  </figure>
+                ))}
+              </div>
+              {items.map(([name, desc, price, photo]) => (
                 <div key={name} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '9px 0', borderTop: '1px solid #E8EEF4' }}>
-                  <div><strong>{name}</strong><div style={{ color: '#666', fontSize: 14 }}>{desc}</div></div>
+                  <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                    {photo && <img src={photo} alt="" loading="lazy" style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 10, flex: '0 0 auto' }} />}
+                    <div><strong>{name}</strong><div style={{ color: '#666', fontSize: 14 }}>{desc}</div></div>
+                  </div>
                   <div style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{price}</div>
                 </div>
               ))}
             </div>
           ))}
+          <p style={{ color: '#666', fontSize: 13.5, lineHeight: 1.55 }}>Owners add a photo to any menu item, and arrange page sections in any order — menu first, story first, special first — with simple up/down arrows.</p>
         </div>
 
         <div style={card}>

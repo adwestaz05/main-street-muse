@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
 import { THEMES, ACCENTS } from '../../lib/themes';
 import { AMENITIES, AmenityIcon } from '../../lib/amenities';
+import { normalizeSectionOrder, SECTION_LABELS, SectionKey } from '../../lib/sections';
 
-type Item = { section: string; name: string; description: string; price: string };
+type Item = { section: string; name: string; description: string; price: string; photo_url?: string };
 const input: React.CSSProperties = { width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginTop: 4, boxSizing: 'border-box' };
 const label: React.CSSProperties = { display: 'block', marginBottom: 12, fontSize: 14, fontWeight: 600 };
 
@@ -16,6 +17,7 @@ export default function EditBusiness() {
   const [name, setName] = useState('');
   const [form, setForm] = useState<any>({});
   const [menu, setMenu] = useState<Item[]>([]);
+  const [order, setOrder] = useState<SectionKey[]>(normalizeSectionOrder(null));
   const [photoUrl, setPhotoUrl] = useState('');
   const [token, setToken] = useState('');
   const [msg, setMsg] = useState('');
@@ -36,6 +38,7 @@ export default function EditBusiness() {
         template: data.template || 'arch', accent_color: data.accent_color || '', font_style: data.font_style || '',
         ...Object.fromEntries(AMENITIES.map((a) => [a.key, data[a.key] === true])) });
       setMenu(Array.isArray(data.menu_items) ? data.menu_items : []);
+      setOrder(normalizeSectionOrder(data.section_order));
     })();
   }, [slug]);
 
@@ -45,7 +48,8 @@ export default function EditBusiness() {
     if (form.website && !/^https:\/\//.test(form.website)) { setMsg('Website must start with https://'); return; }
     if (photoUrl && !/^https:\/\//.test(photoUrl)) { setMsg('Photo link must start with https://'); return; }
     setSaving(true); setMsg('');
-    const fields = { ...form, menu_items: menu.filter((m) => m.name.trim()), photo_url: photoUrl || null };
+    if (menu.some((m) => m.photo_url && !/^https:\/\//.test(m.photo_url))) { setMsg('Menu photo links must start with https://'); return; }
+    const fields = { ...form, section_order: order, menu_items: menu.filter((m) => m.name.trim()).map((m) => ({ ...m, photo_url: m.photo_url || undefined })), photo_url: photoUrl || null };
     const { data, error } = await supabase.rpc('update_business_page', { p_slug: slug, p_token: token.trim(), p_fields: fields });
     setSaving(false);
     if (error) setMsg('Could not save yet — premium editing may not be activated for this page. Contact Main & Muse.');
@@ -54,6 +58,13 @@ export default function EditBusiness() {
   }
 
   const setItem = (i: number, k: keyof Item, v: string) => setMenu(menu.map((m, j) => (j === i ? { ...m, [k]: v } : m)));
+  const moveSection = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= order.length) return;
+    const next = [...order];
+    [next[i], next[j]] = [next[j], next[i]];
+    setOrder(next);
+  };
 
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', padding: 16 }}>
@@ -133,7 +144,24 @@ export default function EditBusiness() {
           </div>
         </div>
 
+
+        <div style={{ border: '1px solid #D5DEE8', borderRadius: 12, padding: 14, marginBottom: 14 }}>
+          <h2 style={{ fontSize: 18, marginTop: 0 }}>Arrange your page</h2>
+          <p style={{ color: '#3D4A5C', fontSize: 14, lineHeight: 1.55 }}>Put what matters most first — a restaurant might lead with the menu, a gift shop with today's special. Use the big arrows; visitors see sections top to bottom in this order.</p>
+          {order.map((k, i) => (
+            <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#F2F5F8', border: '1px solid #D5DEE8', borderRadius: 12, padding: '8px 10px', marginBottom: 8 }}>
+              <span style={{ fontWeight: 800, color: '#5B6B7F', width: 22, textAlign: 'center' }}>{i + 1}</span>
+              <strong style={{ flex: 1, fontSize: 16 }}>{SECTION_LABELS[k]}</strong>
+              <button type="button" aria-label={`Move ${SECTION_LABELS[k]} up`} disabled={i === 0} onClick={() => moveSection(i, -1)}
+                style={{ width: 48, height: 48, borderRadius: 12, border: '1.5px solid #1B2A4A', background: i === 0 ? '#E4EBF2' : 'white', color: '#1B2A4A', fontSize: 22, cursor: i === 0 ? 'default' : 'pointer' }}>↑</button>
+              <button type="button" aria-label={`Move ${SECTION_LABELS[k]} down`} disabled={i === order.length - 1} onClick={() => moveSection(i, 1)}
+                style={{ width: 48, height: 48, borderRadius: 12, border: '1.5px solid #1B2A4A', background: i === order.length - 1 ? '#E4EBF2' : 'white', color: '#1B2A4A', fontSize: 22, cursor: i === order.length - 1 ? 'default' : 'pointer' }}>↓</button>
+            </div>
+          ))}
+        </div>
+
         <h2 style={{ fontSize: 20 }}>Menu / offerings</h2>
+        <p style={{ color: '#3D4A5C', fontSize: 14, lineHeight: 1.55 }}>Add a photo of each dish if you like — visitors see a swipeable row of your food plus a small photo beside each item.</p>
         {menu.map((m, i) => (
           <div key={i} style={{ border: '1px solid #D5DEE8', borderRadius: 10, padding: 10, marginBottom: 10 }}>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -142,6 +170,10 @@ export default function EditBusiness() {
             </div>
             <input placeholder="Item name *" value={m.name} onChange={(e) => setItem(i, 'name', e.target.value)} style={input} />
             <input placeholder="Description" value={m.description} onChange={(e) => setItem(i, 'description', e.target.value)} style={input} />
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+              {m.photo_url && /^https:\/\//.test(m.photo_url) && <img src={m.photo_url} alt="" style={{ width: 52, height: 52, objectFit: 'cover', borderRadius: 10, flex: '0 0 auto' }} />}
+              <input placeholder="Dish photo link (optional, https://…)" value={m.photo_url || ''} onChange={(e) => setItem(i, 'photo_url', e.target.value)} style={input} aria-label={`Photo for ${m.name || 'menu item'}`} />
+            </div>
             <button type="button" onClick={() => setMenu(menu.filter((_, j) => j !== i))} style={{ marginTop: 6, background: 'none', border: 'none', color: '#b00', cursor: 'pointer' }}>Remove item</button>
           </div>
         ))}

@@ -6,10 +6,11 @@ import QRCode from 'qrcode';
 import { isService, tradeIcon } from '../../lib/services';
 import { getTheme } from '../../lib/themes';
 import { AMENITIES, AmenityIcon } from '../../lib/amenities';
+import { normalizeSectionOrder, safePhoto, SectionKey } from '../../lib/sections';
 
 const SAMPLE_MENU = [
-  { section: 'Favorites', name: 'House Special', description: 'Your signature item, described in your words.', price: '$12' },
-  { section: 'Favorites', name: 'Seasonal Offering', description: 'Rotate specials whenever you like — you edit this page.', price: '$9' },
+  { section: 'Favorites', name: 'House Special', description: 'Your signature item, described in your words.', price: '$12', photo_url: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400' },
+  { section: 'Favorites', name: 'Seasonal Offering', description: 'Rotate specials whenever you like — you edit this page.', price: '$9', photo_url: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400' },
   { section: 'More', name: 'Gift Cards & Merch', description: 'List products, services, or experiences here.', price: 'From $25' },
 ];
 
@@ -94,6 +95,127 @@ export default function BusinessPage() {
     } catch { /* user cancelled */ }
   }
 
+  const sectionBlocks: Record<SectionKey, React.ReactNode> = {
+    special: biz.special ? (
+      <div key="special" style={{ ...card, borderTop: `4px solid ${theme.accent}`, color: theme.ink }}>
+        <strong>Today’s special:</strong> {biz.special}
+        {!coupon && biz.coupon_enabled !== false && (
+          <div style={{ marginTop: 10 }}>
+            <button type="button" onClick={getCoupon} style={{ ...btn, background: theme.accent, color: theme.dark && !biz.accent_color ? '#241A33' : 'white' }}>
+              🎟️ Get my coupon code
+            </button>
+            <p style={{ fontSize: 13, color: '#3D4A5C', margin: '8px 0 0', lineHeight: 1.5 }}>Tap to get your one-time QR code — show it at the counter, staff scans or types it. No account, no app.</p>
+            {couponMsg && <p style={{ fontSize: 14, margin: '8px 0 0' }}>{couponMsg}</p>}
+          </div>
+        )}
+        {coupon && (
+          <div style={{ marginTop: 12, background: 'white', borderRadius: 14, padding: 16, textAlign: 'center', color: '#222' }}>
+            <img src={coupon.qr} alt={`Coupon QR code ${coupon.code}`} width={220} height={220} style={{ maxWidth: '100%' }} />
+            <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: 3 }}>{coupon.code}</div>
+            <p style={{ color: '#555', fontSize: 14, lineHeight: 1.5, margin: '6px 0 0' }}>
+              Show this at {biz.name} — staff scans the QR (or types the code) to redeem.
+              One use only · expires {new Date(coupon.expires_at).toLocaleDateString([], { dateStyle: 'medium' })}.
+            </p>
+          </div>
+        )}
+      </div>
+    ) : null,
+    story: (
+      <div key="story" style={card}>
+        <h2 style={{ marginTop: 0, fontSize: 20 }}>{premium ? 'Our story' : 'About'}</h2>
+        <p style={{ color: '#444', lineHeight: 1.55 }}>{biz.story || biz.description || 'No description yet.'}</p>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {AMENITIES.filter((a) => biz[a.key] === true).map((a) => (
+            <span key={a.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: theme.bg, color: theme.primary, border: `1px solid ${theme.accent}`, borderRadius: 16, padding: '6px 12px', fontSize: 13, fontWeight: 600 }}>
+              <AmenityIcon amenityKey={a.key} /> {a.label}
+            </span>
+          ))}
+        </div>
+      </div>
+    ),
+    hours: (
+      <div key="hours" style={card}>
+        <h2 style={{ marginTop: 0, fontSize: 20 }}>Hours & contact</h2>
+        <p><strong>Hours:</strong> {biz.hours || 'Not listed'}</p>
+        {biz.address && <p><strong>Find us:</strong> {biz.address}</p>}
+        {biz.phone && <p><strong>Phone:</strong> <a href={`tel:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={{ color: theme.primary }}>{biz.phone}</a></p>}
+        <p><strong>Accessibility:</strong> {accessLabel}</p>
+        {biz.accessibility_notes && <p style={{ color: '#555', fontSize: 14 }}>{biz.accessibility_notes}</p>}
+      </div>
+    ),
+    menu: premium && menu.length > 0 ? (
+      <div key="menu" style={card}>
+        <h2 style={{ marginTop: 0, fontSize: 20 }}>{['Restaurant', 'Cafe', 'Winery'].includes(biz.category) ? 'Menu' : isService(biz) ? 'Services' : 'Offerings'}</h2>
+        {sections.map((sec: string) => {
+          const items = menu.filter((m: any) => (m.section || 'Menu') === sec);
+          const dishPhotos = items.filter((m: any) => safePhoto(m.photo_url));
+          return (
+            <div key={sec}>
+              <h3 style={{ color: '#9A4E20', marginBottom: 4 }}>{sec}</h3>
+              {dishPhotos.length > 0 && (
+                <div aria-label={`${sec} photos`} style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 8, WebkitOverflowScrolling: 'touch' }}>
+                  {dishPhotos.map((m: any, i: number) => (
+                    <figure key={i} style={{ margin: 0, flex: '0 0 auto', scrollSnapAlign: 'start', width: 150 }}>
+                      <img src={safePhoto(m.photo_url)!} alt={m.name} loading="lazy" style={{ width: 150, height: 110, objectFit: 'cover', borderRadius: 10, display: 'block' }} />
+                      <figcaption style={{ fontSize: 12.5, fontWeight: 600, marginTop: 4 }}>{m.name}{m.price ? ` · ${m.price}` : ''}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
+              {items.map((m: any, i: number) => (
+                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '8px 0', borderTop: '1px solid #E8EEF4' }}>
+                  <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                    {safePhoto(m.photo_url) && <img src={safePhoto(m.photo_url)!} alt="" loading="lazy" style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 10, flex: '0 0 auto' }} />}
+                    <div><strong>{m.name}</strong>{m.description && <div style={{ color: '#666', fontSize: 14 }}>{m.description}</div>}</div>
+                  </div>
+                  {m.price && <div style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{m.price}</div>}
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    ) : null,
+    gallery: premium && photos.length > 1 ? (
+      <div key="gallery" style={card}>
+        <h2 style={{ marginTop: 0, fontSize: 20, fontFamily: theme.headlineFont, color: theme.primary, textAlign: theme.align }}>Photos</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: 8 }}>
+          {photos.map((u) => <img key={u} src={u} alt={biz.name} style={{ width: '100%', height: 140, objectFit: 'cover', borderRadius: 10 }} />)}
+        </div>
+      </div>
+    ) : null,
+    reviews: (
+      <div key="reviews" style={card}>
+        <h2 style={{ marginTop: 0, fontSize: 20 }}>Reviews{avgStars ? ` ★ ${avgStars.toFixed(1)}` : ''}</h2>
+        {reviews.length === 0 && <p style={{ color: '#666' }}>No reviews yet — be the first.</p>}
+        {reviews.map((r, i) => (
+          <div key={i} style={{ padding: '9px 0', borderTop: '1px solid #E8EEF4' }}>
+            <div>{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)} <strong>{r.name}</strong></div>
+            <p style={{ color: '#444', margin: '4px 0', lineHeight: 1.55 }}>{r.text}</p>
+          </div>
+        ))}
+        <form onSubmit={submitReview} style={{ marginTop: 12 }}>
+          <div style={{ fontSize: 26, marginBottom: 6 }} role="radiogroup" aria-label="Your rating">
+            {[1,2,3,4,5].map((n) => (
+              <button key={n} type="button" aria-label={`${n} stars`} onClick={() => setReviewForm({ ...reviewForm, stars: n })}
+                style={{ background: 'none', border: 'none', fontSize: 26, cursor: 'pointer', color: n <= reviewForm.stars ? '#C9973F' : '#ccc', padding: 2 }}>
+                ★
+              </button>
+            ))}
+          </div>
+          <input required placeholder="Your name" value={reviewForm.name} onChange={(e) => setReviewForm({ ...reviewForm, name: e.target.value })}
+            style={{ width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginBottom: 8, boxSizing: 'border-box' }} />
+          <textarea required placeholder="How was your visit?" rows={3} value={reviewForm.text} onChange={(e) => setReviewForm({ ...reviewForm, text: e.target.value })}
+            style={{ width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginBottom: 8, boxSizing: 'border-box' }} />
+          {reviewMsg && <p style={{ color: '#1B2A4A', fontSize: 14 }}>{reviewMsg}</p>}
+          <button type="submit" style={btn}>Post review</button>
+        </form>
+      </div>
+    ),
+  };
+  const sectionOrder = normalizeSectionOrder(biz.section_order);
+
+
   return (
     <div style={{ background: theme.bg, minHeight: '100vh', color: theme.ink }}>
       <Link href="/" aria-label="Close and back to map"
@@ -118,98 +240,7 @@ export default function BusinessPage() {
           <button type="button" onClick={share} style={{ ...btn, background: 'white', color: '#1B2A4A', border: '1px solid #1B2A4A' }}>{shared ? 'Link copied ✓' : 'Share'}</button>
         </div>
 
-        {biz.special && (
-          <div style={{ ...card, borderTop: `4px solid ${theme.accent}`, color: theme.ink }}>
-            <strong>Today’s special:</strong> {biz.special}
-            {!coupon && biz.coupon_enabled !== false && (
-              <div style={{ marginTop: 10 }}>
-                <button type="button" onClick={getCoupon} style={{ ...btn, background: theme.accent, color: theme.dark && !biz.accent_color ? '#241A33' : 'white' }}>
-                  🎟️ Get my coupon code
-                </button>
-                <p style={{ fontSize: 13, color: '#3D4A5C', margin: '8px 0 0', lineHeight: 1.5 }}>Tap to get your one-time QR code — show it at the counter, staff scans or types it. No account, no app.</p>
-                {couponMsg && <p style={{ fontSize: 14, margin: '8px 0 0' }}>{couponMsg}</p>}
-              </div>
-            )}
-            {coupon && (
-              <div style={{ marginTop: 12, background: 'white', borderRadius: 14, padding: 16, textAlign: 'center', color: '#222' }}>
-                <img src={coupon.qr} alt={`Coupon QR code ${coupon.code}`} width={220} height={220} style={{ maxWidth: '100%' }} />
-                <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: 3 }}>{coupon.code}</div>
-                <p style={{ color: '#555', fontSize: 14, lineHeight: 1.5, margin: '6px 0 0' }}>
-                  Show this at {biz.name} — staff scans the QR (or types the code) to redeem.
-                  One use only · expires {new Date(coupon.expires_at).toLocaleDateString([], { dateStyle: 'medium' })}.
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-
-        <div style={card}>
-          <h2 style={{ marginTop: 0, fontSize: 20 }}>{premium ? 'Our story' : 'About'}</h2>
-          <p style={{ color: '#444', lineHeight: 1.55 }}>{biz.story || biz.description || 'No description yet.'}</p>
-          <p><strong>Hours:</strong> {biz.hours || 'Not listed'}</p>
-          <p><strong>Accessibility:</strong> {accessLabel}</p>
-          {biz.accessibility_notes && <p style={{ color: '#555', fontSize: 14 }}>{biz.accessibility_notes}</p>}
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {AMENITIES.filter((a) => biz[a.key] === true).map((a) => (
-              <span key={a.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: theme.bg, color: theme.primary, border: `1px solid ${theme.accent}`, borderRadius: 16, padding: '6px 12px', fontSize: 13, fontWeight: 600 }}>
-                <AmenityIcon amenityKey={a.key} /> {a.label}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {premium && menu.length > 0 && (
-          <div style={card}>
-            <h2 style={{ marginTop: 0, fontSize: 20 }}>{['Restaurant', 'Cafe', 'Winery'].includes(biz.category) ? 'Menu' : isService(biz) ? 'Services' : 'Offerings'}</h2>
-            {sections.map((sec: string) => (
-              <div key={sec}>
-                <h3 style={{ color: '#9A4E20', marginBottom: 4 }}>{sec}</h3>
-                {menu.filter((m: any) => (m.section || 'Menu') === sec).map((m: any, i: number) => (
-                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '8px 0', borderTop: '1px solid #E8EEF4' }}>
-                    <div><strong>{m.name}</strong>{m.description && <div style={{ color: '#666', fontSize: 14 }}>{m.description}</div>}</div>
-                    {m.price && <div style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{m.price}</div>}
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-
-        {premium && photos.length > 1 && (
-          <div style={card}>
-            <h2 style={{ marginTop: 0, fontSize: 20, fontFamily: theme.headlineFont, color: theme.primary, textAlign: theme.align }}>Photos</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: 8 }}>
-              {photos.map((u) => <img key={u} src={u} alt={biz.name} style={{ width: '100%', height: 140, objectFit: 'cover', borderRadius: 10 }} />)}
-            </div>
-          </div>
-        )}
-
-        <div style={card}>
-          <h2 style={{ marginTop: 0, fontSize: 20 }}>Reviews{avgStars ? ` ★ ${avgStars.toFixed(1)}` : ''}</h2>
-          {reviews.length === 0 && <p style={{ color: '#666' }}>No reviews yet — be the first.</p>}
-          {reviews.map((r, i) => (
-            <div key={i} style={{ padding: '9px 0', borderTop: '1px solid #E8EEF4' }}>
-              <div>{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)} <strong>{r.name}</strong></div>
-              <p style={{ color: '#444', margin: '4px 0', lineHeight: 1.55 }}>{r.text}</p>
-            </div>
-          ))}
-          <form onSubmit={submitReview} style={{ marginTop: 12 }}>
-            <div style={{ fontSize: 26, marginBottom: 6 }} role="radiogroup" aria-label="Your rating">
-              {[1,2,3,4,5].map((n) => (
-                <button key={n} type="button" aria-label={`${n} stars`} onClick={() => setReviewForm({ ...reviewForm, stars: n })}
-                  style={{ background: 'none', border: 'none', fontSize: 26, cursor: 'pointer', color: n <= reviewForm.stars ? '#C9973F' : '#ccc', padding: 2 }}>
-                  ★
-                </button>
-              ))}
-            </div>
-            <input required placeholder="Your name" value={reviewForm.name} onChange={(e) => setReviewForm({ ...reviewForm, name: e.target.value })}
-              style={{ width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginBottom: 8, boxSizing: 'border-box' }} />
-            <textarea required placeholder="How was your visit?" rows={3} value={reviewForm.text} onChange={(e) => setReviewForm({ ...reviewForm, text: e.target.value })}
-              style={{ width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginBottom: 8, boxSizing: 'border-box' }} />
-            {reviewMsg && <p style={{ color: '#1B2A4A', fontSize: 14 }}>{reviewMsg}</p>}
-            <button type="submit" style={btn}>Post review</button>
-          </form>
-        </div>
+        {sectionOrder.map((k) => sectionBlocks[k])}
 
         {!premium && (
           <div style={{ ...card, background: '#1B2A4A', color: 'white' }}>
