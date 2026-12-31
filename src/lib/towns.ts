@@ -22,11 +22,11 @@ export const TOWNS: Town[] = [
     tagline: 'The town that time forgot — in the best way.',
     center: { lat: 42.4167, lng: -90.4290 },
     zoom: 16.8,
-    heroPhoto: 'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1400',
+    heroPhoto: '/images/galena-main-street.webp',
     photos: [
-      { src: 'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=900', caption: 'Cafés and coffee bars on Main Street' },
-      { src: 'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=900', caption: 'Brick storefronts from the 1840s and 1850s' },
-      { src: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900', caption: 'Dinner in the historic district' },
+      { src: '/images/galena-main-street.webp', caption: 'Illustrative photo — brick storefronts like Galena’s 1840s–50s Main Street' },
+      { src: '/images/cafe-counter.webp', caption: 'Illustrative photo — a small-town café counter' },
+      { src: '/images/step-free-entrance.webp', caption: 'Illustrative photo — a step-free shop entrance' },
     ],
     facts: [
       { label: 'Founded', value: '1826' },
@@ -77,11 +77,11 @@ export const TOWNS: Town[] = [
     tagline: 'German heritage, Texas wine, one very wide Main Street.',
     center: { lat: 30.2752, lng: -98.8720 },
     zoom: 16.2,
-    heroPhoto: 'https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=1400',
+    heroPhoto: '/images/fredericksburg-cafe.webp',
     photos: [
-      { src: 'https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=900', caption: 'Texas Hill Country wine country' },
-      { src: 'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=900', caption: 'Limestone storefronts on Main Street' },
-      { src: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900', caption: 'Dinner in the historic district' },
+      { src: '/images/fredericksburg-cafe.webp', caption: 'Illustrative photo — coffee on Main Street, limestone storefronts beyond' },
+      { src: '/images/cafe-counter.webp', caption: 'Illustrative photo — a bakery café counter' },
+      { src: '/images/step-free-entrance.webp', caption: 'Illustrative photo — a step-free shop entrance' },
     ],
     facts: [
       { label: 'Founded', value: '1846' },
@@ -130,11 +130,11 @@ export const TOWNS: Town[] = [
     tagline: 'The walkable heart of Arizona wine country.',
     center: { lat: 34.7474, lng: -112.0272 },
     zoom: 16.4,
-    heroPhoto: 'https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=1400',
+    heroPhoto: '/images/cottonwood-old-town.webp',
     photos: [
+      { src: '/images/cottonwood-old-town.webp', caption: 'Illustrative photo — a desert old-town main street at golden hour' },
+      { src: '/images/fredericksburg-cafe.webp', caption: 'Illustrative photo — coffee before the tasting rooms' },
       { src: 'https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=900', caption: 'Verde Valley wine country' },
-      { src: 'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=900', caption: 'Historic Old Town storefronts' },
-      { src: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900', caption: 'Dinner on Main Street' },
     ],
     facts: [
       { label: 'Founded', value: '1879' },

@@ -28,9 +28,9 @@ const REVIEWS = [
   { name: 'Marcus D.', stars: 4, text: 'Busy on Saturday mornings — worth the short wait. Great coffee, fair prices.' },
 ];
 const GALLERY = [
-  'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=800',
-  'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800',
-  'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=800',
+  '/images/cafe-counter.webp',
+  '/images/fredericksburg-cafe.webp',
+  '/images/step-free-entrance.webp',
   'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800',
   'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800',
   'https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=800',
@@ -50,7 +50,7 @@ export default function Example() {
         ✕
       </Link>
       <div style={{ position: 'relative' }}>
-        <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1400" alt="The Copper Kettle Café storefront"
+        <img src="/images/step-free-entrance.webp" alt="Illustrative photo of a step-free café entrance (example page)"
           style={{ width: '100%', height: '46vh', minHeight: 300, objectFit: 'cover', display: 'block' }} />
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '42px 18px 16px', background: 'linear-gradient(transparent, rgba(10,25,18,0.85))', color: 'white' }}>
           <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1 }}>EXAMPLE PREMIUM PAGE ★</div>

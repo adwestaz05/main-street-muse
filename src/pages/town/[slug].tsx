@@ -92,7 +92,7 @@ const eventPhoto = (ev: any) =>
         description={`${town.tagline} Explore ${town.name} shops, coupon specials, historic sites, churches, services, and events — free, no app download.`}
         path={`/town/${town.slug}/`} image={town.heroPhoto} />
       <header style={{ position: 'relative', color: 'white' }}>
-        <img src={town.heroPhoto} alt={`${town.name}, ${town.state}`}
+        <img src={town.heroPhoto} alt={`Illustrative main-street photo for ${town.name}, ${town.state}`}
           style={{ width: '100%', height: 'min(56vh, 480px)', objectFit: 'cover', display: 'block' }} />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.45), rgba(16,26,46,0.15) 45%, rgba(16,26,46,0.8))' }} />
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>

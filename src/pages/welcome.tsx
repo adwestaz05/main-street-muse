@@ -25,7 +25,7 @@ export default function Welcome() {
       <Seo title="Main & Muse — Small towns, beautifully easy to explore" description="Main & Muse turns a historic downtown into your pocket guide — shops, coupon specials, history, and a day planned around your time and accessibility needs." path="/welcome/" />
       {/* Hero */}
       <header style={{ position: 'relative', color: 'white' }}>
-        <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1600" alt="A welcoming small-town café storefront"
+        <img src="/images/galena-main-street.webp" alt="Illustrative photo of a historic brick main street in morning light"
           style={{ width: '100%', height: 'min(52vh, 520px)', minHeight: 380, objectFit: 'cover', display: 'block' }} />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.42), rgba(16,26,46,0.10) 45%, rgba(16,26,46,0.72))' }} />
         <Snowfall />
@@ -106,9 +106,9 @@ export default function Welcome() {
         {/* Photo strip */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 14, margin: '30px 0' }}>
           {[
-            ['https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=800', 'Cafés and coffee bars'],
-            ['https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=800', 'Shops with a story'],
-            ['https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800', 'Dinner on Main Street'],
+            ['/images/cafe-counter.webp', 'Cafés and coffee bars (illustrative photo)'],
+            ['/images/step-free-entrance.webp', 'Shops with a story (illustrative photo)'],
+            ['/images/cottonwood-old-town.webp', 'Golden hour on Main Street (illustrative photo)'],
           ].map(([src, cap]) => (
             <figure key={cap} style={{ margin: 0 }}>
               <img src={src} alt={cap} style={{ width: '100%', height: 210, objectFit: 'cover', borderRadius: 16, display: 'block' }} />
@@ -126,7 +126,7 @@ export default function Welcome() {
             <Link href={`/town/${ft.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
               <div style={{ borderRadius: 12, overflow: 'hidden', background: 'white', border: '1px solid #D5DEE8', height: '100%' }}>
                 <div style={{ position: 'relative' }}>
-                  <img src={ft.heroPhoto} alt={`${ft.name}, ${ft.state}`} style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} />
+                  <img src={ft.heroPhoto} alt={`Illustrative main-street photo for ${ft.name}, ${ft.state}`} style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} />
                   <span style={{ position: 'absolute', top: 14, left: 14, background: GOLD, color: '#2E3440', fontWeight: 900, fontSize: 13, padding: '6px 12px', borderRadius: 8 }}>TOWN OF THE MONTH</span>
                 </div>
                 <div style={{ padding: 22 }}>

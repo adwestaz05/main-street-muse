@@ -22,7 +22,7 @@ type Deal = {
 
 const NAVY = '#1B2A4A', DEEP = '#101A2E', COPPER = '#9A4E20', BRASS = '#C9973F';
 const serif = "Georgia, 'Times New Roman', serif";
-const FALLBACK = 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600';
+const FALLBACK = '/images/cafe-counter.webp';
 const PLAN_KEY = 'msm-plan-deals';
 
 function distanceMeters(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {

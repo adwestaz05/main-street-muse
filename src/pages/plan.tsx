@@ -256,7 +256,7 @@ export default function Plan() {
         path="/plan/" image={town.heroPhoto} />
       {/* Hero */}
       <header style={{ position: 'relative', color: 'white' }}>
-        <img src={town.heroPhoto} alt={`${town.name} Main Street`}
+        <img src={town.heroPhoto} alt={`Illustrative main-street photo for ${town.name}`}
           style={{ width: '100%', height: 'min(46vh, 380px)', objectFit: 'cover', display: 'block' }} />
         <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(180deg, rgba(16,26,46,0.55), rgba(16,26,46,0.15) 45%, rgba(16,26,46,0.88))` }} />
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
