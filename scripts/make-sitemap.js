@@ -17,7 +17,7 @@ async function main() {
       if (r.ok) biz = (await r.json()).map(b => b.slug).filter(Boolean);
     } catch (e) { console.warn('sitemap: business fetch failed, static only', e.message); }
   }
-  const paths = ['/', '/welcome/', '/deals/', '/plan/', '/pricing/', '/chambers/', '/services/', '/churches/', '/example/', '/about/', '/contact/', '/privacy/', '/terms/', '/coupon-guide/', '/accessible-hotels/',
+  const paths = ['/', '/welcome/', '/deals/', '/plan/', '/pricing/', '/chambers/', '/services/', '/churches/', '/example/', '/about/', '/contact/', '/privacy/', '/terms/', '/coupon-guide/', '/accessible-hotels/', '/museville/',
     ...towns.map(t => `/town/${t}/`), ...biz.map(s => `/business/${s}/`)];
   const lastmod = new Date().toISOString().slice(0, 10); // build date
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
