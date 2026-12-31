@@ -524,6 +524,7 @@ export default function Home() {
         <div style={{ minWidth: 0, flex: 1 }}>
           <div style={{ fontFamily: 'Georgia, serif', fontSize: 23, fontWeight: 700, color: '#E4EBF2', letterSpacing: 0.4, lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {town.name}<span style={{ color: '#E8A87C' }}>, {town.state}</span>
+            {town.showcase && <span style={{ background: '#C9973F', color: '#2E3440', fontSize: 10.5, fontWeight: 900, letterSpacing: 0.6, padding: '3px 8px', borderRadius: 6, marginLeft: 9, verticalAlign: 'middle', whiteSpace: 'nowrap' }}>SHOWCASE PREVIEW</span>}
           </div>
           <div ref={statusRef} style={{ fontSize: 11.5, color: '#B9C7D8', fontWeight: 600, marginTop: 1 }}>Starting…</div>
         </div>

@@ -38,7 +38,7 @@ export default function Welcome() {
             Small towns, beautifully<br />easy to explore.
           </h1>
           <p style={{ fontSize: 'clamp(16px, 2.6vw, 20px)', lineHeight: 1.55, maxWidth: 620, margin: '0 0 22px', color: '#E6EDF4' }}>
-            Shops, deals, history and a day planned around you — in Galena, Fredericksburg &amp; Cottonwood.
+            Shops, deals, history and a day planned around you — in Galena, Fredericksburg &amp; Cottonwood, plus a St Andrews, Scotland showcase preview.
           </p>
         </div>
       </header>
@@ -52,7 +52,7 @@ export default function Welcome() {
             style={{ width: '100%', background: CREAM, color: GREEN, border: '1.5px solid #B9C7D8', padding: '15px 16px', borderRadius: 10, fontWeight: 800, fontSize: 17, cursor: 'pointer', marginBottom: 12 }}>
             <option value="">Choose a town…</option>
             {TOWNS.filter((t) => !t.comingSoon).map((t) => (
-              <option key={t.slug} value={`/town/${t.slug}`}>{t.name}, {t.state}</option>
+              <option key={t.slug} value={`/town/${t.slug}`}>{t.name}, {t.state}{t.showcase ? ' — showcase preview' : ''}</option>
             ))}
             {TOWNS.filter((t) => t.comingSoon).map((t) => (
               <option key={t.slug} value="" disabled>{t.name}, {t.state} — coming soon</option>
@@ -161,6 +161,9 @@ export default function Welcome() {
             <Link key={t.slug} href={`/?town=${t.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
               <div style={{ background: GREEN, color: 'white', borderRadius: 18, padding: 24 }}>
                 <div style={{ fontFamily: serif, fontSize: 28 }}>{t.name}, {t.state}</div>
+                {t.showcase && (
+                  <span style={{ display: 'inline-block', background: GOLD, color: '#2E3440', fontWeight: 900, fontSize: 12, letterSpacing: 1, padding: '4px 10px', borderRadius: 8, marginTop: 8 }}>SHOWCASE PREVIEW</span>
+                )}
                 <p style={{ color: '#B9C7D8', lineHeight: 1.55 }}>{t.tagline}</p>
                 <span style={{ fontWeight: 800, color: GOLD }}>Visit {t.name} →</span>
               </div>
@@ -173,6 +176,14 @@ export default function Welcome() {
               <span style={{ fontWeight: 700, color: BRICK }}>Coming soon</span>
             </div>
           ))}
+          <Link href="/museville" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <div style={{ background: '#101A2E', color: 'white', borderRadius: 18, padding: 24, border: `1px solid ${GOLD}`, height: '100%', boxSizing: 'border-box' }}>
+              <div style={{ fontFamily: serif, fontSize: 28 }}>Museville</div>
+              <span style={{ display: 'inline-block', background: GOLD, color: '#2E3440', fontWeight: 900, fontSize: 12, letterSpacing: 1, padding: '4px 10px', borderRadius: 8, marginTop: 8 }}>SAMPLE SHOWCASE TOWN</span>
+              <p style={{ color: '#D7E1EE', lineHeight: 1.55 }}>Our fictional epitome town — chamber + EDC engaged, deals running, Gemstone standard. Hidden gems on main streets around the world.</p>
+              <span style={{ fontWeight: 800, color: GOLD }}>See the finished picture →</span>
+            </div>
+          </Link>
           <div style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 18, padding: 24 }}>
             <div style={{ fontFamily: serif, fontSize: 28, color: GREEN }}>Your town next?</div>
             <p style={{ color: '#555', lineHeight: 1.55 }}>

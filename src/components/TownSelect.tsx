@@ -11,7 +11,7 @@ export function TownSelect({ current, path }: { current: string; path: string })
         padding: '11px 14px', borderRadius: 12, minHeight: 44, boxSizing: 'border-box', fontWeight: 800, fontSize: 15, cursor: 'pointer',
       }}>
       {TOWNS.filter((t) => !t.comingSoon).map((t) => (
-        <option key={t.slug} value={t.slug}>{t.name}, {t.state}</option>
+        <option key={t.slug} value={t.slug}>{t.name}, {t.state}{t.showcase ? ' — showcase preview' : ''}</option>
       ))}
       {TOWNS.filter((t) => t.comingSoon).map((t) => (
         <option key={t.slug} value={t.slug} disabled>{t.name}, {t.state} — coming soon</option>

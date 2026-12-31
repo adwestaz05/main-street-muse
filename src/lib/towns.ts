@@ -7,6 +7,11 @@ export type Town = {
   slug: string; name: string; state: string; tagline: string;
   center: { lat: number; lng: number }; zoom: number;
   heroPhoto: string; history: HistoricSite[]; comingSoon?: boolean;
+  // Showcase/preview town: fully explorable, but labeled everywhere as a
+  // preview (not yet a partner town) so visitors never mistake it for a
+  // launched Main & Muse town. Businesses are real + sourced; photos may
+  // be illustrative placeholders until licensed/owned photos land.
+  showcase?: boolean;
   photos: { src: string; caption: string }[];
   facts: { label: string; value: string }[];
   story: string[];
@@ -218,6 +223,65 @@ export const TOWNS: Town[] = [
       { name: 'Moenkopi Villages', year: '1870', lat: 36.112590, lng: -111.222592, address: 'Moenkopi, south of Tuba City', blurb: 'Hopi farming villages founded by Oraibi families in a green, spring-fed valley. Please respect privacy — visit with a Hopi guide.' },
       { name: 'Moenave Dinosaur Tracks', year: '~200M yrs', lat: 36.110000, lng: -111.320000, address: 'US-160, ~5 mi west', blurb: 'Hundreds of Early Jurassic three-toed tracks in Moenave sandstone, free to visit with local Navajo guides for tips. Pin approximate.' },
       { name: 'Coal Mine Canyon', year: 'Geologic', lat: 36.077159, lng: -110.996155, address: 'Southeast of Tuba City', blurb: 'Remote Painted Desert canyon of banded spires and hoodoos. Tribal land — check permit and guide requirements before visiting.' },
+    ],
+  },
+  {
+    // International showcase/preview town (Andrew, 2026-12-31): real,
+    // sourced businesses + historic sites, labeled showcase everywhere.
+    // Sources + checked dates: docs/ST-ANDREWS-SHOWCASE-SOURCES.md
+    // Businesses seed via seed-st-andrews-showcase.sql (Andrew runs it).
+    slug: 'st-andrews-scotland',
+    name: 'St Andrews',
+    state: 'Scotland',
+    showcase: true,
+    tagline: 'Medieval streets, Scotland’s first university, and the home of golf.',
+    center: { lat: 56.3406, lng: -2.7974 },
+    zoom: 15.4,
+    heroPhoto: '/images/galena-main-street.webp',
+    photos: [
+      { src: '/images/galena-main-street.webp', caption: 'Illustrative placeholder photo — a historic main street, not St Andrews (St Andrews photo coming)' },
+      { src: '/images/cafe-counter.webp', caption: 'Illustrative placeholder photo — a small-town café counter, not St Andrews' },
+      { src: '/images/step-free-entrance.webp', caption: 'Illustrative placeholder photo — a step-free shop entrance, not St Andrews' },
+    ],
+    facts: [
+      { label: 'Monastery site', value: '8th century' },
+      { label: 'Population (2022)', value: '16,460' },
+      { label: 'Region', value: 'Fife' },
+      { label: 'University', value: 'Founded 1413' },
+      { label: 'Golf played since', value: 'At least 1552' },
+      { label: 'Known for', value: 'Cathedral & golf' },
+    ],
+    story: [
+      'St Andrews began as a place of pilgrimage. A Celtic monastery stood on the cathedral site from the 8th century, a church dedicated to St Rule followed around 1130, and work on what became Scotland’s largest cathedral began in 1160–2. When it was dedicated in 1318, with Robert the Bruce present, St Andrews was the headquarters of the Scottish Church — and pilgrims walked the paths of Fife to reach the shrine of St Andrew.',
+      'Learning arrived next. Teaching began in the town in 1410 and the University of St Andrews was formally constituted by papal bull in 1413 — Scotland’s oldest university and the third oldest in the English-speaking world. Its colleges and chapels still thread through the same three historic streets visitors wander today: North Street, Market Street, and South Street.',
+      'Then there is the golf. Golfers have teed off in St Andrews since at least 1552, The Royal and Ancient Golf Club was founded here in 1754, and the Old Course has hosted more Open Championships than any other course. Park once and the whole story is walkable: cathedral ruins at one end of town, bookshops and bakeries in the middle, and the Swilcan Bridge at the other.',
+    ],
+    didYouKnow: [
+      'St Rule’s Tower rises 33 metres over the cathedral ruins — it may have served as a beacon guiding pilgrims to the shrine of St Andrew.',
+      'St Andrews Cathedral was by far the largest church in Scotland, and the seat of the nation’s leading bishops and archbishops.',
+      'Teaching at St Andrews began in 1410; the university was formally constituted by papal bull in 1413, making it Scotland’s oldest.',
+      'The West Port (1587) was never really a fortification — St Andrews was not a walled city, so the gate was a symbol of civic pride at the entrance to South Street.',
+      'During the 1546–47 siege of St Andrews Castle, attackers dug a mine into the rock and defenders dug a countermine to meet it — both passages still survive.',
+      'The Old Course has had 18 holes since 1764, and St Andrews rules set 18 as the length of a round — the standard golf still uses worldwide.',
+    ],
+    chamber: {
+      name: 'BID St Andrews',
+      blurb: 'BID St Andrews is the independent, not-for-profit Business Improvement District working to improve St Andrews town centre as a place to work, live, and visit, led by its member businesses. This Main & Muse guide is a showcase preview — no partnership is in place yet.',
+      website: 'https://www.bidstandrews.com/about-bid-st-andrews',
+    },
+    history: [
+      { name: 'St Andrews Cathedral ruins', year: '1160', lat: 56.34007, lng: -2.78783, address: 'The Pends, St Andrews KY16 9QL',
+        blurb: 'Once Scotland’s largest and most magnificent church, begun in 1160–2 and dedicated in 1318. The 33m St Rule’s Tower may have been a beacon for pilgrims heading for the shrine of St Andrew.' },
+      { name: 'St Andrews Castle', year: '1189', lat: 56.34215, lng: -2.79041, address: 'The Scores, St Andrews KY16 9AR',
+        blurb: 'Begun under Bishop Roger as his official residence, the castle served as bishop’s palace, fortress, and state prison across 450 years. Its 1546–47 siege left a mine and countermine dug into the rock.' },
+      { name: 'Holy Trinity Church (Town Kirk)', year: '1412', lat: 56.3398, lng: -2.7955, address: 'South Street, St Andrews',
+        blurb: 'The parish church moved to this South Street site in 1410–1412. Only the tower, part of the west wall, and most of the pillars survive from the 15th-century building.' },
+      { name: 'West Port', year: '1587', lat: 56.3387, lng: -2.8007, address: 'South Street, St Andrews',
+        blurb: 'Built in 1587 as a monumental entrance to South Street — more a symbol of civic pride than a fortification, since St Andrews was never a defensively walled city.' },
+      { name: 'University of St Andrews — St Salvator’s Chapel', year: '1413', lat: 56.34138, lng: -2.79436, address: 'North Street, St Andrews KY16 9AL',
+        blurb: 'Scotland’s oldest university, formally constituted in 1413 and the third oldest in the English-speaking world. St Salvator’s Chapel was founded in 1450 as part of Bishop James Kennedy’s College of the Holy Saviour.' },
+      { name: 'Old Course / Swilcan Bridge', year: '1552', lat: 56.3432, lng: -2.8070, address: 'Old Course, St Andrews',
+        blurb: 'Golf has been played in St Andrews since at least 1552, and the Old Course has hosted more Open Championships than any other course. The little stone Swilcan Bridge is its most famous crossing.' },
     ],
   },
   // Next towns land here (comingSoon until businesses are seeded):
