@@ -22,6 +22,7 @@ export default function TrustPage({ title, intro, children }: { title: string; i
           <Link href="/privacy" style={{ color: '#FFD9A8' }}>Privacy</Link> · <Link href="/terms" style={{ color: '#FFD9A8' }}>Terms</Link>
         </p>
         <p style={{ margin: 0 }}>Main & Muse — small towns, beautifully easy to explore.</p>
+        <p style={{ margin: '8px 0 0' }}>© 2026 Main & Muse. All rights reserved.</p>
       </footer>
     </div>
   );

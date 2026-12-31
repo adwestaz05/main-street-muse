@@ -234,6 +234,7 @@ export default function Pricing() {
               <Link href="/add" style={{ color: BRICK, fontWeight: 700 }}>List free</Link>
             </span>
           </p>
+          <p style={{ color: '#5B6B7F', fontSize: 14 }}>© 2026 Main & Muse. All rights reserved.</p>
         </footer>
       </div>
     </div>
