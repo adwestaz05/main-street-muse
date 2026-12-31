@@ -237,9 +237,9 @@ export const TOWNS: Town[] = [
     tagline: 'Medieval streets, Scotland’s first university, and the home of golf.',
     center: { lat: 56.3406, lng: -2.7974 },
     zoom: 15.4,
-    heroPhoto: '/images/galena-main-street.webp',
+    heroPhoto: '/images/st-andrews-main-street.webp',
     photos: [
-      { src: '/images/galena-main-street.webp', caption: 'Illustrative placeholder photo — a historic main street, not St Andrews (St Andrews photo coming)' },
+      { src: '/images/st-andrews-main-street.webp', caption: 'Illustrative photo — a cobbled historic street and cathedral ruins, in the spirit of St Andrews' },
       { src: '/images/cafe-counter.webp', caption: 'Illustrative placeholder photo — a small-town café counter, not St Andrews' },
       { src: '/images/step-free-entrance.webp', caption: 'Illustrative placeholder photo — a step-free shop entrance, not St Andrews' },
     ],

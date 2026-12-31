@@ -76,7 +76,7 @@ export default function Museville() {
     <div style={{ background: CREAM, minHeight: '100vh', color: '#2E3440' }}>
       <Seo title="Museville — Sample Showcase Town | Main & Muse" description="Museville is Main & Muse's fictional sample showcase town: the finished picture every small historic town works toward. Hidden gems on main streets around the world." path="/museville/" />
       <header style={{ position: 'relative', color: 'white' }}>
-        <img src="/images/galena-main-street.webp" alt="Illustrative photo of a historic brick main street (sample town imagery)" style={{ width: '100%', height: 'min(52vh,520px)', minHeight: 380, objectFit: 'cover', display: 'block' }} />
+        <img src="/images/museville-main-street.webp" alt="Illustrative photo of Museville's main street at golden hour — brick storefronts, string lights, clock tower (sample town imagery)" style={{ width: '100%', height: 'min(52vh,520px)', minHeight: 380, objectFit: 'cover', display: 'block' }} />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.45), rgba(16,26,46,0.12) 45%, rgba(16,26,46,0.78))' }} />
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: '18px 20px' }}><LogoLockup size={56} dark /></div>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '20px 20px 34px', maxWidth: 900, margin: '0 auto', textAlign: 'center' }}>
