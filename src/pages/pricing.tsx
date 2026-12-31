@@ -6,6 +6,7 @@ import { LogoLockup, LogoSeal } from '../components/Logo';
 import { OwnerKeySection } from '../components/OwnerKey';
 import { AiAnswerSection } from '../components/AiAnswer';
 import { VeteranSection } from '../components/Veteran';
+import { EarnedTrustRow } from '../components/EarnedTrust';
 
 const GREEN = '#1B2A4A', BRICK = '#9A4E20', GOLD = '#C9973F', CREAM = '#F2F5F8';
 const serif = "Georgia, 'Times New Roman', serif";
@@ -161,7 +162,7 @@ export default function Pricing() {
               </a>
               {t.code && (
                 <p className="no-print" style={{ textAlign: 'center', fontSize: 13.5, lineHeight: 1.55, margin: '10px 0 0', color: t.featured ? '#CBD8E6' : '#5B6B7F' }}>
-                  Secure checkout by Stripe. Enter code{' '}
+                  Enter code{' '}
                   <strong style={{ color: t.featured ? GOLD : BRICK, letterSpacing: 0.5 }}>{t.code}</strong>{' '}
                   for the intro price — ends Mar 31, 2027 or first 100 shops.
                 </p>
@@ -177,8 +178,11 @@ export default function Pricing() {
             </section>
           ))}
         </div>
+
+        <EarnedTrustRow />
+
         <p style={{ textAlign: 'center', color: '#5B6B7F', fontSize: 14 }}>
-          Founding intro pricing for our first towns — use the code shown on each plan at Stripe checkout; codes end Mar 31, 2027 or after the first 100 shops per plan. No setup fee, no long-term contract. Paid plans renew monthly at the then-current rate after any intro period; cancel anytime before renewal and you keep access through the paid month — no cancellation fee. Churches and nonprofits list free, always.
+          Founding intro pricing for our first towns — use the code shown on each plan at Stripe checkout; codes end Mar 31, 2027 or after the first 100 shops per plan. No setup fee, no long-term contract. Premium renews monthly at the then-current rate after any intro period; Premium Plus founding price stays locked while you stay continuously subscribed; cancel anytime before renewal and you keep access through the paid month — no cancellation fee.
         </p>
 
         <section style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 12, padding: '26px 22px', marginTop: 26, overflowX: 'auto' }}>
@@ -208,7 +212,7 @@ export default function Pricing() {
         <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16, marginTop: 26 }}>
           {[
             ['ticket', 'Proof, not promises', 'Every deals-board redemption is counted at your counter by QR scan. If Main & Muse isn’t bringing people in, you’ll know — and so will we.'],
-            ['repeat', 'Refer a neighbor, earn a month', 'Premium members who refer another business earn a free month. Chambers earn a finder’s fee on signups they bring in. Main Street grows together.'],
+            ['repeat', 'Refer a neighbor, earn a month', 'When a referred business becomes a paying Premium member, both the referring member and the new member earn a free month. Chambers earn a finder’s fee on signups they bring in. Main Street grows together.'],
             ['town', 'Built for small towns', 'History markers, church listings, local services, events, accessibility — the whole town on one map, launching in Galena, Illinois and expanding town by town.'],
           ].map(([icon, title, text]) => (
             <div key={title} style={{ background: '#E4EBF2', border: '1px solid #D5DEE8', borderRadius: 12, padding: 24 }}>
@@ -227,7 +231,7 @@ export default function Pricing() {
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}><LogoSeal size={64} dark={false} /></div>
           <div style={{ fontFamily: serif, fontSize: 24, color: GREEN }}>Main & Muse</div>
           <p style={{ color: '#5B6B7F', lineHeight: 1.6 }}>
-            Small towns, beautifully easy to explore.<br />
+            Hidden gems on main streets around the world.<br />
             <span className="no-print">
               <Link href="/welcome" style={{ color: BRICK, fontWeight: 700 }}>About</Link> ·{' '}
               <Link href="/town/galena" style={{ color: BRICK, fontWeight: 700 }}>Visit Galena</Link> ·{' '}
