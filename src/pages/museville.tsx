@@ -67,6 +67,35 @@ const GEMSTONE = [
   ['Reports read, not guessed', 'Monthly chamber + Premium reports reviewed; renewal talks start with numbers.'],
 ];
 
+// Town progress tracker (sample). Weights sum to 100; the sample
+// "your town" scores below sum to 62. Museville, as the finished
+// showcase, is 100. Real towns would be scored on their own counted
+// numbers only — never on these sample figures.
+const TRACKER: { item: string; detail: string; status: 'Done' | 'Next' | 'Not yet'; owner: string; earned: number; of: number }[] = [
+  { item: 'Chamber + EDC engaged', detail: 'Named partner on both sides; guide linked from chamber and EDC sites.', status: 'Done', owner: 'Chamber + EDC', earned: 15, of: 15 },
+  { item: 'Shops claimed', detail: 'Sample: 39% of storefronts claimed. Gemstone target: 60% or more, hours current.', status: 'Next', owner: 'Shop owners · chamber invites', earned: 13, of: 20 },
+  { item: 'Premium pages live', detail: 'Sample: 6 Premium pages live. Target: 15, each with story, photos, and specials.', status: 'Next', owner: 'Shop owners + Main & Muse', earned: 6, of: 15 },
+  { item: 'Deals running weekly', detail: 'Sample: 3 live deals this week. Target: 5 or more, owner-updated every week.', status: 'Next', owner: 'Shop owners', earned: 6, of: 10 },
+  { item: 'Events calendar current', detail: 'Four or more weeks of sourced events ahead, refreshed weekly.', status: 'Done', owner: 'Chamber / visitor center', earned: 10, of: 10 },
+  { item: 'Accessibility checked', detail: 'Access facts verified with source + date shown; call ahead, never a guarantee.', status: 'Next', owner: 'Main & Muse + shop owners', earned: 4, of: 10 },
+  { item: 'QR kits in windows', detail: 'Sample: kits in 24 of 30 target windows, plus hotels and the visitor center.', status: 'Next', owner: 'Chamber + shop owners', earned: 8, of: 10 },
+  { item: 'Monthly reports read', detail: 'First chamber + EDC report review still to schedule; decisions start with numbers.', status: 'Not yet', owner: 'Chamber + EDC boards', earned: 0, of: 10 },
+];
+
+function ProgressTile({ town, pct, note }: { town: string; pct: number; note: string }) {
+  return (
+    <div style={{ background: 'white', border: `1.5px solid ${NAVY}`, borderRadius: 0, padding: '22px 20px', textAlign: 'center' }}>
+      <div style={{ fontSize: 12, fontWeight: 900, letterSpacing: 1.4, textTransform: 'uppercase', color: COPPER }}>{town} · Sample</div>
+      <div style={{ fontFamily: serif, fontSize: 52, lineHeight: 1.1, color: NAVY, margin: '6px 0 2px' }}>{pct}%</div>
+      <div style={{ fontSize: 14, fontWeight: 700, color: '#5B6B7F', marginBottom: 14 }}>of the way to Gemstone</div>
+      <div role="progressbar" aria-label={`${town} progress toward the Gemstone Town standard (sample)`} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} style={{ background: '#E6EDF4', border: `1px solid ${NAVY}`, borderRadius: 0, height: 20, overflow: 'hidden' }}>
+        <div style={{ width: `${pct}%`, height: '100%', background: pct === 100 ? GOLD : COPPER }} />
+      </div>
+      <p style={{ color: '#4A5568', lineHeight: 1.55, margin: '14px auto 0', fontSize: 15, maxWidth: 380 }}>{note}</p>
+    </div>
+  );
+}
+
 function SampleTag() {
   return <span style={{ display: 'inline-block', background: GOLD, color: DEEP, fontWeight: 900, fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase', padding: '4px 9px', borderRadius: 8 }}>Sample · Showcase</span>;
 }
@@ -204,6 +233,37 @@ export default function Museville() {
               </div>
             ))}
           </div>
+        </section>
+
+        <section aria-label="Town progress tracker (sample)" style={{ marginBottom: 38 }}>
+          <div style={{ textAlign: 'center' }}><SampleTag /></div>
+          <h2 style={{ fontFamily: serif, fontSize: 30, color: NAVY, textAlign: 'center', margin: '10px 0 8px' }}>Town progress tracker</h2>
+          <p style={{ textAlign: 'center', color: '#4A5568', lineHeight: 1.65, maxWidth: 700, margin: '0 auto 20px' }}>
+            Every real town gets a tracker like this: one honest percent toward the Museville / Gemstone
+            standard, and the checklist underneath it — what is done, what is next, and who owns each step.
+            Both towns below are samples.
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 14, marginBottom: 14 }}>
+            <ProgressTile town="Museville" pct={100} note="The finished picture: every checklist item below is done, all season long. This is the standard a real town works toward." />
+            <ProgressTile town="Your town" pct={62} note="A sample town partway there: partners engaged and events current, with shops, deals, and reports still to finish." />
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: 14 }}>
+            {TRACKER.map((t) => (
+              <div key={t.item} style={{ background: 'white', border: '1px solid #D5DEE8', borderTop: `4px solid ${t.status === 'Done' ? GOLD : t.status === 'Next' ? COPPER : '#B9C6D4'}`, borderRadius: 0, padding: '18px 18px 16px', textAlign: 'center' }}>
+                <span style={{ display: 'inline-block', background: t.status === 'Done' ? NAVY : t.status === 'Next' ? GOLD : '#E6EDF4', color: t.status === 'Done' ? '#FFD9A8' : DEEP, fontWeight: 900, fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase', padding: '5px 10px', borderRadius: 0 }}>
+                  {t.status === 'Done' ? '✓ Done' : t.status === 'Next' ? '→ Next' : '○ Not yet'}
+                </span>
+                <h3 style={{ fontFamily: serif, color: NAVY, margin: '10px 0 6px', fontSize: 19 }}>{t.item}</h3>
+                <p style={{ color: '#4A5568', lineHeight: 1.55, margin: '0 auto 10px', fontSize: 15, maxWidth: 360 }}>{t.detail}</p>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#5B6B7F' }}>Owner: {t.owner}</div>
+                <div style={{ fontFamily: serif, fontSize: 17, color: COPPER, marginTop: 4 }}>{t.earned} of {t.of} points (sample)</div>
+              </div>
+            ))}
+          </div>
+          <p style={{ textAlign: 'center', color: '#5B6B7F', fontSize: 14, lineHeight: 1.6, maxWidth: 680, margin: '16px auto 0' }}>
+            Sample scoring only — the eight items above add up to the sample town’s 62%. A real town’s tracker
+            counts its own claimed shops, live deals, QR kits, and reports, and Museville stays at 100% as the showcase.
+          </p>
         </section>
 
         <div style={{ textAlign: 'center' }}>

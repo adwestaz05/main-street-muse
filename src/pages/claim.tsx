@@ -4,9 +4,10 @@ import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 import { getRef } from '../lib/ref';
 import { OwnerKeyCompact } from '../components/OwnerKey';
+import { FormChrome, formInput, formLabel } from '../components/SiteChrome';
 
-const input: React.CSSProperties = { width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginTop: 4, boxSizing: 'border-box' };
-const label: React.CSSProperties = { display: 'block', marginBottom: 12, fontSize: 14, fontWeight: 600 };
+const input = formInput;
+const label = formLabel;
 
 export default function Claim() {
   const router = useRouter();
@@ -28,9 +29,9 @@ export default function Claim() {
   }
 
   return (
-    <div style={{ maxWidth: 520, margin: '0 auto', padding: 16 }}>
+    <FormChrome title="Claim your premium page" sub="Your mini-website on Main & Muse — story, photos, specials, and a private edit code.">
       <Link href={slug ? `/business/${slug}` : '/'} style={{ color: '#1B2A4A', fontSize: 14 }}>← Back</Link>
-      <h1 style={{ fontSize: 26 }}>Claim your premium page</h1>
+      
       <p style={{ color: '#555', lineHeight: 1.55 }}>
         No website? Your Main & Muse premium page is your mini-website: story, photos, menu/offerings,
         specials, hours, directions — and you edit it yourself with a private code.
@@ -47,6 +48,6 @@ export default function Claim() {
         </button>
       </form>
       <OwnerKeyCompact />
-    </div>
+    </FormChrome>
   );
 }

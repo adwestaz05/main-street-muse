@@ -1,2 +1,4 @@
 /business/*  /business/%5Bslug%5D/index.html  200
 /edit/*      /edit/%5Bslug%5D/index.html      200
+/welcome  /  301
+/welcome/  /  301

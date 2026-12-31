@@ -4,8 +4,11 @@ import { useEffect } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import '../styles/globals.css';
 import { captureRef } from '../lib/ref';
+import { useRouter } from 'next/router';
+import { SiteHeader, SiteFooter } from '../components/SiteChrome';
 
 export default function App({ Component, pageProps }: AppProps) {
+  const router=useRouter(); const bare=['/map','/example','/admin','/redeem'].includes(router.pathname);
   useEffect(() => {
     captureRef();
     if ('serviceWorker' in navigator) {
@@ -15,11 +18,11 @@ export default function App({ Component, pageProps }: AppProps) {
   return (
     <>
       <Head>
-        <title>Main & Muse — Your guide to America's main streets</title>
+        <title>Main & Muse — Hidden gems on main streets around the world</title>
         <link key="canonical" rel="canonical" href="https://mainandmuse.com/" />
         <meta key="og:type" property="og:type" content="website" />
         <meta key="og:site_name" property="og:site_name" content="Main & Muse" />
-        <meta key="og:title" property="og:title" content="Main & Muse — Your guide to America's main streets" />
+        <meta key="og:title" property="og:title" content="Main & Muse — Hidden gems on main streets around the world" />
         <meta key="og:description" property="og:description" content="Explore small-town main streets: shops, coupon specials, history, accessibility, and a day planner." />
         <meta key="og:url" property="og:url" content="https://mainandmuse.com/" />
         <meta key="og:image" property="og:image" content="https://mainandmuse.com/icons/icon-512.png" />
@@ -39,7 +42,7 @@ export default function App({ Component, pageProps }: AppProps) {
                   email: 'contact@mainandmuse.com',
                   sameAs: ['https://www.facebook.com/profile.php?id=1613973495124805'],
                   description:
-                    "A free visitor guide to America's small towns: shops, coupon specials, local history, accessibility, and a day planner.",
+                    "A free visitor guide to small historic towns around the world: shops, coupon specials, local history, accessibility, and a day planner.",
                 },
                 {
                   '@type': 'WebSite',
@@ -61,7 +64,7 @@ export default function App({ Component, pageProps }: AppProps) {
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Main & Muse" />
       </Head>
-      <Component {...pageProps} />
+      {!bare && <SiteHeader/>}<Component {...pageProps} />{!bare && <SiteFooter/>}
     </>
   );
 }

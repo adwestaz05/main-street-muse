@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
+import { FormChrome, formInput, formLabel } from '../components/SiteChrome';
 import { useRouter } from 'next/router';
 import { supabase } from '../lib/supabase';
 import { TRADES } from '../lib/services';
@@ -120,13 +121,13 @@ export default function AddBusiness() {
     }
 
     setSaving(false);
-    router.push(isSvc ? `/services?town=${town.slug}` : `/?town=${town.slug}`);
+    router.push(isSvc ? `/services?town=${town.slug}` : `/map?town=${town.slug}`);
   }
 
   return (
-    <div style={{ maxWidth: 480, margin: '0 auto', padding: 16 }}>
+    <FormChrome title={`Add a business in ${town.name}`} sub="Free listing — your photo pin on the town map.">
       <Link href="/" style={{ color: '#1B2A4A', fontSize: 14 }}>← Back to map</Link>
-      <h1 style={{ fontSize: 24, margin: '12px 0' }}>Add a business in {town.name}</h1>
+      
       <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
         {([['storefront', 'Storefront on the map'], ['service', 'Service provider']] as const).map(([v, t]) => (
           <button key={v} type="button" onClick={() => { setListingType(v); setForm({ ...form, category: v === 'service' ? 'Plumber' : 'Shopping' }); }}
@@ -224,6 +225,6 @@ export default function AddBusiness() {
           {saving ? 'Saving…' : listingType === 'service' ? 'List my service' : 'Add to map'}
         </button>
       </form>
-    </div>
+    </FormChrome>
   );
 }

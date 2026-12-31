@@ -2,7 +2,7 @@ import Seo from '../components/Seo';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase, BUSINESS_COLUMNS, BUSINESS_COLUMNS_EXT } from '../lib/supabase';
-import { townFromUrl } from '../lib/towns';
+import { townFromUrl, getTown } from '../lib/towns';
 import { TownSelect } from '../components/TownSelect';
 import { LogoMark } from '../components/Logo';
 import { trackPageView } from '../lib/track';
@@ -43,8 +43,8 @@ function loadSaved(): string[] {
   } catch { return []; }
 }
 
-export default function Deals() {
-  const [town] = useState(() => townFromUrl());
+export default function Deals({ townSlug }: { townSlug?: string } = {}) {
+  const [town] = useState(() => (townSlug ? getTown(townSlug) : townFromUrl()));
   const [deals, setDeals] = useState<Deal[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [category, setCategory] = useState('All');
@@ -130,7 +130,7 @@ export default function Deals() {
     <div style={{ background: '#F2F5F8', minHeight: '100vh', color: '#2E3440' }}>
       <Seo title={`Today's deals in ${town.name} — Main & Muse`}
         description={`Shop specials and coupon deals posted by local businesses in ${town.name}, ${town.state} — grab a one-time QR coupon and show it at the counter.`}
-        path="/deals/" />
+        path={townSlug ? `/deals/${town.slug}/` : '/deals/'} />
 
       <header style={{ background: `linear-gradient(180deg, ${DEEP}, ${NAVY})`, color: 'white', borderBottom: `2px solid ${BRASS}` }}>
         <div style={{ maxWidth: 980, margin: '0 auto', padding: '14px 20px 26px' }}>

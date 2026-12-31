@@ -16,7 +16,7 @@ const BENEFITS = [
   { icon: 'accessible', title: 'Accessible by design', body: 'Step-free filtering and accessible-only planning — a guide every visitor can use, including the ones other guides forget.' },
   { icon: 'palette', title: 'A website for every member shop', body: 'Shops without websites choose from six premium designs, edit their own content, and never share a look with a same-category neighbor. Your main street looks as good online as it does in person.' },
   { icon: 'handshake', title: 'Founding-town partnership', body: 'We seed your town, verify listings by hand, and keep events current weekly. You introduce us to members — we do the work.' },
-  { icon: 'dollar', title: '$50 finder’s fee, every time', body: 'For every business you refer that becomes a paying Premium member, your chamber earns a $50 finder’s fee. Your recommendation pays your organization back.' },
+  { icon: 'dollar', title: '$50 finder’s fee', body: 'For every business you refer that becomes a paying Premium member, your chamber earns a $50 finder’s fee, paid after that shop’s first full-price paid month clears. Your recommendation pays your organization back.' },
 ];
 
 export default function Chambers() {
@@ -50,7 +50,7 @@ export default function Chambers() {
         <section style={{ background: NAVY, color: 'white', borderRadius: 12, padding: '30px 26px', margin: '26px 0', textAlign: 'center' }}>
           <h2 style={{ fontFamily: serif, fontSize: 28, margin: '0 0 10px' }}>How the partnership works</h2>
           <p style={{ color: '#D7E1EE', lineHeight: 1.7, maxWidth: 680, margin: '0 auto 18px' }}>
-            1. We build your town guide and seed verified listings. &nbsp;2. You link to it from your visitor page and introduce member shops. &nbsp;3. Visitors plan days and redeem coupons in-store. &nbsp;4. You get redemption numbers — and a $50 finder’s fee for every referred shop that goes Premium.
+            1. We build your town guide and seed verified listings. &nbsp;2. You link to it from your visitor page and introduce member shops. &nbsp;3. Visitors plan days and redeem coupons in-store. &nbsp;4. You get redemption numbers — and a $50 finder’s fee for every referred shop that goes Premium, paid after its first full-price paid month clears.
           </p>
           <Link href="/pricing" style={{ color: '#FFD9A8', fontWeight: 800 }}>See what shops pay (free listing forever) →</Link>
         </section>

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Seo from '../components/Seo';
 import Link from 'next/link';
 import { LogoLockup, LogoSeal } from '../components/Logo';
@@ -18,11 +19,12 @@ const FEATURES = [
 ];
 
 export default function Welcome() {
+  const [playing,setPlaying]=useState(false);
   const live = TOWNS.filter((t) => !t.comingSoon);
   const soon = TOWNS.filter((t) => t.comingSoon);
   return (
     <div style={{ background: CREAM, minHeight: '100vh', color: '#2E3440' }}>
-      <Seo title="Main & Muse — Small towns, beautifully easy to explore" description="Main & Muse turns a historic downtown into your pocket guide — shops, coupon specials, history, and a day planned around your time and accessibility needs." path="/welcome/" />
+      <Seo title="Main & Muse — small-town visitor guide" description="Main & Muse — small-town visitor guide. Free for visitors, no app download or account. Shops list free; Premium $79.99/month (first 3 months $49.99), Premium Plus $149.99/month (first 3 months $99.99). Hidden gems on main streets around the world." path="/" />
       {/* Hero */}
       <header style={{ position: 'relative', color: 'white' }}>
         <img src="/images/galena-main-street.webp" alt="Illustrative photo of a historic brick main street in morning light"
@@ -35,7 +37,7 @@ export default function Welcome() {
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '20px 20px 58px', maxWidth: 860, margin: '0 auto' }}>
           <p style={{ letterSpacing: 3, fontSize: 12, fontWeight: 800, color: '#FFD9A8', textTransform: 'uppercase', margin: '0 0 10px' }}>Free visitor guide · No app download</p>
           <h1 style={{ fontFamily: serif, fontSize: 'clamp(32px, 6vw, 52px)', lineHeight: 1.08, margin: '0 0 12px' }}>
-            Small towns, beautifully<br />easy to explore.
+            Hidden gems on main<br />streets around the world.
           </h1>
           <p style={{ fontSize: 'clamp(16px, 2.6vw, 20px)', lineHeight: 1.55, maxWidth: 620, margin: '0 0 22px', color: '#E6EDF4' }}>
             Shops, deals, history and a day planned around you — in Galena, Fredericksburg &amp; Cottonwood, plus a St Andrews, Scotland showcase preview.
@@ -59,7 +61,7 @@ export default function Welcome() {
             ))}
           </select>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <Link href="/" style={{ background: GOLD, color: '#2E3440', textDecoration: 'none', padding: '15px 10px', borderRadius: 10, fontWeight: 900, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 54, boxSizing: 'border-box' }}>
+            <Link href="/map" style={{ background: GOLD, color: '#2E3440', textDecoration: 'none', padding: '15px 10px', borderRadius: 10, fontWeight: 900, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 54, boxSizing: 'border-box' }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
               Explore the map
             </Link>
@@ -70,6 +72,20 @@ export default function Welcome() {
           </div>
         </div>
       </div>
+
+      
+      {/* Demo video facade — poster + play, loads player only on tap */}
+      <section style={{ maxWidth: 860, margin: '22px auto 0', padding: '0 20px' }}>
+        <div style={{ position:'relative', borderRadius:12, overflow:'hidden', border:`1px solid ${GOLD}`, background:'#101A2E' }}>
+          {playing ? <video src="/video/demo.mp4" poster="/images/museville-main-street.webp" controls autoPlay playsInline style={{width:'100%',display:'block',aspectRatio:'16/9',background:'#101A2E'}} /> : <>
+          <img src="/images/museville-main-street.webp" alt="Museville sample showcase town at golden hour (illustrative photo)" style={{width:'100%',height:'min(46vw,420px)',minHeight:240,objectFit:'cover',display:'block',opacity:0.92}} />
+          <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:14,background:'linear-gradient(180deg,rgba(16,26,46,.18),rgba(16,26,46,.62))',padding:20,textAlign:'center'}}>
+            <button type="button" onClick={()=>setPlaying(true)} aria-label="Watch the Main and Muse tour video" style={{width:76,height:76,borderRadius:'50%',background:GOLD,color:'#101A2E',border:'none',cursor:'pointer',fontSize:30,paddingLeft:5,boxSizing:'border-box'}}>▶</button>
+            <div style={{color:'white',fontFamily:serif,fontSize:'clamp(22px,4vw,32px)'}}>Watch the tour — 4 minutes</div>
+            <div style={{color:'#E6EDF4',maxWidth:560,lineHeight:1.5}}>See Museville, the finished picture, and how a town gets there. Hidden gems on main streets around the world.</div>
+          </div></>}
+        </div>
+      </section>
 
       {/* Talk to the planner — flagship */}
       <section style={{ maxWidth: 860, margin: '22px auto 0', padding: '0 20px' }}>
@@ -136,7 +152,7 @@ export default function Welcome() {
                 </div>
               </div>
             </Link>
-            <Link href={`/?town=${FEATURED_SHOP.townSlug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+            <Link href={`/map?town=${FEATURED_SHOP.townSlug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
               <div style={{ borderRadius: 12, overflow: 'hidden', background: 'white', border: '1px solid #D5DEE8', height: '100%' }}>
                 <div style={{ position: 'relative' }}>
                   <img src={FEATURED_SHOP.photo} alt={FEATURED_SHOP.name} style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} />
@@ -158,7 +174,7 @@ export default function Welcome() {
         <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN, margin: '26px 0 6px' }}>Now exploring</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(270px,1fr))', gap: 16, margin: '16px 0' }}>
           {live.map((t) => (
-            <Link key={t.slug} href={`/?town=${t.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+            <Link key={t.slug} href={`/town/${t.slug}/`} style={{ textDecoration: 'none', color: 'inherit' }}>
               <div style={{ background: GREEN, color: 'white', borderRadius: 18, padding: 24 }}>
                 <div style={{ fontFamily: serif, fontSize: 28 }}>{t.name}, {t.state}</div>
                 {t.showcase && (
@@ -221,10 +237,10 @@ export default function Welcome() {
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}><LogoSeal size={72} /></div>
         <div style={{ fontFamily: serif, fontSize: 22, color: 'white' }}>Main & Muse</div>
         <p style={{ lineHeight: 1.6, maxWidth: 520, margin: '8px auto' }}>
-          Small towns, beautifully easy to explore — one guide, many main streets.
+          Hidden gems on main streets around the world — one guide, many main streets.
         </p>
         <p style={{ fontSize: 14 }}>
-          <Link href="/" style={{ color: '#FFD9A8' }}>Map</Link> · <Link href="/plan" style={{ color: '#FFD9A8' }}>Plan my day</Link> ·{' '}
+          <Link href="/map" style={{ color: '#FFD9A8' }}>Map</Link> · <Link href="/plan" style={{ color: '#FFD9A8' }}>Plan my day</Link> ·{' '}
           <Link href="/example" style={{ color: '#FFD9A8' }}>For businesses</Link> · <Link href="/about" style={{ color: '#FFD9A8' }}>About</Link> ·{' '}
           <Link href="/contact" style={{ color: '#FFD9A8' }}>Contact</Link> · <Link href="/privacy" style={{ color: '#FFD9A8' }}>Privacy</Link> ·{' '}
           <Link href="/terms" style={{ color: '#FFD9A8' }}>Terms</Link>

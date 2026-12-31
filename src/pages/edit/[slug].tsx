@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import { FormChrome, formInput, formLabel } from '../../components/SiteChrome';
 import { supabase, BUSINESS_COLUMNS, BUSINESS_COLUMNS_EXT } from '../../lib/supabase';
 import { THEMES, ACCENTS } from '../../lib/themes';
 import { AMENITIES, AmenityIcon } from '../../lib/amenities';
@@ -8,8 +9,8 @@ import { normalizeSectionOrder, SECTION_LABELS, SectionKey } from '../../lib/sec
 import { OwnerKeyCompact } from '../../components/OwnerKey';
 
 type Item = { section: string; name: string; description: string; price: string; photo_url?: string };
-const input: React.CSSProperties = { width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginTop: 4, boxSizing: 'border-box' };
-const label: React.CSSProperties = { display: 'block', marginBottom: 12, fontSize: 14, fontWeight: 600 };
+const input = formInput;
+const label = formLabel;
 
 export default function EditBusiness() {
   const router = useRouter();
@@ -71,9 +72,9 @@ export default function EditBusiness() {
   };
 
   return (
-    <div style={{ maxWidth: 640, margin: '0 auto', padding: 16 }}>
+    <FormChrome title={`Edit ${name || 'your page'}`} sub="Premium owners: changes go live when you save.">
       <Link href={slug ? `/business/${slug}` : '/'} style={{ color: '#1B2A4A', fontSize: 14 }}>← View page</Link>
-      <h1 style={{ fontSize: 26 }}>Edit {name || 'your page'}</h1>
+      
       <p style={{ color: '#555' }}>Premium owners: update your story, specials, menu/offerings, and photos. Changes go live when you save.</p>
       <OwnerKeyCompact />
       <form onSubmit={save}>
@@ -205,6 +206,6 @@ export default function EditBusiness() {
           {saving ? 'Saving…' : 'Save my page'}
         </button>
       </form>
-    </div>
+    </FormChrome>
   );
 }
