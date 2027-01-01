@@ -78,7 +78,7 @@ export default function Services() {
           <div key={p.id} style={{ background: 'white', border: p.tier === 'premium' ? '2px solid #C9973F' : '1px solid #D5DEE8', borderRadius: 18, padding: 18, marginBottom: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
               <strong style={{ fontSize: 19 }}>{p.name}</strong>
-              {p.tier === 'premium' && <span style={{ color: '#C9973F', fontWeight: 800, fontSize: 13 }}>★ PREMIUM</span>}
+              {p.tier === 'premium' && <span style={{ color: '#7A5A14', fontWeight: 800, fontSize: 13 }}>★ PREMIUM</span>}
             </div>
             <div style={{ color: '#666', fontSize: 14, marginTop: 2 }}>
               {p.category}{p.service_area ? ` · Serves ${p.service_area}` : ` · ${town.name} area`}

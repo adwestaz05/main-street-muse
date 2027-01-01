@@ -2,7 +2,7 @@ import Seo from '../components/Seo';
 import { LineIcon, IconTile } from '../components/Icons';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { LogoLockup, LogoSeal } from '../components/Logo';
+import { LogoSeal } from '../components/Logo';
 import { OwnerKeySection } from '../components/OwnerKey';
 import { AiAnswerSection } from '../components/AiAnswer';
 import { VeteranSection } from '../components/Veteran';
@@ -91,10 +91,9 @@ export default function Pricing() {
       <Seo title="Pricing for shops & services — Main & Muse" description="List your business free forever, or choose a Premium Page mini-website with coupon controls and a gold map marker. No setup fee, no long-term contract." path="/pricing/" />
       <style>{`@media print { .no-print { display: none !important; } body { background: white; } }`}</style>
       <div style={{ maxWidth: 1020, margin: '0 auto', padding: '22px 20px 56px' }}>
-        <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <Link href="/welcome" style={{ textDecoration: 'none' }}><LogoLockup size={42} /></Link>
+        <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <button type="button" onClick={() => window.print()}
-            style={{ background: 'white', color: GREEN, border: `1.5px solid ${GREEN}`, padding: '10px 18px', borderRadius: 12, fontWeight: 800, cursor: 'pointer' }}>
+            style={{ background: 'white', color: GREEN, border: `1.5px solid ${GREEN}`, padding: '10px 18px', borderRadius: 6, fontWeight: 800, cursor: 'pointer', minHeight: 44 }}>
             Print / save as PDF
           </button>
         </div>
@@ -113,7 +112,6 @@ export default function Pricing() {
         )}
 
         <header style={{ textAlign: 'center', padding: '34px 10px 8px' }}>
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}><LogoSeal size={84} /></div>
           <h1 style={{ fontFamily: serif, fontSize: 'clamp(32px,6vw,50px)', color: GREEN, margin: '0 0 10px', lineHeight: 1.12 }}>
             Put your business on<br />the Main Street map
           </h1>
@@ -134,7 +132,7 @@ export default function Pricing() {
               display: 'flex', flexDirection: 'column',
             }}>
               {t.featured && (
-                <span style={{ position: 'absolute', top: -15, left: '50%', transform: 'translateX(-50%)', background: GOLD, color: '#2E3440', fontWeight: 900, fontSize: 13, padding: '6px 16px', borderRadius: 18, whiteSpace: 'nowrap' }}>
+                <span style={{ position: 'absolute', top: -15, left: '50%', transform: 'translateX(-50%)', background: GOLD, color: '#2E3440', fontWeight: 900, fontSize: 13, padding: '6px 16px', borderRadius: 6, whiteSpace: 'nowrap' }}>
                   ★ FOUNDING — EARLY ACCESS
                 </span>
               )}

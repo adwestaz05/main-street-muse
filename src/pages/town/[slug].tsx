@@ -154,7 +154,7 @@ const eventPhoto = (ev: any) =>
 
         {/* Did you know */}
         <section style={{ background: GREEN, color: 'white', borderRadius: 12, padding: '26px 24px', margin: '26px 0' }}>
-          <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: 2, color: GOLD }}>DID YOU KNOW?</div>
+          <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: 2, color: '#7A5A14' }}>DID YOU KNOW?</div>
           <p style={{ fontFamily: serif, fontSize: 'clamp(19px,3.4vw,25px)', lineHeight: 1.5, margin: '12px 0 18px' }}>
             {town.didYouKnow[factIdx]}
           </p>

@@ -3,9 +3,15 @@ import { LogoMark } from './Logo';
 
 // Earned Trust Row — max 4 square tiles, facts only, said once.
 // No veteran tile here (veteran recognition lives in VeteranSection).
-const TILES: { icon: string; title: string; text: string }[] = [
-  { icon: 'shield', title: 'Payments by Stripe', text: 'Card data never touches our servers.' },
-  { icon: 'receipt', title: 'Cards accepted', text: 'Visa · Mastercard · Amex · Discover' },
+const CARDS: [string, string][] = [
+  ['/images/trust/card-visa.svg', 'Visa'],
+  ['/images/trust/card-mastercard.svg', 'Mastercard'],
+  ['/images/trust/card-amex.svg', 'American Express'],
+  ['/images/trust/card-discover.svg', 'Discover'],
+];
+const TILES: { icon?: string; logo?: 'stripe' | 'cards'; title: string; text: string }[] = [
+  { logo: 'stripe', title: 'Payments by Stripe', text: 'Card data never touches our servers.' },
+  { logo: 'cards', title: 'Cards accepted', text: 'Visa · Mastercard · Amex · Discover' },
   { icon: 'phone', title: 'Free for visitors', text: 'No download. No account.' },
   { icon: 'church', title: 'Churches & nonprofits', text: 'Listed free, always.' },
 ];
@@ -33,9 +39,23 @@ export function EarnedTrustRow({ dark = false }: { dark?: boolean }) {
             padding: '18px 14px 16px', textAlign: 'center', boxSizing: 'border-box',
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6,
           }}>
-            <span style={{ color: dark ? '#FFD9A8' : navy, display: 'inline-flex' }}>
-              <LineIcon name={t.icon} size={28} />
-            </span>
+            {t.logo === 'stripe' ? (
+              // Official Stripe wordmark, unmodified: blurple on light, white on dark.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={dark ? '/images/trust/stripe-wordmark-white.svg' : '/images/trust/stripe-wordmark-blurple.svg'}
+                alt="Stripe" width={84} height={35} style={{ display: 'block' }} />
+            ) : t.logo === 'cards' ? (
+              <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
+                {CARDS.map(([src, name]) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={name} src={src} alt={name} width={38} height={24} style={{ display: 'block' }} />
+                ))}
+              </span>
+            ) : (
+              <span style={{ color: dark ? '#FFD9A8' : navy, display: 'inline-flex' }}>
+                <LineIcon name={t.icon as string} size={28} />
+              </span>
+            )}
             <strong style={{
               fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 16.5, lineHeight: 1.25,
               color: dark ? 'white' : navy, textWrap: 'balance',

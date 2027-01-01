@@ -1,14 +1,25 @@
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { LogoLockup, LogoSeal } from './Logo';
 import { EarnedTrustRow } from './EarnedTrust';
 const NAVY='#1B2A4A', GOLD='#C9973F';
 const links:[string,string][]=[['Map','/map'],['Towns','/welcome'],['Deals','/deals'],['Plan my day','/plan'],['Museville','/museville'],['For shops','/pricing'],['For chambers','/chambers'],['About','/about']];
 export function SiteHeader(){
+  const [open,setOpen]=useState(false);
+  useEffect(()=>{
+    if(!open) return;
+    const onKey=(e:KeyboardEvent)=>{ if(e.key==='Escape') setOpen(false); };
+    window.addEventListener('keydown',onKey);
+    return ()=>window.removeEventListener('keydown',onKey);
+  },[open]);
   return <header className="site-header">
     <Link href="/" aria-label="Main and Muse home" style={{textDecoration:'none'}}><LogoLockup size={44} dark /></Link>
-    <nav aria-label="Main" className="site-nav">
-      {links.map(([label,href])=><Link key={href} href={href}>{label}</Link>)}
+    <button type="button" className="site-menu-button" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} aria-controls="site-main-nav" onClick={()=>setOpen(v=>!v)}>
+      <span aria-hidden="true" className="site-menu-icon"><span/><span/><span/></span>
+    </button>
+    <nav id="site-main-nav" aria-label="Main" className={`site-nav${open?' site-nav-open':''}`}>
+      {links.map(([label,href])=><Link key={href} href={href} onClick={()=>setOpen(false)}>{label}</Link>)}
     </nav>
   </header>;
 }
@@ -23,6 +34,7 @@ export function SiteFooter(){
     {showTrust && <EarnedTrustRow dark />}
     <nav aria-label="Footer" className="site-footer-nav">
       {[...links,['Contact','/contact'],['Privacy','/privacy'],['Terms','/terms']].map(([l,h])=><Link key={h+l} href={h}>{l}</Link>)}
+      <a href="https://www.trustpilot.com/review/mainandmuse.com" target="_blank" rel="noopener noreferrer">Reviews on Trustpilot</a>
     </nav>
     <p style={{fontSize:13,margin:'10px 0 0'}}>© 2026 Main &amp; Muse · contact@mainandmuse.com</p>
   </footer>;
