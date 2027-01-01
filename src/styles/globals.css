@@ -33,9 +33,16 @@ html, body, #__next {
 .site-menu-button:focus-visible{outline:3px solid #FFD9A8;outline-offset:2px}
 .site-menu-icon{display:flex;flex-direction:column;gap:6px;width:26px}
 .site-menu-icon span{display:block;height:3px;background:currentColor;border-radius:2px}
-.site-footer{background:#101A2E;color:#B9C7D8;padding:38px 20px;text-align:center}
-.site-footer-nav{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin-top:14px}
-.site-footer-nav a{color:#FFD9A8;min-height:44px;display:inline-flex;align-items:center}
+.site-footer{background:#101A2E;color:#B9C7D8;padding:38px 24px;text-align:center;box-sizing:border-box;overflow-wrap:break-word}
+.site-footer-nav{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;margin:14px auto 0;max-width:640px;box-sizing:border-box}
+.site-footer-nav a{color:#FFD9A8;min-height:44px;display:inline-flex;align-items:center;padding:0 8px;box-sizing:border-box;text-align:center}
+/* Home hero: content in flow so the photo band above it is fixed and bright,
+   shade only deepens behind the words at the bottom. */
+.home-hero{position:relative;color:white;overflow:hidden;background:#1B2A4A}
+.home-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block}
+.home-hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,26,46,.16),rgba(16,26,46,0) 36%,rgba(16,26,46,.42) 64%,rgba(16,26,46,.84))}
+.home-hero-content{position:relative;max-width:1080px;margin:0 auto;padding:96px 20px 76px;box-sizing:border-box;text-shadow:0 1px 10px rgba(16,26,46,.5)}
+@media (min-width:900px){.home-hero-content{padding:148px 20px 92px}}
 .form-shell{background:#F2F5F8;min-height:100vh;padding:28px 16px 48px;box-sizing:border-box}
 .form-card{max-width:640px;margin:0 auto;background:white;border:1px solid #D5DEE8;border-top:6px solid #C9973F;border-radius:12px;padding:30px 26px;box-shadow:0 14px 34px rgba(16,26,46,.14)}
 h1,h2,h3{text-wrap:balance}

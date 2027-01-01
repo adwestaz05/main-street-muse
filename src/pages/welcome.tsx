@@ -43,12 +43,12 @@ export default function Welcome() {
       <Seo title="Main & Muse — small-town visitor guide" description="Main & Muse — small-town visitor guide. Free for visitors, no app download or account. Shops list free; Premium $79.99/month (first 3 months $49.99), Premium Plus $149.99/month (first 3 months $99.99). Hidden gems on main streets around the world." path="/" />
 
       {/* Hero — plain line first, slogan as kicker */}
-      <header style={{ position: 'relative', color: 'white' }}>
+      <header className="home-hero">
         <img src="/images/galena-main-street.webp" alt="Illustrative photo of a historic brick main street in morning light"
-          style={{ width: '100%', height: 'min(54vh, 520px)', minHeight: 400, objectFit: 'cover', display: 'block' }} />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.55), rgba(16,26,46,0.25) 45%, rgba(16,26,46,0.88))' }} />
+          className="home-hero-img" />
+        <div className="home-hero-shade" />
         <Snowfall />
-        <div style={{ ...wrap, position: 'absolute', left: 0, right: 0, bottom: 0, padding: '20px 20px 88px' }}>
+        <div className="home-hero-content">
           <p style={{ display: 'inline-block', letterSpacing: 3, fontSize: 12, fontWeight: 800, color: '#FFD9A8', background: DEEP, textTransform: 'uppercase', margin: '0 0 12px', padding: '7px 12px', borderRadius: 4 }}>Free visitor guide · No download</p>
           <h1 style={{ fontFamily: serif, fontSize: 'clamp(32px, 6vw, 52px)', lineHeight: 1.08, margin: '0 0 12px', maxWidth: 760 }}>
             Free guide to small towns.
