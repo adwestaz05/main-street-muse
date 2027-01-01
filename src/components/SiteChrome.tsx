@@ -36,7 +36,7 @@ export function SiteFooter(){
       {[...links,['Contact','/contact'],['Privacy','/privacy'],['Terms','/terms']].map(([l,h])=><Link key={h+l} href={h}>{l}</Link>)}
       <a href="https://www.trustpilot.com/review/mainandmuse.com" target="_blank" rel="noopener noreferrer">Reviews on Trustpilot</a>
     </nav>
-    <p style={{fontSize:13,margin:'10px 0 0'}}>© 2026 Main &amp; Muse · contact@mainandmuse.com</p>
+    <p style={{fontSize:13,margin:'10px 0 0'}}>© 2027 Main &amp; Muse · contact@mainandmuse.com</p>
   </footer>;
 }
 export function FormChrome({title,sub,children}:{title:string;sub?:string;children:React.ReactNode}){

@@ -88,8 +88,8 @@ const eventPhoto = (ev: any) =>
 
   return (
     <div style={{ background: '#F2F5F8', minHeight: '100vh', color: '#2E3440' }}>
-      <Seo title={`${town.name}, ${town.state} visitor guide${town.showcase ? ' (showcase preview)' : ''} — shops, deals & history | Main & Muse`}
-        description={`${town.showcase ? 'Showcase preview town. ' : ''}${town.tagline} Explore ${town.name} shops, coupon specials, historic sites, churches, services, and events — free, no app download.`}
+      <Seo title={`${town.name}, ${town.state} visitor guide${town.showcase ? ' (showcase town)' : ''} — shops, deals & history | Main & Muse`}
+        description={`${town.showcase ? 'Showcase town. ' : ''}${town.tagline} Explore ${town.name} shops, coupon specials, historic sites, churches, services, and events — free, no app download.`}
         path={`/town/${town.slug}/`} image={town.heroPhoto} />
       <header style={{ position: 'relative', color: 'white' }}>
         <img src={town.heroPhoto} alt={`Illustrative main-street photo for ${town.name}, ${town.state}`}
@@ -103,7 +103,7 @@ const eventPhoto = (ev: any) =>
         </div>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '24px 20px 28px', maxWidth: 900, margin: '0 auto' }}>
           {town.showcase && (
-            <span style={{ display: 'inline-block', background: GOLD, color: '#2E3440', fontWeight: 900, fontSize: 12, letterSpacing: 1, padding: '5px 11px', borderRadius: 8, marginBottom: 10 }}>SHOWCASE PREVIEW TOWN</span>
+            <span style={{ display: 'inline-block', background: GOLD, color: '#2E3440', fontWeight: 900, fontSize: 12, letterSpacing: 1, padding: '5px 11px', borderRadius: 8, marginBottom: 10 }}>SHOWCASE TOWN</span>
           )}
           <h1 style={{ fontFamily: serif, fontSize: 'clamp(38px, 8vw, 64px)', margin: '0 0 6px' }}>{town.name}, {town.state}</h1>
           <p style={{ fontSize: 19, color: '#E6EDF4', margin: 0, fontStyle: 'italic' }}>{town.tagline}</p>
@@ -112,8 +112,8 @@ const eventPhoto = (ev: any) =>
 
       <main style={{ maxWidth: 900, margin: '0 auto', padding: '30px 20px 50px' }}>
         {town.showcase && (
-          <section aria-label="About this showcase preview" style={{ background: '#FFF7E8', border: '1.5px solid #C9973F', borderRadius: 12, padding: '18px 20px', marginBottom: 22 }}>
-            <strong style={{ fontFamily: serif, fontSize: 19, color: GREEN, display: 'block', marginBottom: 6 }}>A showcase preview — not yet a partner town</strong>
+          <section aria-label="About this showcase town" style={{ background: '#FFF7E8', border: '1.5px solid #C9973F', borderRadius: 12, padding: '18px 20px', marginBottom: 22 }}>
+            <strong style={{ fontFamily: serif, fontSize: 19, color: GREEN, display: 'block', marginBottom: 6 }}>A showcase town — not yet a partner town</strong>
             <p style={{ color: '#4A5568', lineHeight: 1.65, margin: 0 }}>
               We built this {town.name} guide to show what Main &amp; Muse looks like in a historic town
               beyond our first American main streets. The businesses and historic sites are real and were

@@ -266,7 +266,7 @@ export const TOWNS: Town[] = [
     ],
     chamber: {
       name: 'BID St Andrews',
-      blurb: 'BID St Andrews is the independent, not-for-profit Business Improvement District working to improve St Andrews town centre as a place to work, live, and visit, led by its member businesses. This Main & Muse guide is a showcase preview — no partnership is in place yet.',
+      blurb: 'BID St Andrews is the independent, not-for-profit Business Improvement District working to improve St Andrews town centre as a place to work, live, and visit, led by its member businesses. This Main & Muse guide is a showcase town — no partnership is in place yet.',
       website: 'https://www.bidstandrews.com/about-bid-st-andrews',
     },
     history: [

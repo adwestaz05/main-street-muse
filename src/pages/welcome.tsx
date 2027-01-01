@@ -46,15 +46,18 @@ export default function Welcome() {
       <header style={{ position: 'relative', color: 'white' }}>
         <img src="/images/galena-main-street.webp" alt="Illustrative photo of a historic brick main street in morning light"
           style={{ width: '100%', height: 'min(54vh, 520px)', minHeight: 400, objectFit: 'cover', display: 'block' }} />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.45), rgba(16,26,46,0.12) 45%, rgba(16,26,46,0.78))' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.55), rgba(16,26,46,0.25) 45%, rgba(16,26,46,0.88))' }} />
         <Snowfall />
         <div style={{ ...wrap, position: 'absolute', left: 0, right: 0, bottom: 0, padding: '20px 20px 88px' }}>
-          <p style={{ letterSpacing: 3, fontSize: 12, fontWeight: 800, color: '#FFD9A8', textTransform: 'uppercase', margin: '0 0 10px' }}>Free visitor guide · No download</p>
+          <p style={{ display: 'inline-block', letterSpacing: 3, fontSize: 12, fontWeight: 800, color: '#FFD9A8', background: DEEP, textTransform: 'uppercase', margin: '0 0 12px', padding: '7px 12px', borderRadius: 4 }}>Free visitor guide · No download</p>
           <h1 style={{ fontFamily: serif, fontSize: 'clamp(32px, 6vw, 52px)', lineHeight: 1.08, margin: '0 0 12px', maxWidth: 760 }}>
             Free guide to small towns.
           </h1>
           <p style={{ fontSize: 'clamp(17px, 2.6vw, 21px)', lineHeight: 1.55, maxWidth: 640, margin: 0, color: '#E6EDF4' }}>
             Pick a town, see what&rsquo;s open, plan your day. No download, no account. Hidden gems on main streets around the world.
+          </p>
+          <p style={{ margin: '20px 0 0' }}>
+            <Link href="#towns" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', fontWeight: 900, fontSize: 18, padding: '16px 28px', borderRadius: 8, minHeight: 56, background: GOLD, color: DEEP, boxSizing: 'border-box' }}>Explore a town →</Link>
           </p>
         </div>
       </header>
@@ -93,7 +96,7 @@ export default function Welcome() {
                 style={{ width: '100%', background: BG, color: NAVY, border: '1.5px solid #B9C7D8', padding: '15px 16px', borderRadius: 8, fontWeight: 800, fontSize: 17, cursor: 'pointer', minHeight: 54, boxSizing: 'border-box' }}>
                 <option value="">Choose a town…</option>
                 {TOWNS.filter((t) => !t.comingSoon).map((t) => (
-                  <option key={t.slug} value={`/town/${t.slug}`}>{t.name}, {t.state}{t.showcase ? ' — showcase preview' : ''}</option>
+                  <option key={t.slug} value={`/town/${t.slug}`}>{t.name}, {t.state}{t.showcase ? ' — showcase town' : ''}</option>
                 ))}
                 {TOWNS.filter((t) => t.comingSoon).map((t) => (
                   <option key={t.slug} value="" disabled>{t.name}, {t.state} — coming soon</option>
@@ -206,7 +209,7 @@ export default function Welcome() {
                 Museville is made up, on purpose. The chamber and the town&rsquo;s business team work together, shops run deals every week, and visitors plan their day in one place. Towns that reach that standard earn our Gemstone badge — a gold star for a main street that has it all working.
               </p>
               <p><Link href="/museville" style={{ fontWeight: 900, color: '#FFD9A8' }}>See the finished picture →</Link></p>
-              <p style={{ marginBottom: 0 }}><Link href="/town/st-andrews-scotland/" style={{ fontWeight: 900, color: '#FFD9A8' }}>Also previewing: St Andrews, Scotland →</Link></p>
+              <p style={{ marginBottom: 0 }}><Link href="/town/st-andrews-scotland/" style={{ fontWeight: 900, color: '#FFD9A8' }}>Also showcasing: St Andrews, Scotland →</Link></p>
             </div>
           </div>
         </section>
