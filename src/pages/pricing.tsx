@@ -38,10 +38,10 @@ const TIERS: Tier[] = [
       'Everything in Free, plus:',
       'Choose from 6 premium page designs — your colors, your photos, your story',
       'Full mini-website: story, photo gallery, menu or services & prices',
-      'Structured profile facts Google and AI assistants can read without guessing',
-      'Answer-ready FAQ written only from facts you confirm',
+      'SEO optimization — we set it up for you so Google can find and read your page clearly (structured profile facts, no guessing)',
+      'Answer-ready FAQ — we write it from facts you confirm',
       'Access, pet & service-animal facts with source and date — reported, never guaranteed',
-      'Photo descriptions (alt text) + links from your town pages',
+      'Photo descriptions (alt text) for search + links from your town pages',
       'Gold ★ premium marker · edit from your phone · coupon controls',
       'Customer reviews on your page (moderated)',
       'Call, text, directions & share buttons built in',
@@ -54,11 +54,11 @@ const TIERS: Tier[] = [
     tagline: 'Founding early access for anchors of Main Street. Live now: featured planner placement + done-for-you help. Launching next: campaign templates + automated reports — founding members get them first, at this price.',
     cta: 'Join founding Plus', href: 'https://buy.stripe.com/3cI9AT4HhdNR59H97l1Jm0a', code: 'FOUNDING99',
     features: [
-      'Everything in Premium — including the AI-visibility foundation — plus:',
+      'Everything in Premium — including the SEO + AI-visibility foundation — plus:',
       'Live now: featured placement at the top of day-planner recommendations',
-      'Monthly AI & search visibility check: sampled visitor questions, who got named, and your fix list — prepared by our team',
-      'Live now: monthly foot-traffic & redemption report, prepared for you by our team',
-      'Seasonal refresh of facts, FAQ & specials, within your 2 done-for-you updates a month',
+      'Monthly AI & search visibility check — done for you by our team. We ask sample visitor questions, see who gets named, and send you the fix list',
+      'Monthly foot-traffic & redemption report — we prepare it and send it to you. You don’t lift a finger',
+      'Seasonal refresh of facts, FAQ & specials — we do it, within your 2 done-for-you updates a month',
       'Live now: priority support + up to 2 done-for-you page updates a month',
       'Launching next: seasonal campaign templates + automated monthly report',
       'Founding price locked while you stay subscribed; first access to new towns',
@@ -72,11 +72,12 @@ const COMPARE: [string, string, string, string][] = [
   ['Day planner inclusion', '✓', '✓', '★ Featured (live)'],
   ['Mini-website (story, menu, photos)', '—', '✓', '✓'],
   ['AI-visibility foundation (structured facts, FAQ, dated access facts, alt text)', '—', '✓ At setup', '✓ At setup'],
-  ['Monthly AI & search visibility check + fix list', '—', '—', '✓ Team-prepared'],
+  ['SEO optimization — set up so Google can find & read your page', 'Listing only', '✓ We set it up for you', '✓ + monthly check by our team'],
+  ['Monthly AI & search visibility check + fix list', '—', '—', '✓ Done for you by our team'],
   ['Self-edit from your phone', '—', '✓', '✓ + 2 updates/mo'],
   ['Gold premium marker', '—', '✓', '✓'],
   ['Reviews on your page', '—', '✓', '✓'],
-  ['Redemption reporting', 'Town totals', 'Your counts', 'Monthly report (team-prepared)'],
+  ['Redemption reporting', 'Town totals', 'Your counts', 'Monthly report — we prepare it for you'],
   ['Featured events placement', '—', '—', 'Launching next'],
 ];
 
@@ -207,6 +208,12 @@ export default function Pricing() {
               ))}
             </tbody>
           </table>
+        </section>
+
+        <section style={{ background: '#E4EBF2', border: '1px solid #D5DEE8', borderRadius: 12, padding: '22px 24px', marginTop: 20, lineHeight: 1.65 }}>
+          <p style={{ margin: 0, color: '#2E3440' }}>
+            <strong style={{ color: GREEN }}>SEO, in plain English:</strong> we set your page up so Google and AI assistants can find and read it clearly — the right facts, in the right places, kept current. Nobody can honestly promise you a #1 ranking, and we won’t. What we promise is the setup, the monthly check, and the fix list — <strong>done for you by our team.</strong>
+          </p>
         </section>
 
         <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16, marginTop: 26 }}>
