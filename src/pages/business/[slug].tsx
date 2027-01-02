@@ -34,6 +34,7 @@ export default function BusinessPage() {
   const [reviewMsg, setReviewMsg] = useState('');
 
   useEffect(() => {
+    if (slug === 'galena-candle-co') { window.location.replace('/business/galena-candle-and-bath-co/'); return; }
     if (!slug) return;
     (async () => {
       // Explicit public columns only (never owner_email/edit_token_hash).
