@@ -1,38 +1,46 @@
-// Main & Muse logo system (classy register, approved 2026-12-27):
-//  - LogoMark: "The Arch" — art-deco gold arch framing one lit shop, muse star.
-//    Everyday symbol: app icon, headers, map.
-//  - LogoSeal: "Monogram Seal" — serif MSM in a double gold ring.
-//    Formal version: pricing sheet, footer, print/chamber material.
-// Palette: navy #1B2A4A / deep navy #101A2E, silver blue #E4EBF2,
-// copper #C0682F, brass #C9973F, warm window light #FFD9A8.
+// Main & Muse logo system (lantern, Andrew-approved 2027-01-02, Design Director gated):
+//  - LogoMark: "The Historic Lantern" — copper-domed wall lantern, brass bracket,
+//    muse star in cream glass, on navy. Everyday symbol: app icon, headers, map.
+//  - LogoSeal: lantern in brass-ringed navy circle. Formal/profile version.
+// Palette: navy #1B2A4A, copper #C0682F, brass #C9973F, cream #FFF8EC.
+function LanternGlyph() {
+  return (
+    <g strokeLinejoin="round" strokeLinecap="round">
+      <path d="M34 96 V196" fill="none" stroke="#C9973F" strokeWidth="11" />
+      <circle cx="34" cy="88" r="8" fill="#C9973F" />
+      <path d="M34 168 C34 200 58 214 100 212" fill="none" stroke="#C9973F" strokeWidth="11" />
+      <path d="M118 44 V34" stroke="#1B2A4A" strokeWidth="6" />
+      <circle cx="118" cy="26" r="9" fill="#C9973F" stroke="#1B2A4A" strokeWidth="4" />
+      <path d="M70 84 C76 56 94 42 118 42 C142 42 160 56 166 84 Z" fill="#C0682F" stroke="#1B2A4A" strokeWidth="5" />
+      <path d="M118 42 L118 84 M96 50 L88 84 M140 50 L148 84" fill="none" stroke="#1B2A4A" strokeWidth="4" />
+      <rect x="62" y="82" width="112" height="13" rx="4" fill="#C9973F" stroke="#1B2A4A" strokeWidth="4" />
+      <path d="M74 95 H162 L150 170 H86 Z" fill="#FFF8EC" stroke="#1B2A4A" strokeWidth="6" />
+      <path d="M96 95 L101 170 M140 95 L135 170" fill="none" stroke="#1B2A4A" strokeWidth="5" />
+      <path d="M118 112 C121 124 124 128 136 131 C124 134 121 138 118 150 C115 138 112 134 100 131 C112 128 115 124 118 112 Z" fill="#C9973F" />
+      <path d="M82 170 H154 L145 186 H91 Z" fill="#C9973F" stroke="#1B2A4A" strokeWidth="4" />
+      <path d="M118 186 V198" stroke="#1B2A4A" strokeWidth="7" />
+      <circle cx="118" cy="205" r="8" fill="#C9973F" stroke="#1B2A4A" strokeWidth="4" />
+    </g>
+  );
+}
+
 export function LogoMark({ size = 40 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="Main & Muse logo"
-      style={{ borderRadius: size * 0.22, flexShrink: 0 }}>
-      <rect width="100" height="100" rx="22" fill="#101A2E" />
-      <path d="M22 86 V44 A28 28 0 0 1 78 44 V86" fill="none" stroke="#C9973F" strokeWidth="2.4" />
-      <path d="M30 86 V48 A20 20 0 0 1 70 48 V86" fill="none" stroke="#C9973F" strokeWidth="1.1" opacity="0.6" />
-      <rect x="36" y="58" width="28" height="28" fill="none" stroke="#E4EBF2" strokeWidth="2.2" />
-      <path d="M34 58 L66 58 L62 50 L38 50Z" fill="none" stroke="#C0682F" strokeWidth="2.2" />
-      <rect x="46" y="70" width="8" height="16" fill="#FFD9A8" />
-      <polygon fill="#C9973F" points="50,24 51.4,28.2 55.8,28.4 52.3,31 53.5,35.3 50,32.8 46.5,35.3 47.7,31 44.2,28.4 48.6,28.2" />
-      <line x1="16" y1="86" x2="84" y2="86" stroke="#C9973F" strokeWidth="2.4" />
+    <svg width={size} height={size} viewBox="0 0 240 240" role="img" aria-label="Main & Muse lantern logo"
+      style={{ borderRadius: size * 0.18, flexShrink: 0 }}>
+      <rect width="240" height="240" rx="44" fill="#1B2A4A" />
+      <g transform="translate(36,18) scale(0.86)"><LanternGlyph /></g>
     </svg>
   );
 }
 
-export function LogoSeal({ size = 72, dark = true }: { size?: number; dark?: boolean }) {
-  const ink = dark ? '#E4EBF2' : '#1B2A4A';
+export function LogoSeal({ size = 72 }: { size?: number; dark?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="Main & Muse seal"
+    <svg width={size} height={size} viewBox="0 0 240 240" role="img" aria-label="Main & Muse lantern seal"
       style={{ flexShrink: 0 }}>
-      {dark && <circle cx="50" cy="50" r="49" fill="#101A2E" />}
-      <circle cx="50" cy="50" r="44" fill="none" stroke="#C9973F" strokeWidth="1.6" />
-      <circle cx="50" cy="50" r="38" fill="none" stroke="#C9973F" strokeWidth="0.8" opacity="0.6" />
-      <text x="50" y="58" textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif"
-        fontSize="25" letterSpacing="3" fill={ink}>MSM</text>
-      <line x1="34" y1="66" x2="66" y2="66" stroke="#C0682F" strokeWidth="1.6" />
-      <polygon fill="#C9973F" points="50,24 51.2,27.6 55,27.8 52,30 53,33.6 50,31.5 47,33.6 48,30 45,27.8 48.8,27.6" />
+      <circle cx="120" cy="120" r="116" fill="#1B2A4A" />
+      <circle cx="120" cy="120" r="110" fill="none" stroke="#C9973F" strokeWidth="7" />
+      <g transform="translate(40,22) scale(0.82)"><LanternGlyph /></g>
     </svg>
   );
 }
