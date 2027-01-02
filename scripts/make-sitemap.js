@@ -32,7 +32,7 @@ async function main() {
   // empty, /churches/ /services/.
   const paths = ['/', '/map/', '/deals/', '/plan/', '/pricing/', '/chambers/',
     ...(hasServices ? ['/services/'] : []), ...(hasChurches ? ['/churches/'] : []),
-    '/example/', '/about/', '/contact/', '/privacy/', '/terms/', '/coupon-guide/', '/accessible-hotels/', '/museville/',
+    '/example/', '/about/', '/contact/', '/privacy/', '/terms/', '/coupon-guide/', '/free-listing-guide/', '/accessible-hotels/', '/museville/',
     ...towns.map(t => `/town/${t}/`), ...towns.map(t => `/deals/${t}/`)];
   const lastmod = new Date().toISOString().slice(0, 10); // build date
   const entries = [

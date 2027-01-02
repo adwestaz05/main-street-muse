@@ -38,7 +38,7 @@ export function SiteFooter(){
     <p style={{maxWidth:560,margin:'8px auto',lineHeight:1.6}}>Hidden gems on main streets around the world.</p>
     {showTrust && <EarnedTrustRow dark />}
     <nav aria-label="Footer" className="site-footer-nav">
-      {[...links,['List your business free',savedTown?`/add/?town=${savedTown}`:'/add/'],['Accessible hotels','/accessible-hotels/'],['Coupon guide','/coupon-guide/'],['Contact','/contact'],['Privacy','/privacy'],['Terms','/terms']].map(([l,h])=><Link key={h+l} href={townHref(h,savedTown)}>{l}</Link>)}
+      {[...links,['List your business free',savedTown?`/add/?town=${savedTown}`:'/add/'],['Accessible hotels','/accessible-hotels/'],['Coupon guide','/coupon-guide/'],['Free listing guide','/free-listing-guide/'],['Contact','/contact'],['Privacy','/privacy'],['Terms','/terms']].map(([l,h])=><Link key={h+l} href={townHref(h,savedTown)}>{l}</Link>)}
       <a href="https://www.trustpilot.com/review/mainandmuse.com" target="_blank" rel="noopener noreferrer">Reviews on Trustpilot</a>
     </nav>
     <p style={{fontSize:13,margin:'10px 0 0'}}>© 2027 Main &amp; Muse · contact@mainandmuse.com</p>
