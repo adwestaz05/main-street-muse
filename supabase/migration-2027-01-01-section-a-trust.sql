@@ -133,6 +133,67 @@ $$;
 revoke execute on function coupon_stats(text) from public, anon, authenticated;
 grant execute on function coupon_stats(text) to service_role;
 
+-- 10) Premium Plus tier + owner-edit persistence (A7 audit)
+alter table businesses drop constraint if exists businesses_tier_check;
+alter table businesses add constraint businesses_tier_check
+  check (tier in ('free','premium','premium_plus'));
+alter table businesses add column if not exists template text;
+alter table businesses add column if not exists accent_color text;
+alter table businesses add column if not exists font_style text;
+alter table businesses add column if not exists section_order jsonb;
+alter table businesses add column if not exists special_photo_url text;
+create or replace function update_business_page(p_slug text, p_token text, p_fields jsonb)
+returns boolean language plpgsql security definer set search_path = public, extensions as $$
+declare b businesses%rowtype;
+begin
+  select * into b from businesses where slug = p_slug;
+  if not found or b.tier not in ('premium','premium_plus') or b.edit_token_hash is null
+     or extensions.crypt(p_token, b.edit_token_hash) <> b.edit_token_hash then
+    return false;
+  end if;
+  update businesses set
+    description=coalesce(p_fields->>'description',description),
+    story=coalesce(p_fields->>'story',story),
+    special=case when p_fields ? 'special' then nullif(p_fields->>'special','') else special end,
+    special_photo_url=case when p_fields ? 'special_photo_url' then nullif(p_fields->>'special_photo_url','') else special_photo_url end,
+    hours=coalesce(p_fields->>'hours',hours), phone=coalesce(p_fields->>'phone',phone),
+    email=coalesce(p_fields->>'email',email), website=coalesce(p_fields->>'website',website),
+    accessibility_notes=coalesce(p_fields->>'accessibility_notes',accessibility_notes),
+    accessible=coalesce((p_fields->>'accessible')::boolean,accessible),
+    access_source='Owner reported', access_checked_at=current_date,
+    family_friendly=coalesce((p_fields->>'family_friendly')::boolean,family_friendly),
+    vegetarian=coalesce((p_fields->>'vegetarian')::boolean,vegetarian),
+    vegan=coalesce((p_fields->>'vegan')::boolean,vegan),
+    gluten_free=coalesce((p_fields->>'gluten_free')::boolean,gluten_free),
+    alcohol=coalesce((p_fields->>'alcohol')::boolean,alcohol),
+    happy_hour=coalesce((p_fields->>'happy_hour')::boolean,happy_hour),
+    music=coalesce((p_fields->>'music')::boolean,music),
+    dancing=coalesce((p_fields->>'dancing')::boolean,dancing),
+    outdoor_seating=coalesce((p_fields->>'outdoor_seating')::boolean,outdoor_seating),
+    pet_friendly=coalesce((p_fields->>'pet_friendly')::boolean,pet_friendly),
+    wifi=coalesce((p_fields->>'wifi')::boolean,wifi),
+    parking=coalesce((p_fields->>'parking')::boolean,parking),
+    gift_cards=coalesce((p_fields->>'gift_cards')::boolean,gift_cards),
+    reservations=coalesce((p_fields->>'reservations')::boolean,reservations),
+    locally_owned=coalesce((p_fields->>'locally_owned')::boolean,locally_owned),
+    menu_items=coalesce(p_fields->'menu_items',menu_items),
+    template=coalesce(p_fields->>'template',template),
+    accent_color=coalesce(p_fields->>'accent_color',accent_color),
+    font_style=coalesce(p_fields->>'font_style',font_style),
+    section_order=coalesce(p_fields->'section_order',section_order),
+    coupon_enabled=coalesce((p_fields->>'coupon_enabled')::boolean,coupon_enabled),
+    coupon_expires_days=coalesce(least(90,greatest(1,nullif(p_fields->>'coupon_expires_days','')::int)),coupon_expires_days),
+    coupon_max_redemptions=case when p_fields ? 'coupon_max_redemptions'
+      then nullif(p_fields->>'coupon_max_redemptions','')::int else coupon_max_redemptions end
+  where id=b.id;
+  if p_fields->>'photo_url' is not null and p_fields->>'photo_url' like 'https://%' then
+    insert into business_photos (business_id,url,is_primary,photo_source,photo_credit,photo_license)
+    values (b.id,p_fields->>'photo_url',false,'Owner supplied',b.name,'Owner supplied — permission on file');
+  end if;
+  return true;
+end $$;
+grant execute on function update_business_page(text,text,jsonb) to anon;
+
 commit;
 -- Verify (run after, expect 0 / 0 / 0):
 -- select count(*) from businesses where slug in ('galena-coffee-co','main-street-antiques') and approved;

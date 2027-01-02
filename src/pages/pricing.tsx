@@ -51,11 +51,11 @@ const TIERS: Tier[] = [
   },
   {
     name: 'Premium Plus', price: '$99.99', per: 'per month', promo: 'First 3 months — then $149.99/mo', featured: true,
-    tagline: 'Founding early access for anchors of Main Street. Live now: featured planner placement + done-for-you help. Coming soon: campaign templates + automated reports — founding members get them first, at this price.',
+    tagline: 'Founding early access for anchors of Main Street. Live now: featured planner boost + done-for-you help. Coming soon: campaign templates + automated reports — founding members get them first, at this price.',
     cta: 'Join founding Plus', href: 'https://buy.stripe.com/3cI9AT4HhdNR59H97l1Jm0a', code: 'FOUNDING99',
     features: [
       'Everything in Premium — including the SEO + AI-visibility foundation — plus:',
-      'Live now: featured placement at the top of day-planner recommendations',
+      'Live now: featured placement boost in day-planner recommendations',
       'Monthly AI & search visibility check — done for you by our team. We ask sample visitor questions, see who gets named, and send you the fix list',
       'Monthly foot-traffic & redemption report — we prepare it and send it to you. You don’t lift a finger',
       'Seasonal refresh of facts, FAQ & specials — we do it, within your 2 done-for-you updates a month',
