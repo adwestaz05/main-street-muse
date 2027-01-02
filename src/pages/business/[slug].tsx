@@ -14,6 +14,7 @@ import { normalizeSectionOrder, safePhoto, SectionKey } from '../../lib/sections
 import { trackPageView } from '../../lib/track';
 import { submitForm } from '../../lib/submit';
 import { Turnstile } from '../../components/Turnstile';
+import OpenNow from '../../components/OpenNow';
 import { isPaid, isPublished, visibleSpecial, couponOffered, accessSourced, sourcedAccessible, licensedPhoto, CATEGORY_PLACEHOLDER } from '../../lib/trust';
 
 // Preview-only sample menu. Prices are formatted with the town's currency
@@ -208,7 +209,7 @@ export default function BusinessPage({ initialBiz, initialPhotos, initialReviews
     hours: (
       <div key="hours" style={card}>
         <h2 style={{ marginTop: 0, fontSize: 20 }}>Hours & contact</h2>
-        <p><strong>Hours:</strong> {biz.hours || 'Not listed'}</p>
+        <p><strong>Hours:</strong> {biz.hours || 'Not listed'} <OpenNow hours={biz.hours} timezone={(TOWNS.find((t) => t.slug === (biz.town || 'galena')) || TOWNS[0]).timezone} /></p>
         {biz.address && <p><strong>Find us:</strong> {biz.address}</p>}
         {biz.phone && <p><strong>Phone:</strong> <a href={`tel:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={{ color: theme.primary }}>{biz.phone}</a></p>}
         <p><strong>Accessibility:</strong> {accessLabel}</p>

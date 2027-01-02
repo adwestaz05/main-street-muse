@@ -11,6 +11,9 @@ export type Town = {
   // US/USD: St Andrews is GB/GBP. `state` is the display region
   // (US state code, or 'Scotland').
   country: string; currency: string;
+  // IANA timezone for "open now" / planner day (Section D-20). Tuba City
+  // is Navajo Nation: America/Denver (observes DST, unlike most of AZ).
+  timezone: string;
   center: { lat: number; lng: number }; zoom: number;
   heroPhoto: string; history: HistoricSite[]; comingSoon?: boolean;
   // Showcase/preview town: fully explorable, but labeled everywhere as a
@@ -32,6 +35,7 @@ export const TOWNS: Town[] = [
     state: 'IL',
     country: 'US',
     currency: 'USD',
+    timezone: 'America/Chicago',
     tagline: 'The town that time forgot — in the best way.',
     center: { lat: 42.4167, lng: -90.4290 },
     zoom: 16.8,
@@ -89,6 +93,7 @@ export const TOWNS: Town[] = [
     state: 'TX',
     country: 'US',
     currency: 'USD',
+    timezone: 'America/Chicago',
     tagline: 'German heritage, Texas wine, one very wide Main Street.',
     center: { lat: 30.2752, lng: -98.8720 },
     zoom: 16.2,
@@ -144,6 +149,7 @@ export const TOWNS: Town[] = [
     state: 'AZ',
     country: 'US',
     currency: 'USD',
+    timezone: 'America/Phoenix',
     tagline: 'The walkable heart of Arizona wine country.',
     center: { lat: 34.7474, lng: -112.0272 },
     zoom: 16.4,
@@ -198,6 +204,7 @@ export const TOWNS: Town[] = [
     state: 'AZ',
     country: 'US',
     currency: 'USD',
+    timezone: 'America/Denver',
     tagline: 'Gateway to the Hopi Mesas, heart of the Western Navajo Nation.',
     center: { lat: 36.1245, lng: -111.2340 },
     zoom: 14.2,
@@ -249,6 +256,7 @@ export const TOWNS: Town[] = [
     state: 'Scotland',
     country: 'GB',
     currency: 'GBP',
+    timezone: 'Europe/London',
     showcase: true,
     tagline: 'Medieval streets, Scotland’s first university, and the home of golf.',
     center: { lat: 56.3406, lng: -2.7974 },

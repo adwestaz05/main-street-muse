@@ -5,6 +5,7 @@ import { supabase, BUSINESS_COLUMNS, BUSINESS_COLUMNS_EXT } from '../lib/supabas
 import { useTown, getTown } from '../lib/towns';
 import { TownSelect } from '../components/TownSelect';
 import { LogoMark } from '../components/Logo';
+import OpenNow from '../components/OpenNow';
 import { trackPageView } from '../lib/track';
 import { isPublished, visibleSpecial, licensedPhoto, CATEGORY_PLACEHOLDER } from '../lib/trust';
 
@@ -247,7 +248,7 @@ export default function Deals({ townSlug }: { townSlug?: string } = {}) {
                       <h2 style={{ fontFamily: serif, fontSize: 22, color: NAVY, margin: '4px 0 6px', lineHeight: 1.2 }}>{d.name}</h2>
                       <p style={{ color: COPPER, fontWeight: 800, fontSize: 16, lineHeight: 1.45, margin: 0 }}>{d.special}</p>
                       <p style={{ color: '#3D4A5C', fontSize: 13.5, lineHeight: 1.5, margin: '6px 0 0' }}>
-                        {d.coupon_enabled === true ? 'Coupon code on the shop page · ' : ''}posted by the shop — confirm at the counter{d.hours ? ` · ${d.hours}` : ''}
+                        {d.coupon_enabled === true ? 'Coupon code on the shop page · ' : ''}posted by the shop — confirm at the counter{d.hours ? ` · ${d.hours}` : ''} <OpenNow hours={d.hours} timezone={town.timezone} />
                       </p>
                     </div>
                   </Link>

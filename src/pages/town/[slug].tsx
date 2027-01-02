@@ -186,7 +186,7 @@ const eventPhoto = (ev: any) =>
         <section aria-label="About these listings" style={{ background: '#FFF7E8', border: '1px solid #C9973F', borderRadius: 8, padding: '14px 16px', marginBottom: 18 }}><p style={{ margin: 0, color: '#4A5568', lineHeight: 1.6 }}><strong>About these listings:</strong> most listings here were compiled from public sources and have not been claimed by the business yet. Hours and details can change — please confirm with the business before you go. Own a shop here? <Link href={`/claim/?town=${town.slug}`} style={{ color: GREEN, fontWeight: 800 }}>Claim your listing free</Link>.</p></section>
         {/* Facts */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: 12 }}>
-          {town.facts.map((f) => (
+          {town.facts.filter((f) => !/^\s*≈?\s*0(?:\.0+)?(?:\s|$|%)/.test(f.value)).map((f) => (
             <div key={f.label} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: '16px 12px', textAlign: 'center' }}>
               <div style={{ fontFamily: serif, fontSize: 24, color: GREEN, fontWeight: 700 }}>{f.value}</div>
               <div style={{ fontSize: 13, color: '#5B6B7F', marginTop: 3 }}>{f.label}</div>
@@ -196,13 +196,13 @@ const eventPhoto = (ev: any) =>
 
         {/* Quick links */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, margin: '22px 0' }}>
-          {[
-            [`/map/?town=${town.slug}`, 'map', `${counts.shops} shops & restaurants`, 'Map, coupons & specials'],
-            [`/services?town=${town.slug}`, 'wrench', `${counts.services} local services`, 'Plumbers, mechanics, realtors…'],
-            [`/churches?town=${town.slug}`, 'church', `${counts.churches} churches`, 'Worship & community'],
-            [`/deals?town=${town.slug}`, 'ticket', counts.deals ? `${counts.deals} deal${counts.deals === 1 ? '' : 's'} today` : 'Deals today', counts.deals ? 'Specials from local shops' : 'Shops post specials anytime'],
-            [`/plan?town=${town.slug}`, 'spark', 'Plan my day', 'A walkable itinerary'],
-          ].map(([href, icon, title, sub]) => (
+          {([
+            [`/map/?town=${town.slug}`, 'map', `${counts.shops} shops & restaurants`, 'Map, coupons & specials', counts.shops],
+            [`/services?town=${town.slug}`, 'wrench', `${counts.services} local services`, 'Plumbers, mechanics, realtors…', counts.services],
+            [`/churches?town=${town.slug}`, 'church', `${counts.churches} churches`, 'Worship & community', counts.churches],
+            [`/deals?town=${town.slug}`, 'ticket', `${counts.deals} deal${counts.deals === 1 ? '' : 's'} today`, 'Specials from local shops', counts.deals],
+            [`/plan?town=${town.slug}`, 'spark', 'Plan my day', 'A walkable itinerary', 1],
+          ] as [string, string, string, string, number][]).filter(([, , , , count]) => count > 0).map(([href, icon, title, sub]) => (
             <Link key={href} href={href} style={{ textDecoration: 'none', color: 'inherit' }}>
               <div style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, height: '100%', boxSizing: 'border-box' }}>
                 <IconTile name={icon} />
@@ -238,6 +238,46 @@ const eventPhoto = (ev: any) =>
             </div>
           )}
         </section>
+
+        {/* Events — things to do (tiles/deals, shops, events) sit above
+            the story/history sections (Section D #23, 2027-01-01). */}
+        <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN, marginTop: 36 }}>Events in {town.name}</h2>
+        {events.length === 0 && (
+          <p style={{ color: '#555', lineHeight: 1.6 }}>
+            No upcoming events posted for {town.name} yet — we only list events verified
+            from official town, chamber, and venue calendars, so this space stays honest
+            rather than padded. Check back soon.
+          </p>
+        )}
+        {events.map((ev) => (
+          <div key={ev.id} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, marginBottom: 12, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+            <div style={{ width: 92, height: 92, flexShrink: 0, borderRadius: 12, overflow: 'hidden', border: '1px solid #D5DEE8', display: 'flex', flexDirection: 'column', boxSizing: 'border-box', boxShadow: '0 3px 8px rgba(16,26,46,0.12)' }}>
+              <div style={{ background: BRICK, color: 'white', textAlign: 'center', fontWeight: 800, fontSize: 13, letterSpacing: 2, padding: '5px 0', textTransform: 'uppercase' }}>
+                {new Date(ev.event_date + 'T12:00:00').toLocaleDateString(townLocale(town), { month: 'short' })}
+              </div>
+              <div style={{ flex: 1, background: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ fontFamily: serif, fontWeight: 800, color: GREEN, fontSize: 34, lineHeight: 1 }}>{new Date(ev.event_date + 'T12:00:00').getDate()}</div>
+                <div style={{ fontSize: 11, color: '#5B6B7F', marginTop: 2 }}>{new Date(ev.event_date + 'T12:00:00').toLocaleDateString(townLocale(town), { weekday: 'short' })}{ev.event_time ? ` · ${ev.event_time}` : ''}</div>
+              </div>
+            </div>
+            <img src={eventPhoto(ev)} alt="" aria-hidden="true" loading="lazy"
+              style={{ width: 92, height: 92, flexShrink: 0, objectFit: 'cover', borderRadius: 12, display: 'block' }} />
+            <div style={{ minWidth: 0 }}>
+              <strong style={{ fontSize: 17 }}>{ev.title}</strong>
+              {ev.location && <div style={{ color: '#5B6B7F', fontSize: 14 }}>{ev.location}</div>}
+              {ev.description && <p style={{ color: '#555', lineHeight: 1.6, margin: '6px 0' }}>{ev.description}</p>}
+              {ev.link && /^https:\/\//.test(ev.link) && (
+                <a href={ev.link} target="_blank" rel="noopener noreferrer" style={{ color: GREEN, fontWeight: 700, fontSize: 14 }}>More info →</a>
+              )}
+            </div>
+          </div>
+        ))}
+        <p style={{ color: '#5B6B7F', fontSize: 14, lineHeight: 1.6 }}>
+          {events.length > 0
+            ? 'Events are researched from official town, chamber, and venue calendars; past events drop off automatically.'
+            : 'Know of an upcoming event?'}
+          Organizing something? <a href="/contact" style={{ color: GREEN, fontWeight: 700 }}>Tell us</a> and we will add it after review.
+        </p>
 
         {/* Did you know */}
         <section style={{ background: GREEN, color: 'white', borderRadius: 12, padding: '26px 24px', margin: '26px 0' }}>
@@ -285,44 +325,6 @@ const eventPhoto = (ev: any) =>
           </div>
         ))}
 
-        {/* Events */}
-        <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN, marginTop: 36 }}>Events in {town.name}</h2>
-        {events.length === 0 && (
-          <p style={{ color: '#555', lineHeight: 1.6 }}>
-            No upcoming events posted for {town.name} yet — we only list events verified
-            from official town, chamber, and venue calendars, so this space stays honest
-            rather than padded. Check back soon.
-          </p>
-        )}
-        {events.map((ev) => (
-          <div key={ev.id} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, marginBottom: 12, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-            <div style={{ width: 92, height: 92, flexShrink: 0, borderRadius: 12, overflow: 'hidden', border: '1px solid #D5DEE8', display: 'flex', flexDirection: 'column', boxSizing: 'border-box', boxShadow: '0 3px 8px rgba(16,26,46,0.12)' }}>
-              <div style={{ background: BRICK, color: 'white', textAlign: 'center', fontWeight: 800, fontSize: 13, letterSpacing: 2, padding: '5px 0', textTransform: 'uppercase' }}>
-                {new Date(ev.event_date + 'T12:00:00').toLocaleDateString(townLocale(town), { month: 'short' })}
-              </div>
-              <div style={{ flex: 1, background: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                <div style={{ fontFamily: serif, fontWeight: 800, color: GREEN, fontSize: 34, lineHeight: 1 }}>{new Date(ev.event_date + 'T12:00:00').getDate()}</div>
-                <div style={{ fontSize: 11, color: '#5B6B7F', marginTop: 2 }}>{new Date(ev.event_date + 'T12:00:00').toLocaleDateString(townLocale(town), { weekday: 'short' })}{ev.event_time ? ` · ${ev.event_time}` : ''}</div>
-              </div>
-            </div>
-            <img src={eventPhoto(ev)} alt="" aria-hidden="true" loading="lazy"
-              style={{ width: 92, height: 92, flexShrink: 0, objectFit: 'cover', borderRadius: 12, display: 'block' }} />
-            <div style={{ minWidth: 0 }}>
-              <strong style={{ fontSize: 17 }}>{ev.title}</strong>
-              {ev.location && <div style={{ color: '#5B6B7F', fontSize: 14 }}>{ev.location}</div>}
-              {ev.description && <p style={{ color: '#555', lineHeight: 1.6, margin: '6px 0' }}>{ev.description}</p>}
-              {ev.link && /^https:\/\//.test(ev.link) && (
-                <a href={ev.link} target="_blank" rel="noopener noreferrer" style={{ color: GREEN, fontWeight: 700, fontSize: 14 }}>More info →</a>
-              )}
-            </div>
-          </div>
-        ))}
-        <p style={{ color: '#5B6B7F', fontSize: 14, lineHeight: 1.6 }}>
-          {events.length > 0
-            ? 'Events are researched from official town, chamber, and venue calendars; past events drop off automatically.'
-            : 'Know of an upcoming event?'}
-          Organizing something? <a href="/contact" style={{ color: GREEN, fontWeight: 700 }}>Tell us</a> and we will add it after review.
-        </p>
       </main>
     </div>
   );

@@ -29,6 +29,16 @@ export default function EditBusiness() {
   const [token, setToken] = useState('');
   const [msg, setMsg] = useState('');
   const [saving, setSaving] = useState(false);
+  const [bizId, setBizId] = useState('');
+  const [staffPin, setStaffPin] = useState('');
+  const [pinMsg, setPinMsg] = useState('');
+  const [pinBusy, setPinBusy] = useState(false);
+  const [stats, setStats] = useState<any>(null);
+  const [statsMsg, setStatsMsg] = useState('');
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState('');
+  const [uploadMsg, setUploadMsg] = useState('');
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
@@ -38,6 +48,7 @@ export default function EditBusiness() {
       if (!data) { setMsg('Business not found.'); return; }
       const dataAny = data as any;
       setName(dataAny.name);
+      setBizId(dataAny.id || '');
       setForm({ description: dataAny.description || '', story: dataAny.story || '', special: dataAny.special || '', special_photo_url: dataAny.special_photo_url || '',
         hours: dataAny.hours || '', phone: dataAny.phone || '', email: dataAny.email || '', website: dataAny.website || '',
         accessibility_notes: dataAny.accessibility_notes || '', accessible: dataAny.accessible === true,
@@ -65,6 +76,64 @@ export default function EditBusiness() {
     if (error) setMsg('Could not save yet — premium editing may not be activated for this page. Contact Main & Muse.');
     else if (data !== true) setMsg('That edit code did not match this page. Check it and try again.');
     else { setMsg('Saved ✓ Your page is updated.'); setPhotoUrl(''); }
+  }
+
+  async function saveStaffPin() {
+    if (!token.trim()) { setPinMsg('Enter your owner edit code at the top first.'); return; }
+    if (!/^[0-9]{4,8}$/.test(staffPin)) { setPinMsg('Staff PIN must be 4–8 digits.'); return; }
+    setPinBusy(true); setPinMsg('');
+    const { data, error } = await supabase.rpc('set_staff_pin', { p_slug: slug, p_token: token.trim(), p_pin: staffPin });
+    setPinBusy(false);
+    if (error) setPinMsg('Staff PIN isn’t switched on yet — contact Main & Muse and we’ll turn it on.');
+    else if (data?.error === 'bad_code') setPinMsg('That edit code did not match this page. Check it and try again.');
+    else if (data?.error) setPinMsg('Staff PIN must be 4–8 digits.');
+    else { setPinMsg('Staff PIN saved ✓ Tell your counter staff — they’ll enter it to redeem coupons.'); setStaffPin(''); if (stats) setStats({ ...stats, pin_set: true }); }
+  }
+
+  async function loadStats() {
+    if (!token.trim()) { setStatsMsg('Enter your owner edit code at the top first.'); return; }
+    setStatsMsg('');
+    const { data, error } = await supabase.rpc('owner_coupon_stats', { p_slug: slug, p_token: token.trim() });
+    if (error) { setStats(null); setStatsMsg('Coupon counts aren’t switched on yet — contact Main & Muse.'); }
+    else if (data?.error) { setStats(null); setStatsMsg('That edit code did not match this page. Check it and try again.'); }
+    else setStats(data);
+  }
+
+  function pickPhoto(f: File | null) {
+    setPhotoFile(f); setUploadMsg('');
+    setPhotoPreview(f ? URL.createObjectURL(f) : '');
+  }
+
+  async function uploadPhoto() {
+    if (!photoFile) { setUploadMsg('Pick a photo from your phone first.'); return; }
+    if (!token.trim()) { setUploadMsg('Enter your owner edit code at the top first.'); return; }
+    if (!bizId) { setUploadMsg('Your page is still loading — try again in a moment.'); return; }
+    if (!photoFile.type.startsWith('image/') || photoFile.size > 10 * 1024 * 1024) {
+      setUploadMsg('Photo must be an image under 10 MB.'); return;
+    }
+    setUploading(true); setUploadMsg('');
+    const ext = (photoFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const path = `${bizId}/owner-${Date.now()}.${ext}`;
+    const { error: upErr } = await supabase.storage.from('business-photos')
+      .upload(path, photoFile, { contentType: photoFile.type });
+    if (upErr) {
+      setUploading(false);
+      setUploadMsg('Photo upload isn’t switched on yet, so nothing was saved. You can paste a photo link below instead, or contact Main & Muse and we’ll add it for you.');
+      return;
+    }
+    const { data: pub } = supabase.storage.from('business-photos').getPublicUrl(path);
+    const { data, error } = await supabase.rpc('add_owner_photo', { p_slug: slug, p_token: token.trim(), p_url: pub.publicUrl });
+    setUploading(false);
+    if (!error && data?.ok) {
+      setUploadMsg('Photo uploaded ✓ It’s on your page now (recorded as owner-uploaded).');
+      pickPhoto(null);
+    } else if (data?.error === 'bad_code') {
+      setUploadMsg('That edit code did not match this page, so the photo wasn’t added. Check the code and upload again.');
+    } else {
+      // Attach step not available yet: hand the uploaded link to Save below.
+      setPhotoUrl(pub.publicUrl);
+      setUploadMsg('Photo uploaded — tap “Save my page” below to put it on your page.');
+    }
   }
 
   const setItem = (i: number, k: keyof Item, v: string) => setMenu(menu.map((m, j) => (j === i ? { ...m, [k]: v } : m)));
@@ -118,6 +187,49 @@ export default function EditBusiness() {
             <input type="number" min={1} value={form.coupon_max_redemptions ?? ''} placeholder="Unlimited"
               onChange={(e) => setForm({ ...form, coupon_max_redemptions: e.target.value })} style={{ ...input, maxWidth: 180 }} />
           </label>
+          <div style={{ borderTop: '1px solid #D5DEE8', paddingTop: 12, marginTop: 4 }}>
+            <strong style={{ color: '#1B2A4A' }}>Staff PIN for redeeming</strong>
+            <p style={{ color: '#555', fontSize: 14, lineHeight: 1.5, margin: '6px 0 10px' }}>
+              Your counter staff enter this PIN to redeem a coupon, so customers can’t redeem
+              their own code. Coupons can’t be redeemed until you set one.
+              {stats ? (stats.pin_set ? ' A PIN is set — enter a new one to change it.' : ' No PIN is set yet.') : ''}
+            </p>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <input type="password" inputMode="numeric" pattern="[0-9]*" autoComplete="off" aria-label="New staff PIN"
+                placeholder="4–8 digits" value={staffPin}
+                onChange={(e) => setStaffPin(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))}
+                style={{ ...input, maxWidth: 180, marginBottom: 0, fontSize: 18, letterSpacing: 4, textAlign: 'center' }} />
+              <button type="button" disabled={pinBusy} onClick={saveStaffPin}
+                style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '12px 18px', borderRadius: 12, fontWeight: 700, cursor: 'pointer', minHeight: 48 }}>
+                {pinBusy ? 'Saving…' : 'Set staff PIN'}
+              </button>
+            </div>
+            {pinMsg && <p style={{ color: pinMsg.startsWith('Staff PIN saved') ? '#1B2A4A' : '#b00', fontSize: 14 }}>{pinMsg}</p>}
+          </div>
+          <div style={{ borderTop: '1px solid #D5DEE8', paddingTop: 12, marginTop: 12 }}>
+            <strong style={{ color: '#1B2A4A' }}>Your coupon counts</strong>
+            <p style={{ color: '#555', fontSize: 14, lineHeight: 1.5, margin: '6px 0 10px' }}>
+              Private to your shop. Uses your edit code at the top of this page.
+            </p>
+            <button type="button" onClick={loadStats}
+              style={{ background: 'white', border: '1.5px solid #1B2A4A', color: '#1B2A4A', padding: '11px 16px', borderRadius: 12, fontWeight: 700, cursor: 'pointer', minHeight: 48 }}>
+              Show my coupon counts
+            </button>
+            {statsMsg && <p style={{ color: '#b00', fontSize: 14 }}>{statsMsg}</p>}
+            {stats && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8, marginTop: 12, textAlign: 'center' }}>
+                {[['Codes given out', stats.issued], ['Redeemed', stats.redeemed], ['Still out there', stats.outstanding]].map(([k, v]) => (
+                  <div key={k as string} style={{ background: '#F2F5F8', border: '1px solid #D5DEE8', borderRadius: 12, padding: '10px 6px' }}>
+                    <div style={{ fontSize: 24, fontWeight: 800, color: '#1B2A4A' }}>{v as number}</div>
+                    <div style={{ fontSize: 12.5, color: '#43536A', lineHeight: 1.35 }}>{k as string}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {stats?.last_redeemed_at && (
+              <p style={{ color: '#555', fontSize: 14 }}>Last redeemed {new Date(stats.last_redeemed_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.</p>
+            )}
+          </div>
         </div>
         <label style={label}>Hours<input value={form.hours || ''} onChange={(e) => setForm({ ...form, hours: e.target.value })} style={input} placeholder="e.g. Mon–Sat 10am–6pm, Sun 11am–4pm" /></label>
         <label style={label}>Phone<input value={form.phone || ''} onChange={(e) => setForm({ ...form, phone: e.target.value })} style={input} /></label>
@@ -206,7 +318,25 @@ export default function EditBusiness() {
           + Add menu item
         </button>
 
-        <label style={label}>Add a photo — up to 6 on your page (paste an https photo link)<input value={photoUrl} onChange={(e) => setPhotoUrl(e.target.value)} style={input} placeholder="https://…" /></label>
+        <div style={{ border: '1px solid #D5DEE8', borderRadius: 12, padding: 14, marginBottom: 14 }}>
+          <h2 style={{ fontSize: 18, marginTop: 0 }}>Add a photo from your phone</h2>
+          <p style={{ color: '#555', fontSize: 14, lineHeight: 1.5 }}>
+            Pick a photo of your shop — up to 6 show on your page. It’s recorded as
+            owner-uploaded. Uses your edit code at the top of this page.
+          </p>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            {photoPreview && <img src={photoPreview} alt="Photo you picked" style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 10 }} />}
+            <input type="file" accept="image/*" aria-label="Pick a photo from your phone"
+              onChange={(e) => pickPhoto(e.target.files?.[0] || null)}
+              style={{ fontSize: 15, maxWidth: '100%' }} />
+            <button type="button" disabled={uploading || !photoFile} onClick={uploadPhoto}
+              style={{ background: photoFile ? '#1B2A4A' : '#8FA0B5', color: 'white', border: 'none', padding: '12px 18px', borderRadius: 12, fontWeight: 700, cursor: photoFile ? 'pointer' : 'default', minHeight: 48 }}>
+              {uploading ? 'Uploading…' : 'Upload photo'}
+            </button>
+          </div>
+          {uploadMsg && <p style={{ color: uploadMsg.startsWith('Photo uploaded') ? '#1B2A4A' : '#b00', fontSize: 14, lineHeight: 1.5 }}>{uploadMsg}</p>}
+        </div>
+        <label style={label}>Or add a photo by link — up to 6 on your page (paste an https photo link)<input value={photoUrl} onChange={(e) => setPhotoUrl(e.target.value)} style={input} placeholder="https://…" /></label>
         {msg && <p style={{ color: msg.startsWith('Saved') ? '#1B2A4A' : '#b00' }}>{msg}</p>}
         <button disabled={saving} type="submit" style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '13px 22px', borderRadius: 12, fontWeight: 700, cursor: 'pointer' }}>
           {saving ? 'Saving…' : 'Save my page'}

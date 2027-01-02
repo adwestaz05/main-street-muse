@@ -3,7 +3,9 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
 import { isPublished, couponOffered, sourcedAccessible, licensedPhoto, CATEGORY_PLACEHOLDER, isPaid } from '../lib/trust';
-import { useTown } from '../lib/towns';
+import { useTown, currencySymbol, townLocale, type HistoricSite } from '../lib/towns';
+import { intervalsForDay, tzNowParts } from '../lib/hours';
+import OpenNow from '../components/OpenNow';
 import { isService } from '../lib/services';
 import { TownSelect } from '../components/TownSelect';
 import { LogoMark } from '../components/Logo';
@@ -20,7 +22,16 @@ type Biz = {
   accessible: boolean | null; lat: number; lng: number; tier?: string;
   coupon_enabled?: boolean; photoUrl?: string; rating?: number; reviews?: number;
 };
-type Stop = { biz: Biz; start: number; end: number; walkMin: number };
+// A stop is a business or a (free) historic site from town.history.
+type Stop = {
+  key: string; name: string; category: string; lat: number; lng: number;
+  est: number; start: number; end: number; walkMin: number;
+  biz?: Biz; site?: HistoricSite;
+};
+const LODGING_CATS = new Set(['Lodging', 'Hotel', 'Inn / Bed & Breakfast', 'Motel', 'Hostel', 'Resort', 'Vacation Rental']);
+const MEAL_CATS = new Set(['Restaurant', 'Cafe']); // never back-to-back
+const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // picker shows Mon..Sun
 
 const NAVY = '#1B2A4A', DEEP = '#101A2E', COPPER = '#9A4E20', BRASS = '#C9973F', SILVER = '#E4EBF2';
 const serif = "Georgia, 'Times New Roman', serif";
@@ -36,19 +47,7 @@ const DUR: Record<string, number> = { Cafe: 35, Shopping: 40, Winery: 60, Restau
 const EST: Record<string, number> = { Cafe: 12, Shopping: 35, Winery: 25, Restaurant: 32, Bar: 20, 'Spa / Wellness': 65, 'Tours & Experiences': 30, 'Arts & Entertainment': 20, 'Bakery / Dessert': 10 };
 const FALLBACK = CATEGORY_PLACEHOLDER;
 
-function parseHours(h: string | null): { open: number; close: number } | null {
-  if (!h) return null;
-  const times = Array.from(h.matchAll(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/gi)).map((m) => {
-    let hr = parseInt(m[1], 10) % 12;
-    if (m[3].toLowerCase() === 'pm') hr += 12;
-    return hr * 60 + (m[2] ? parseInt(m[2], 10) : 0);
-  });
-  if (!times.length) return null;
-  if (/from/i.test(h) && times.length === 1) return { open: times[0], close: 22 * 60 };
-  if (times.length >= 2) return { open: times[0], close: Math.max(...times.slice(1)) };
-  return { open: times[0], close: 20 * 60 };
-}
-function distM(a: Biz, b: Biz) {
+function distM(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const R = 6371000, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
   const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(x));
@@ -61,18 +60,26 @@ const fmt = (min: number) => {
 
 export default function Plan() {
   const { town } = useTown();
+  const sym = currencySymbol(town.currency); // £ in St Andrews, $ in US towns
   const [bizs, setBizs] = useState<Biz[]>([]);
   const [prompt, setPrompt] = useState('');
   const [heard, setHeard] = useState('');
   const [listening, setListening] = useState(false);
   const [start, setStart] = useState('10:00');
   const [hoursAvail, setHoursAvail] = useState(4);
-  const [budgetDollars, setBudgetDollars] = useState(120);
+  const [budgetAmt, setBudgetAmt] = useState(120);
   const [interests, setInterests] = useState<string[]>(['food', 'coffee', 'shopping']);
   const [accessibleOnly, setAccessibleOnly] = useState(false);
   const [pinned, setPinned] = useState<string[]>([]);
   const [variant, setVariant] = useState(0);
   const [copied, setCopied] = useState(false);
+  // Plan day: null = today in the town's timezone (resolved after mount so
+  // prerendered HTML never disagrees with the visitor's clock).
+  const [planDay, setPlanDay] = useState<number | null>(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+  const todayInTown = mounted ? tzNowParts(town.timezone).day : null;
+  const effectiveDay = planDay ?? todayInTown ?? 6;
 
   // Deals saved on /deals ("Add to plan") arrive here as pinned stops.
   useEffect(() => {
@@ -90,6 +97,24 @@ export default function Plan() {
       localStorage.setItem('msm-plan-deals', JSON.stringify(next));
     } catch { /* private mode */ }
   }
+
+  // Shared plan links encode the whole setup; read them on load.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const day = q.get('day');
+    if (day !== null && /^[0-6]$/.test(day)) setPlanDay(parseInt(day, 10));
+    const st = q.get('start');
+    if (st && /^([01]\d|2[0-3]):[0-5]\d$/.test(st)) setStart(st);
+    const hrs = parseFloat(q.get('hours') || '');
+    if (hrs >= 1 && hrs <= 10) setHoursAvail(hrs);
+    const bud = parseInt(q.get('budget') || '', 10);
+    if (bud >= 25 && bud <= 300) setBudgetAmt(bud);
+    const ints = (q.get('interests') || '').split(',').filter((k) => INTERESTS.some((i) => i.key === k));
+    if (ints.length) setInterests(ints);
+    const pins = (q.get('pins') || '').split(',').filter((x) => /^[a-z0-9-]+$/.test(x));
+    if (pins.length) setPinned(pins);
+    if (q.get('stepfree') === '1') setAccessibleOnly(true);
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -117,33 +142,36 @@ export default function Plan() {
     })();
   }, [town.slug]);
 
-  // Natural-language prompt -> planner controls.
+  // Natural-language prompt -> planner controls. Word-boundary matching
+  // only: 'bar' must not match 'barber', 'eat' must not match 'theatre'.
   function applyPrompt(text: string) {
     const t = text.toLowerCase();
+    const has = (...words: string[]) =>
+      words.some((w) => new RegExp(`\\b${w}\\b`).test(t));
     const notes: string[] = [];
     const ints = new Set<string>();
-    if (/coffee|cafe|café|breakfast|brunch|pastry/.test(t)) ints.add('coffee');
-    if (/lunch|dinner|eat|food|restaurant|hungry|burger|steak/.test(t)) ints.add('food');
-    if (/shop|shopping|gift|antique|candle|browse|souvenir/.test(t)) ints.add('shopping');
-    if (/wine|winery|drink|beer|bar|tasting|cocktail/.test(t)) ints.add('wine');
-    if (/romantic|date|anniversary/.test(t)) { ints.add('wine'); ints.add('food'); notes.push('romantic'); }
-    if (/spa|massage|relax|pamper|wellness|facial/.test(t)) { ints.add('relax'); notes.push('relax & spa'); }
-    if (/ghost|tour|haunted|history|fun|experience|show|music/.test(t)) { ints.add('tours'); notes.push('tours & fun'); }
-    if (/kids|family|children/.test(t)) { ints.add('food'); ints.add('shopping'); notes.push('family'); }
+    if (has('coffee', 'cafe', 'café', 'cafes', 'breakfast', 'brunch', 'pastry', 'pastries')) ints.add('coffee');
+    if (has('lunch', 'dinner', 'eat', 'eats', 'food', 'restaurant', 'restaurants', 'hungry', 'burger', 'burgers', 'steak')) ints.add('food');
+    if (has('shop', 'shops', 'shopping', 'gift', 'gifts', 'antique', 'antiques', 'candle', 'candles', 'browse', 'souvenir', 'souvenirs')) ints.add('shopping');
+    if (has('wine', 'winery', 'wineries', 'drink', 'drinks', 'beer', 'beers', 'bar', 'bars', 'tasting', 'tastings', 'cocktail', 'cocktails')) ints.add('wine');
+    if (has('romantic', 'date', 'anniversary')) { ints.add('wine'); ints.add('food'); notes.push('romantic'); }
+    if (has('spa', 'massage', 'relax', 'relaxing', 'pamper', 'wellness', 'facial', 'barber', 'salon')) { ints.add('relax'); notes.push('relax & spa'); }
+    if (has('ghost', 'ghosts', 'tour', 'tours', 'haunted', 'history', 'historic', 'fun', 'experience', 'experiences', 'show', 'shows', 'music')) { ints.add('tours'); notes.push('tours & fun'); }
+    if (has('kids', 'kid', 'family', 'children')) { ints.add('food'); ints.add('shopping'); notes.push('family'); }
     if (ints.size) setInterests(Array.from(ints));
-    const money = t.match(/\$\s?(\d{2,3})/) || t.match(/under\s+(\d{2,3})/);
-    if (money) { setBudgetDollars(Math.min(300, Math.max(25, parseInt(money[1], 10)))); notes.push(`under $${money[1]}`); }
-    if (/cheap|thrifty|budget|save|deal|coupon/.test(t)) { setBudgetDollars(60); notes.push('thrifty'); }
-    if (/splurge|fancy|treat|best/.test(t)) { setBudgetDollars(250); notes.push('treat yourself'); }
-    const hrs = t.match(/(\d+(?:\.\d+)?)\s*(?:hours|hrs|hour)/);
+    const money = t.match(/[$£€]\s?(\d{2,3})/) || t.match(/\bunder\s+(\d{2,3})/);
+    if (money) { setBudgetAmt(Math.min(300, Math.max(25, parseInt(money[1], 10)))); notes.push(`under ${sym}${money[1]}`); }
+    if (has('cheap', 'thrifty', 'budget', 'save', 'deal', 'deals', 'coupon', 'coupons')) { setBudgetAmt(60); notes.push('thrifty'); }
+    if (has('splurge', 'fancy', 'treat', 'best')) { setBudgetAmt(250); notes.push('treat yourself'); }
+    const hrs = t.match(/(\d+(?:\.\d+)?)\s*(?:hours|hrs|hour)\b/);
     if (hrs) setHoursAvail(Math.min(10, Math.max(1, parseFloat(hrs[1]))));
-    if (/morning/.test(t)) { setStart('09:00'); if (!hrs) setHoursAvail(3); }
-    if (/afternoon/.test(t)) { setStart('13:00'); if (!hrs) setHoursAvail(4); }
-    if (/evening|tonight|night/.test(t)) { setStart('17:00'); if (!hrs) setHoursAvail(3); }
-    if (/accessible|step-free|wheelchair|mobility/.test(t)) { setAccessibleOnly(true); notes.push('step-free'); }
+    if (has('morning')) { setStart('09:00'); if (!hrs) setHoursAvail(3); }
+    if (has('afternoon')) { setStart('13:00'); if (!hrs) setHoursAvail(4); }
+    if (has('evening', 'tonight', 'night')) { setStart('17:00'); if (!hrs) setHoursAvail(3); }
+    if (has('accessible', 'step-free', 'wheelchair', 'mobility')) { setAccessibleOnly(true); notes.push('step-free'); }
     setHeard(notes.length || ints.size
       ? `That sounds like a beautiful day in ${town.name}. Based on your interests, your budget, and a little local history, here is a walkable plan built around ${[...Array.from(ints), ...notes].join(', ')} — tweak the filters below and it reshapes itself.`
-      : 'Tell me a mood, a budget, or a craving — coffee, wine, spa, a ghost tour, romantic, under $100, three hours, step-free — and I will build your day around it.');
+      : `Tell me a mood, a budget, or a craving — coffee, wine, spa, a ghost tour, romantic, under ${sym}100, three hours, step-free — and I will build your day around it.`);
     setVariant((v) => v + 1);
   }
 
@@ -151,7 +179,7 @@ export default function Plan() {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) { setHeard('Voice input is not supported in this browser yet — typing works great.'); return; }
     const rec = new SR();
-    rec.lang = 'en-US'; rec.interimResults = false;
+    rec.lang = townLocale(town); rec.interimResults = false;
     setListening(true);
     rec.onresult = (e: any) => {
       const text = e.results[0][0].transcript;
@@ -173,7 +201,7 @@ export default function Plan() {
   };
 
   const suggestions = useMemo(() =>
-    [...bizs].filter((b) => !accessibleOnly || sourcedAccessible(b))
+    [...bizs].filter((b) => !LODGING_CATS.has(b.category || '') && (!accessibleOnly || sourcedAccessible(b)))
       .sort((a, b) => scoreBase(b) - scoreBase(a)).slice(0, 8),
   [bizs, accessibleOnly]);
 
@@ -183,60 +211,114 @@ export default function Plan() {
     let clock = sh * 60 + sm;
     const endBy = clock + hoursAvail * 60;
     const wantedCats = new Set(INTERESTS.filter((i) => interests.includes(i.key)).flatMap((i) => i.cats));
-    const pool = bizs.filter((b) =>
-      (!accessibleOnly || sourcedAccessible(b)) &&
-      (wantedCats.size === 0 || wantedCats.has(b.category || '') || pinned.includes(b.slug)));
-    const score = (b: Biz, atMin: number, spent: number) => {
-      let s = scoreBase(b);
-      if (pinned.includes(b.slug)) s += 6;
-      const est = EST[b.category || ''] ?? 25;
-      if (spent + est > budgetDollars) s -= 4;
-      else if (budgetDollars <= 70 && est <= 15) s += 1.5;
-      const hr = atMin / 60;
-      if (b.category === 'Cafe') s += hr < 11 ? 3 : hr > 15 ? -2 : 0.5;
-      if (b.category === 'Restaurant') s += (hr >= 11 && hr <= 13.5) || hr >= 17 ? 3.5 : -1;
-      if (b.category === 'Winery' || b.category === 'Bar') s += hr >= 14 ? 3 : -1;
-      if (b.category === 'Shopping') s += hr >= 10 && hr <= 16.5 ? 2 : -1;
-      const hash = b.slug.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-      s += ((hash * (variant + 3)) % 10) / 10;
-      return s;
-    };
+    type Cand = Omit<Stop, 'start' | 'end' | 'walkMin'> & { dur: number; pinned: boolean };
+    const bizCands: Cand[] = bizs
+      .filter((b) => !LODGING_CATS.has(b.category || '')
+        && (!accessibleOnly || sourcedAccessible(b))
+        && (wantedCats.size === 0 || wantedCats.has(b.category || '') || pinned.includes(b.slug)))
+      .map((b) => ({
+        key: b.slug, name: b.name, category: b.category || 'Stop', lat: b.lat, lng: b.lng,
+        est: EST[b.category || ''] ?? 25, dur: DUR[b.category || ''] ?? 45,
+        biz: b, pinned: pinned.includes(b.slug),
+      }));
+    // Historic sites are free stops (accessibility unsourced, so they sit
+    // out of step-free-only plans rather than claiming a feature).
+    const siteCands: Cand[] = accessibleOnly ? [] : town.history.map((site) => ({
+      key: `history:${site.name}`, name: site.name, category: 'Historic site',
+      lat: site.lat, lng: site.lng, est: 0, dur: 30, site, pinned: false,
+    }));
+    const pool = [...bizCands, ...siteCands];
     const chosen: Stop[] = [];
     const used = new Set<string>();
-    let prev: Biz | null = null;
+    let prev: Stop | null = null;
     let spent = 0;
-    while (clock < endBy) {
-      const candidates = pool.filter((b) => !used.has(b.slug)).map((b) => {
-        const walk = prev ? Math.max(2, Math.round(distM(prev, b) / 80)) : 0;
-        const arrive = clock + walk;
-        const dur = DUR[b.category || ''] ?? 45;
-        const hrs = parseHours(b.hours);
-        const openOk = !hrs || (arrive >= hrs.open - 15 && arrive + dur <= hrs.close + 15);
-        return { b, walk, arrive, dur, openOk, s: score(b, arrive, spent) - walk * 0.15 };
-      }).filter((c) => c.openOk && c.arrive + c.dur <= endBy + 20)
-        .sort((a, b) => b.s - a.s);
+    let historicChosen = 0;
+    while (clock < endBy && chosen.length < 8) {
+      const candidates = pool.filter((c) => !used.has(c.key)).flatMap((c) => {
+        if (c.site && historicChosen >= 2) return [];
+        // Hard budget cap: a stop that would exceed it is never chosen.
+        if (spent + c.est > budgetAmt) return [];
+        // No back-to-back meals (Restaurant/Cafe next to Restaurant/Cafe).
+        if (prev && MEAL_CATS.has(prev.category) && MEAL_CATS.has(c.category)) return [];
+        const walk = prev ? Math.max(2, Math.round(distM(prev, c) / 80)) : 0;
+        let arrive = clock + walk;
+        let wait = 0;
+        if (c.biz) {
+          const ivs = intervalsForDay(c.biz.hours, effectiveDay);
+          if (ivs !== null) {
+            // Respect the plan day's real hours incl. split shifts and
+            // closed days; waiting for opening is allowed, arriving
+            // after close (or overrunning it) is not.
+            const fit = ivs
+              .map((iv) => ({ at: Math.max(arrive, iv.open), close: iv.close }))
+              .find((f) => f.at + c.dur <= endBy && (f.close === null || f.at + c.dur <= f.close));
+            if (!fit) return [];
+            wait = fit.at - arrive;
+            arrive = fit.at;
+          }
+        }
+        if (arrive + c.dur > endBy) return [];
+        let score = c.biz ? scoreBase(c.biz) : 2 + (interests.includes('tours') ? 2.5 : 0);
+        if (c.pinned) score += 20;
+        if (c.site && historicChosen === 0 && chosen.length > 0) score += 2; // weave one in
+        if (budgetAmt <= 70 && c.est <= 15) score += 1.5;
+        const hr = arrive / 60;
+        if (c.category === 'Cafe') score += hr < 11 ? 3 : hr > 15 ? -2 : 0.5;
+        if (c.category === 'Restaurant') score += (hr >= 11 && hr <= 13.5) || hr >= 17 ? 3.5 : -1;
+        if (c.category === 'Winery' || c.category === 'Bar') score += hr >= 14 ? 3 : -1;
+        if (c.category === 'Shopping') score += hr >= 10 && hr <= 16.5 ? 2 : -1;
+        const hash = c.key.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+        score += ((hash * (variant + 3)) % 10) / 10;
+        return [{ c, walk, arrive, s: score - walk * 0.15 - wait * 0.08 }];
+      }).sort((a, b) => b.s - a.s);
       if (!candidates.length) break;
-      const c = candidates[0];
-      chosen.push({ biz: c.b, start: c.arrive, end: c.arrive + c.dur, walkMin: c.walk });
-      used.add(c.b.slug);
-      spent += EST[c.b.category || ''] ?? 25;
-      prev = c.b;
-      clock = c.arrive + c.dur;
-      if (chosen.length >= 8) break;
+      const { c, walk, arrive } = candidates[0];
+      const stop: Stop = {
+        key: c.key, name: c.name, category: c.category, lat: c.lat, lng: c.lng,
+        est: c.est, biz: c.biz, site: c.site,
+        start: arrive, end: arrive + c.dur, walkMin: walk,
+      };
+      chosen.push(stop);
+      used.add(c.key);
+      spent += c.est;
+      if (c.site) historicChosen += 1;
+      prev = stop;
+      clock = arrive + c.dur;
     }
     return chosen;
-  }, [bizs, start, hoursAvail, interests, accessibleOnly, budgetDollars, pinned, variant]);
+  }, [bizs, town, start, hoursAvail, interests, accessibleOnly, budgetAmt, pinned, variant, effectiveDay]);
+
+  // Pinned-stop honesty: over-budget pins, lodging pins, unplaced pins.
+  const pinnedBizs = bizs.filter((b) => pinned.includes(b.slug));
+  const pinnedEst = pinnedBizs.filter((b) => !LODGING_CATS.has(b.category || ''))
+    .reduce((a, b) => a + (EST[b.category || ''] ?? 25), 0);
+  const lodgingPins = pinnedBizs.filter((b) => LODGING_CATS.has(b.category || ''));
+  const unplacedPins = pinnedBizs.filter((b) => !LODGING_CATS.has(b.category || '')
+    && !stops.some((st) => st.key === b.slug));
 
   const totalWalk = stops.reduce((a, s) => a + s.walkMin, 0);
-  const estSpend = stops.reduce((a, s) => a + (EST[s.biz.category || ''] ?? 25), 0);
-  const coupons = stops.filter((s) => couponOffered(s.biz)).length;
+  const estSpend = stops.reduce((a, s) => a + s.est, 0);
+  const coupons = stops.filter((s) => s.biz && couponOffered(s.biz)).length;
 
+  // Share link encodes the full setup so the recipient sees this plan:
+  // town, day, start, hours, budget, interests, pins, step-free.
+  function shareUrl() {
+    const q = new URLSearchParams({
+      town: town.slug, day: String(effectiveDay), start,
+      hours: String(hoursAvail), budget: String(budgetAmt),
+      interests: interests.join(','),
+    });
+    if (pinned.length) q.set('pins', pinned.join(','));
+    if (accessibleOnly) q.set('stepfree', '1');
+    return `${window.location.origin}${window.location.pathname}?${q.toString()}`;
+  }
   async function sharePlan() {
-    const text = `My ${town.name} Main Street plan:\n` + stops.map((s) =>
-      `${fmt(s.start)} ${s.biz.name}${s.biz.special ? ` — ${s.biz.special}` : ''}`).join('\n') +
-      `\nPlanned with Main & Muse`;
+    const url = shareUrl();
+    const text = `My ${town.name} Main Street plan (${DAY_LABELS[effectiveDay]}):\n` + stops.map((st) =>
+      `${fmt(st.start)} ${st.name}${st.biz?.special ? ` — ${st.biz.special}` : ''}${st.site ? ' (historic site, free)' : ''}`).join('\n') +
+      `\nPlanned with Main & Muse\n${url}`;
     try {
-      if (navigator.share) await navigator.share({ title: `My ${town.name} day plan`, text });
+      if (navigator.share) await navigator.share({ title: `My ${town.name} day plan`, text, url });
       else { await navigator.clipboard.writeText(text); setCopied(true); }
     } catch { /* cancelled */ }
   }
@@ -303,7 +385,7 @@ export default function Plan() {
           <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
             <input value={prompt} onChange={(e) => setPrompt(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') applyPrompt(prompt); }}
-              placeholder="Romantic afternoon, wine, under $100, step-free…"
+              placeholder={`Romantic afternoon, wine, under ${sym}100, step-free…`}
               style={{ flex: 1, padding: '14px 15px', borderRadius: 14, border: '1.5px solid #D5DEE8', fontSize: 16, minWidth: 0 }} />
             <button type="button" onClick={() => applyPrompt(prompt)}
               style={{ background: BRASS, color: '#2E3440', border: 'none', padding: '0 20px', borderRadius: 14, fontWeight: 900, fontSize: 15, cursor: 'pointer' }}>
@@ -316,7 +398,7 @@ export default function Plan() {
             {listening ? 'Listening… tap to stop' : 'Tap and tell me your day'}
           </button>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 12 }}>
-            {['Slow morning + coffee', 'Romantic afternoon under $100', 'Shopping, 3 hours', 'Step-free lunch + shops'].map((ex) => (
+            {['Slow morning + coffee', `Romantic afternoon under ${sym}100`, 'Shopping, 3 hours', 'Step-free lunch + shops'].map((ex) => (
               <button key={ex} type="button" style={{ ...chip(false), fontSize: 13, padding: '9px 10px', textAlign: 'center' }}
                 onClick={() => { setPrompt(ex); applyPrompt(ex); }}>
                 {ex}
@@ -331,10 +413,25 @@ export default function Plan() {
           <input type="range" min={1} max={10} step={0.5} value={hoursAvail}
             onChange={(e) => setHoursAvail(parseFloat(e.target.value))}
             style={{ width: '100%', accentColor: NAVY }} aria-label="Hours available" />
-          <div style={sliderLabel}><span>Budget for the day</span><span style={{ color: COPPER }}>up to ${budgetDollars}</span></div>
-          <input type="range" min={25} max={300} step={5} value={budgetDollars}
-            onChange={(e) => setBudgetDollars(parseInt(e.target.value, 10))}
-            style={{ width: '100%', accentColor: COPPER }} aria-label="Budget in dollars" />
+          <div style={sliderLabel}><span>Budget for the day</span><span style={{ color: COPPER }}>up to {sym}{budgetAmt}</span></div>
+          <input type="range" min={25} max={300} step={5} value={budgetAmt}
+            onChange={(e) => setBudgetAmt(parseInt(e.target.value, 10))}
+            style={{ width: '100%', accentColor: COPPER }} aria-label={`Budget in ${town.currency === 'GBP' ? 'pounds' : 'dollars'}`} />
+          <div style={sliderLabel}>
+            <span>Day</span>
+            <span style={{ color: COPPER, fontWeight: 700, fontSize: 13 }}>
+              {mounted ? `${DAY_LABELS[effectiveDay]}${planDay === null ? ' (today)' : ''} · ${town.name} time` : ''}
+            </span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 6 }} role="group" aria-label="Day of week">
+            {DAY_ORDER.map((d) => (
+              <button key={d} type="button" aria-pressed={mounted && effectiveDay === d}
+                onClick={() => setPlanDay(d === todayInTown ? null : d)}
+                style={{ ...chip(mounted && effectiveDay === d), padding: '9px 0', fontSize: 13, textAlign: 'center', borderRadius: 10 }}>
+                {DAY_LABELS[d]}
+              </button>
+            ))}
+          </div>
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center', marginTop: 14 }}>
             <label style={{ fontSize: 14, fontWeight: 800, color: NAVY }}>
               Start{' '}
@@ -352,7 +449,7 @@ export default function Plan() {
           <>
             <h2 style={{ fontFamily: serif, fontSize: 24, color: NAVY, margin: '28px 0 4px' }}>Suggested for you</h2>
             <p style={{ color: '#5B6B7F', fontSize: 14, marginTop: 0 }}>
-              Ranked by premium tier, ratings, and coupon specials. Tap Pin to lock one into your plan.
+              Ranked by ratings and coupon specials; paid listings rank higher and are labeled Sponsored. Tap Add to plan to lock one in.
             </p>
             <div style={{ display: 'flex', gap: 12, overflowX: 'auto', padding: '6px 2px 14px' }}>
               {suggestions.map((b) => (
@@ -360,7 +457,7 @@ export default function Plan() {
                   <div style={{ position: 'relative' }}>
                     <img src={b.photoUrl} alt={b.name} style={{ width: '100%', height: 104, objectFit: 'cover', display: 'block' }} />
                     {isPaid(b.tier) && (
-                      <span style={{ position: 'absolute', top: 8, left: 8, background: BRASS, color: '#2E3440', fontWeight: 900, fontSize: 11, padding: '3px 9px', borderRadius: 10 }}>★ PREMIUM</span>
+                      <span style={{ position: 'absolute', top: 8, left: 8, background: BRASS, color: '#2E3440', fontWeight: 900, fontSize: 11, padding: '3px 9px', borderRadius: 8 }}>Sponsored</span>
                     )}
                   </div>
                   <div style={{ padding: 12, display: 'flex', flexDirection: 'column', flex: 1 }}>
@@ -368,6 +465,7 @@ export default function Plan() {
                     <div style={{ fontSize: 13, color: '#5B6B7F' }}>
                       {b.category}{b.rating ? ` · ★ ${b.rating.toFixed(1)} (${b.reviews})` : ''}{sourcedAccessible(b) ? ' · ♿' : ''}
                     </div>
+                    <div style={{ marginTop: 5 }}><OpenNow hours={b.hours} timezone={town.timezone} /></div>
                     {couponOffered(b) && (
                       <div style={{ fontSize: 13, color: COPPER, fontWeight: 700, marginTop: 4 }}>{b.special}</div>
                     )}
@@ -388,12 +486,30 @@ export default function Plan() {
         <h2 style={{ fontFamily: serif, fontSize: 26, color: NAVY, margin: '22px 0 4px' }}>Your itinerary</h2>
         {bizs.length === 0 && <p style={{ color: '#5B6B7F' }}>Loading Main Street…</p>}
         {bizs.length > 0 && stops.length === 0 && (
-          <p style={{ color: '#5B6B7F' }}>No stops fit those choices — try more time, a later start, or fewer filters. (Shops open around 10 AM.)</p>
+          <p style={{ color: '#5B6B7F' }}>No stops fit those choices on {DAY_LABELS[effectiveDay]} — try another day, more time, a later start, or fewer filters. (Shops open around 10 AM.)</p>
         )}
         {stops.length > 0 && (
           <p style={{ color: '#5B6B7F', fontWeight: 600 }}>
-            {stops.length} stops · ~{totalWalk} min walking · est. ${estSpend} of ${budgetDollars}
+            {DAY_LABELS[effectiveDay]} · {stops.length} stops · ~{totalWalk} min walking · est. {sym}{estSpend} of {sym}{budgetAmt} budget
             {coupons ? ` · ${coupons} coupon special${coupons === 1 ? '' : 's'}` : ''}
+          </p>
+        )}
+        {pinnedEst > budgetAmt && (
+          <p style={{ color: COPPER, fontWeight: 700, fontSize: 14 }}>
+            Your pinned stops alone come to about {sym}{pinnedEst} — over your {sym}{budgetAmt} budget —
+            so this plan keeps only the ones that fit. Raise the budget to include them all.
+          </p>
+        )}
+        {lodgingPins.length > 0 && (
+          <p style={{ color: '#5B6B7F', fontSize: 14 }}>
+            Left out: {lodgingPins.map((b) => b.name).join(', ')} — lodging is where you sleep, not a day stop.
+          </p>
+        )}
+        {bizs.length > 0 && unplacedPins.length > 0 && pinnedEst <= budgetAmt && (
+          <p style={{ color: '#5B6B7F', fontSize: 14 }}>
+            Couldn&rsquo;t fit on {DAY_LABELS[effectiveDay]}: {unplacedPins.map((b) =>
+              intervalsForDay(b.hours, effectiveDay)?.length === 0 ? `${b.name} (closed ${DAY_LABELS[effectiveDay]})` : b.name,
+            ).join(', ')} — try another day, more time, or a different start.
           </p>
         )}
         <div style={{ position: 'relative', marginTop: 8 }}>
@@ -401,31 +517,43 @@ export default function Plan() {
             <div style={{ position: 'absolute', left: 17, top: 24, bottom: 24, width: 2, background: `linear-gradient(${BRASS}, ${COPPER})`, opacity: 0.55 }} />
           )}
           {stops.map((s, i) => (
-            <div key={s.biz.slug}>
+            <div key={s.key}>
               {i > 0 && <div style={{ color: '#64748C', fontSize: 13, padding: '3px 0 3px 46px', fontWeight: 600 }}>{s.walkMin} min walk</div>}
               <div style={{ display: 'flex', gap: 12, alignItems: 'stretch', marginBottom: 10, position: 'relative' }}>
                 <div style={{ width: 36, height: 36, borderRadius: '50%', background: NAVY, color: BRASS, fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, zIndex: 1, border: `2px solid ${BRASS}` }}>
                   {i + 1}
                 </div>
                 <div style={{ flex: 1, background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, overflow: 'hidden', display: 'flex' }}>
-                  <img src={s.biz.photoUrl} alt={s.biz.name} style={{ width: 92, objectFit: 'cover', display: 'block' }} />
+                  <img src={s.biz ? s.biz.photoUrl : (s.site?.photo || FALLBACK)} alt={s.name} style={{ width: 92, objectFit: 'cover', display: 'block' }} />
                   <div style={{ padding: '12px 14px', flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                       <strong style={{ fontSize: 17, color: NAVY }}>
-                        {s.biz.name}{isPaid(s.biz.tier) ? ' ★' : ''}{sourcedAccessible(s.biz) ? ' ♿' : ''}
+                        {s.name}{s.biz && sourcedAccessible(s.biz) ? ' ♿' : ''}
+                        {s.biz && isPaid(s.biz.tier) && (
+                          <span style={{ background: BRASS, color: '#2E3440', fontWeight: 900, fontSize: 11, padding: '2px 8px', borderRadius: 8, marginLeft: 8, verticalAlign: 'middle' }}>Sponsored</span>
+                        )}
+                        {s.site && (
+                          <span style={{ background: SILVER, color: NAVY, fontWeight: 900, fontSize: 11, padding: '2px 8px', borderRadius: 8, marginLeft: 8, verticalAlign: 'middle' }}>Historic site · Free</span>
+                        )}
                       </strong>
                       <span style={{ color: COPPER, fontWeight: 800, whiteSpace: 'nowrap' }}>{fmt(s.start)}–{fmt(s.end)}</span>
                     </div>
                     <div style={{ color: '#5B6B7F', fontSize: 14 }}>
-                      {s.biz.category}{s.biz.rating ? ` · ★ ${s.biz.rating.toFixed(1)}` : ''} · est. ${EST[s.biz.category || ''] ?? 25}
-                      {s.biz.hours ? ` · ${s.biz.hours}` : ''}
+                      {s.category}
+                      {s.biz?.rating ? ` · ★ ${s.biz.rating.toFixed(1)}` : ''}
+                      {s.site ? ` · ${s.site.year} · ${s.site.address}` : ` · est. ${sym}${s.est}`}
+                      {s.biz?.hours ? ` · ${s.biz.hours}` : ''}
                     </div>
-                    {couponOffered(s.biz) && (
+                    {s.biz && <div style={{ marginTop: 5 }}><OpenNow hours={s.biz.hours} timezone={town.timezone} /></div>}
+                    {s.site && <div style={{ color: '#3D4A5C', fontSize: 14, marginTop: 3 }}>{s.site.blurb}</div>}
+                    {s.biz && couponOffered(s.biz) && (
                       <div style={{ color: COPPER, fontSize: 14, fontWeight: 700, marginTop: 3 }}>{s.biz.special}</div>
                     )}
-                    <Link href={`/business/${s.biz.slug}`} style={{ color: NAVY, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
-                      View page{couponOffered(s.biz) ? ' + get coupon' : ''} →
-                    </Link>
+                    {s.biz && (
+                      <Link href={`/business/${s.biz.slug}`} style={{ color: NAVY, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+                        View page{couponOffered(s.biz) ? ' + get coupon' : ''} →
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>
