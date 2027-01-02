@@ -12,6 +12,8 @@ import { getTheme } from '../../lib/themes';
 import { AMENITIES, AmenityIcon } from '../../lib/amenities';
 import { normalizeSectionOrder, safePhoto, SectionKey } from '../../lib/sections';
 import { trackPageView } from '../../lib/track';
+import { submitForm } from '../../lib/submit';
+import { Turnstile } from '../../components/Turnstile';
 import { isPaid, isPublished, visibleSpecial, couponOffered, accessSourced, sourcedAccessible, licensedPhoto, CATEGORY_PLACEHOLDER } from '../../lib/trust';
 
 // Preview-only sample menu. Prices are formatted with the town's currency
@@ -64,6 +66,7 @@ export default function BusinessPage({ initialBiz, initialPhotos, initialReviews
   const [reviews, setReviews] = useState<any[]>(initialReviews || []);
   const [reviewForm, setReviewForm] = useState({ name: '', stars: 5, text: '' });
   const [reviewMsg, setReviewMsg] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
 
   useEffect(() => {
     if (slug === 'galena-candle-co') { window.location.replace('/business/galena-candle-and-bath-co/'); return; }
@@ -124,11 +127,18 @@ export default function BusinessPage({ initialBiz, initialPhotos, initialReviews
   const avgStars = reviews.length ? reviews.reduce((a, r) => a + r.stars, 0) / reviews.length : null;
   async function submitReview(e: React.FormEvent) {
     e.preventDefault();
-    const { error } = await supabase.from('business_reviews').insert({
-      business_id: biz.id, name: reviewForm.name.trim(), stars: reviewForm.stars, text: reviewForm.text.trim(),
+    const payload = {
+      business_id: biz.id, business_slug: biz.slug, business_name: biz.name,
+      name: reviewForm.name.trim(), stars: reviewForm.stars, text: reviewForm.text.trim(),
+    };
+    const result = await submitForm('review', payload, turnstileToken, async () => {
+      const { error } = await supabase.from('business_reviews').insert({
+        business_id: biz.id, name: payload.name, stars: payload.stars, text: payload.text,
+      });
+      return { error };
     });
-    if (error) setReviewMsg('Reviews are not activated yet — check back soon.');
-    else { setReviewMsg('Thanks! Your review will appear after a quick check.'); setReviewForm({ name: '', stars: 5, text: '' }); }
+    if (!result.ok) setReviewMsg(result.error || 'Reviews are not activated yet — check back soon.');
+    else { setReviewMsg('Thanks! Your review will appear after a quick check.'); setReviewForm({ name: '', stars: 5, text: '' }); setTurnstileToken(''); }
   }
   async function getCoupon() {
     setCouponMsg('');
@@ -269,6 +279,7 @@ export default function BusinessPage({ initialBiz, initialPhotos, initialReviews
             style={{ width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginBottom: 8, boxSizing: 'border-box' }} />
           <textarea required placeholder="How was your visit?" rows={3} value={reviewForm.text} onChange={(e) => setReviewForm({ ...reviewForm, text: e.target.value })}
             style={{ width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginBottom: 8, boxSizing: 'border-box' }} />
+          <Turnstile onToken={setTurnstileToken} />
           {reviewMsg && <p style={{ color: '#1B2A4A', fontSize: 14 }}>{reviewMsg}</p>}
           <button type="submit" style={btn}>Post review</button>
         </form>

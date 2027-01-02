@@ -97,3 +97,26 @@ with `?prefilled_promo_code=FOUNDING49` (or `FOUNDING99`) and
    entry needed. Back out without paying; repeat for Plus ($99.99 →
    $149.99). In Stripe → Payments, an abandoned checkout shows the
    `client_reference_id` (ref code or town) for attribution.
+
+
+## Update 2027-01-01 late (Andrew decisions + connector setup done)
+- Decisions: submission emails to contact@mainandmuse.com; reviews route
+  through /api/submit (kind=review, approved=false, email + Turnstile);
+  SEO rebuild weekly auto.
+- Done via connectors: Turnstile widget `mainandmuse forms` created and
+  TURNSTILE_SITE_KEY/SECRET_KEY + MAIL_FROM + SUBMISSION_NOTIFY_EMAIL set
+  in Pages (production + preview). SUPABASE_URL/SERVICE_ROLE already set.
+  Stripe: both Main payment links already allow promotion codes (verified),
+  submit text updated to say code is applied; customer portal created
+  (cancel at period end, payment-method update, invoices) and
+  NEXT_PUBLIC_STRIPE_PORTAL_URL set in Pages. Portal is the shared
+  account's first/default configuration, so its headline is neutral
+  ("Manage your subscription"); create per-venture configurations before
+  linking other ventures to a portal.
+- Weekly SEO rebuild: Muse cron `main-muse-weekly-seo-rebuild`
+  (Mondays ~07:00 America/Denver) triggers a Cloudflare Pages production
+  deployment from main and verifies; no GitHub secret needed.
+- Still Andrew-only: RESEND_API_KEY (create in the Resend account owning
+  mainandmuse.com, paste into Cloudflare Pages secret, redeploy) and
+  creating the public Supabase Storage bucket `business-photos`
+  (verified missing 2027-01-01; photo uploads fail until it exists).

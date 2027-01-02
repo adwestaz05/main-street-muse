@@ -5,7 +5,7 @@
 // reachable at all (local static preview, 404), fall back to the direct
 // Supabase insert the site used before — a real error response from the
 // function (e.g. Turnstile failure) is surfaced, never bypassed.
-export type SubmitKind = 'add' | 'claim' | 'chamber-walkthrough' | 'accessible-hotels' | 'event';
+export type SubmitKind = 'add' | 'claim' | 'chamber-walkthrough' | 'accessible-hotels' | 'event' | 'review';
 export type SubmitResult = { ok: boolean; error?: string; code?: string; emailed?: boolean; viaFallback?: boolean };
 
 let siteKeyPromise: Promise<string | null> | null = null;

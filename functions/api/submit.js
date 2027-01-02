@@ -2,7 +2,7 @@
 // GET  /api/submit  -> { ok, turnstileSiteKey, turnstileConfigured, emailConfigured }
 //
 // Section C-15: every public submission (add / claim / chamber
-// walkthrough / accessible-hotels / town event) routes through here so
+// walkthrough / accessible-hotels / town event / business review) routes through here so
 // Andrew gets an email for each one and bots face Turnstile.
 // Env (Cloudflare Pages > Settings > Variables and secrets):
 //   TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY   (optional; no keys = no check)
@@ -50,6 +50,13 @@ const KINDS = {
     label: 'Accessible-hotels submission',
     fields: ['business_slug', 'name', 'email', 'phone', 'message'],
     required: ['name', 'email'],
+  },
+  review: {
+    table: 'business_reviews',
+    label: 'New business review',
+    fields: ['business_id', 'name', 'stars', 'text'],
+    force: { approved: false },
+    required: ['business_id', 'name', 'stars', 'text'],
   },
   event: {
     table: 'town_events',
@@ -105,6 +112,13 @@ export async function onRequestPost(context) {
       return json({ error: `Missing required field: ${f}` }, 400);
     }
   }
+  if (body.kind === 'review') {
+    row.stars = Number(row.stars);
+    if (!Number.isInteger(row.stars) || row.stars < 1 || row.stars > 5) return json({ error: 'Please choose a star rating from 1 to 5.' }, 400);
+    row.name = String(row.name).trim().slice(0, 80);
+    row.text = String(row.text).trim().slice(0, 2000);
+    if (!row.name || !row.text) return json({ error: 'Please add your name and review.' }, 400);
+  }
   const submitterEmail = row.owner_email || row.email || '';
   if (submitterEmail && !EMAIL_RE.test(submitterEmail)) return json({ error: 'That email address looks invalid.' }, 400);
   if (row.town && !/^[a-z0-9-]{2,60}$/.test(row.town)) return json({ error: 'Unknown town.' }, 400);
@@ -129,7 +143,7 @@ export async function onRequestPost(context) {
   // Email Andrew. A mail failure never loses the saved submission.
   let emailed = false;
   if (env.RESEND_API_KEY && env.MAIL_FROM) {
-    const lines = Object.entries(row)
+    const lines = Object.entries({ ...(payload.business_name ? { business: payload.business_name } : {}), ...(payload.business_slug ? { business_slug: payload.business_slug } : {}), ...row })
       .filter(([, v]) => v !== null && v !== undefined && v !== '' && v !== false)
       .map(([k, v]) => `${k}: ${v}`);
     const mail = await fetch('https://api.resend.com/emails', {
@@ -139,7 +153,7 @@ export async function onRequestPost(context) {
         from: env.MAIL_FROM,
         to: [env.SUBMISSION_NOTIFY_EMAIL || 'contact@mainandmuse.com'],
         ...(EMAIL_RE.test(submitterEmail) ? { reply_to: submitterEmail } : {}),
-        subject: `[Main & Muse] ${kind.label}: ${row.name || row.title || row.business_slug || ''}${row.town ? ` (${row.town})` : ''}`,
+        subject: `[Main & Muse] ${kind.label}: ${payload.business_name || row.name || row.title || row.business_slug || ''}${row.town ? ` (${row.town})` : ''}`,
         text: `${kind.label} received on mainandmuse.com.\n\n${lines.join('\n')}\n\nReview it in Supabase (${kind.table}) — new listings/events stay unapproved until you flip approved=true.`,
       }),
     }).catch(() => null);
