@@ -61,6 +61,7 @@ export default function Example() {
       <div style={{ maxWidth: 720, margin: '0 auto', padding: 16 }}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
           <a href="tel:+18155550134" style={btn}>Call</a>
+          <a href="sms:+18155550134" style={btn}>Text</a>
           <a href="https://www.google.com/maps/dir/?api=1&destination=Galena+Main+Street+IL" target="_blank" rel="noopener noreferrer" style={btn}>Directions</a>
           <span style={{ ...btn, background: theme.accent, color: theme.dark && !accent ? '#241A33' : 'white', gap: 8, paddingLeft: 6 }}>
             <img src="https://images.unsplash.com/photo-1509365465985-25d11c17e812?w=200" alt="" style={{ width: 34, height: 34, objectFit: 'cover', borderRadius: '50%' }} />
@@ -71,7 +72,7 @@ export default function Example() {
         <section aria-label="Design customizer" style={{ ...card, borderTop: `4px solid ${theme.accent}` }}>
           <h2 style={{ margin: '0 0 4px', fontFamily: theme.headlineFont, color: theme.primary }}>Make it yours — try the 6 designs</h2>
           <p style={{ color: theme.muted, lineHeight: 1.6, margin: '0 0 14px', fontSize: 14 }}>
-            Premium shops pick a design, an accent color, and a headline style. No two same-category shops in a town share a design.
+            Premium shops pick a design, an accent color, and a headline style. We help same-category shops in a town avoid matching designs.
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(118px,1fr))', gap: 8 }}>
             {THEMES.map((t) => (
@@ -115,7 +116,7 @@ export default function Example() {
             breakfast, stay for pie, and ask us anything about Galena — we have opinions and we are happy to share them.
           </p>
           <p><strong>Hours:</strong> Mon–Sat 7am–3pm · Sun 8am–2pm</p>
-          <p><strong>Accessibility:</strong> ♿ Step-free entrance, accessible restroom, wide aisles, large-print menus on request.</p>
+          <p><strong>Accessibility (example):</strong> ♿ Step-free entrance, accessible restroom, wide aisles, large-print menus on request — on a real page this shows only with source and checked date.</p>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {AMENITIES.filter((a) => ['accessible', 'family_friendly', 'vegetarian', 'gluten_free', 'wifi', 'pet_friendly', 'locally_owned'].includes(a.key)).map((a) => (
               <span key={a.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: theme.bg, color: theme.primary, border: `1px solid ${theme.accent}`, borderRadius: 10, padding: '6px 12px', fontSize: 13, fontWeight: 600 }}>

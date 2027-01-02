@@ -6,6 +6,7 @@ import { townFromUrl, getTown } from '../lib/towns';
 import { TownSelect } from '../components/TownSelect';
 import { LogoMark } from '../components/Logo';
 import { trackPageView } from '../lib/track';
+import { isPublished, visibleSpecial, licensedPhoto, CATEGORY_PLACEHOLDER } from '../lib/trust';
 
 // Today's deals: every approved shop in the selected town with a special
 // posted. Deals are set by each shop (businesses.special); coupon_enabled
@@ -22,7 +23,7 @@ type Deal = {
 
 const NAVY = '#1B2A4A', DEEP = '#101A2E', COPPER = '#9A4E20', BRASS = '#C9973F';
 const serif = "Georgia, 'Times New Roman', serif";
-const FALLBACK = '/images/cafe-counter.webp';
+const FALLBACK = CATEGORY_PLACEHOLDER;
 const PLAN_KEY = 'msm-plan-deals';
 
 function distanceMeters(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
@@ -65,17 +66,17 @@ export default function Deals({ townSlug }: { townSlug?: string } = {}) {
       if (cancelled) return;
       if (error || !data) { setLoadError(true); setDeals([]); return; }
       const rows = (data as any[]).filter(
-        (b) => b.approved !== false && typeof b.special === 'string' && b.special.trim() !== '',
+        (b) => isPublished(b) && !!visibleSpecial(b) && typeof b.special === 'string' && b.special.trim() !== '',
       ) as Deal[];
-      const { data: photos } = await supabase
-        .from('business_photos').select('business_id,url,is_primary');
+      let { data: photos }: { data: any } = await supabase.from('business_photos').select('business_id,url,is_primary,photo_source,photo_credit,photo_license');
+      if (!photos) ({ data: photos } = await supabase.from('business_photos').select('business_id,url,is_primary'));
       if (cancelled) return;
       const photoBy: Record<string, string> = {};
       (photos || [])
-        .filter((p: any) => /^https:\/\//.test(p.url || ''))
+        .map((p: any) => ({...p,url:licensedPhoto(p)})).filter((p: any) => p.url)
         .sort((a: any, b: any) => Number(b.is_primary) - Number(a.is_primary))
         .forEach((p: any) => { if (!photoBy[p.business_id]) photoBy[p.business_id] = p.url; });
-      setDeals(rows.map((b) => ({ ...b, special: b.special.trim(), photoUrl: (/^https:\/\//.test(b.special_photo_url || '') ? b.special_photo_url : photoBy[b.id]) || FALLBACK })));
+      setDeals(rows.map((b) => ({ ...b, special: b.special.trim(), photoUrl: photoBy[b.id] || FALLBACK })));
     })();
     return () => { cancelled = true; };
   }, [town.slug]);
@@ -244,7 +245,7 @@ export default function Deals({ townSlug }: { townSlug?: string } = {}) {
                       <h2 style={{ fontFamily: serif, fontSize: 22, color: NAVY, margin: '4px 0 6px', lineHeight: 1.2 }}>{d.name}</h2>
                       <p style={{ color: COPPER, fontWeight: 800, fontSize: 16, lineHeight: 1.45, margin: 0 }}>{d.special}</p>
                       <p style={{ color: '#3D4A5C', fontSize: 13.5, lineHeight: 1.5, margin: '6px 0 0' }}>
-                        {d.coupon_enabled !== false ? 'Coupon code on the shop page · ' : ''}posted by the shop — confirm at the counter{d.hours ? ` · ${d.hours}` : ''}
+                        {d.coupon_enabled === true ? 'Coupon code on the shop page · ' : ''}posted by the shop — confirm at the counter{d.hours ? ` · ${d.hours}` : ''}
                       </p>
                     </div>
                   </Link>

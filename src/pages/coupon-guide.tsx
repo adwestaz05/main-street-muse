@@ -39,7 +39,7 @@ export default function CouponGuide() {
 
         <section style={step}>
           <h2 style={h2}>4. You see the proof</h2>
-          <p style={p}>Your dashboard counts coupons given out and redeemed, by day. That is foot traffic you can count — not a promise, a number.</p>
+          <p style={p}>Your redemption counts stay private to your shop and arrive in your monthly report (owner dashboard coming soon). That is foot traffic you can count — not a promise, a number.</p>
         </section>
 
         <section style={step}>

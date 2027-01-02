@@ -10,6 +10,7 @@ import { getTheme } from '../../lib/themes';
 import { AMENITIES, AmenityIcon } from '../../lib/amenities';
 import { normalizeSectionOrder, safePhoto, SectionKey } from '../../lib/sections';
 import { trackPageView } from '../../lib/track';
+import { isPaid, isPublished, visibleSpecial, couponOffered, accessSourced, sourcedAccessible, licensedPhoto, CATEGORY_PLACEHOLDER } from '../../lib/trust';
 
 const SAMPLE_MENU = [
   { section: 'Favorites', name: 'House Special', description: 'Your signature item, described in your words.', price: '$12', photo_url: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400' },
@@ -43,11 +44,12 @@ export default function BusinessPage() {
       if (error) {
         ({ data, error } = await supabase.from('businesses').select(BUSINESS_COLUMNS).eq('slug', slug).single());
       }
-      if (error || !data || data.approved === false) { setBiz(null); setLoading(false); return; }
+      if (error || !data || !isPublished(data)) { setBiz(null); setLoading(false); return; }
       trackPageView('business', data.slug, data.town || 'galena');
-      const { data: rows } = await supabase.from('business_photos').select('url,is_primary').eq('business_id', data.id);
-      const urls = (rows || []).filter((r: any) => /^https:\/\//.test(r.url || ''))
-        .sort((a: any, b: any) => Number(b.is_primary) - Number(a.is_primary)).map((r: any) => r.url);
+      let { data: rows }: { data: any } = await supabase.from('business_photos').select('url,is_primary,photo_source,photo_credit,photo_license').eq('business_id', data.id);
+      if (!rows) ({ data: rows } = await supabase.from('business_photos').select('url,is_primary').eq('business_id', data.id));
+      const urls = (rows || []).map((r: any) => ({...r, licensed: licensedPhoto(r)})).filter((r: any) => r.licensed)
+        .sort((a: any, b: any) => Number(b.is_primary) - Number(a.is_primary)).map((r: any) => r.licensed);
       setPhotos(urls.slice(0, 6));
       const { data: revs } = await supabase.from('business_reviews').select('name,stars,text,created_at')
         .eq('business_id', data.id).eq('approved', true).order('created_at', { ascending: false }).limit(20);
@@ -64,12 +66,12 @@ export default function BusinessPage() {
   if (loading) return <div style={{ padding: 24 }}>Loading…</div>;
   if (!biz) return (<div style={{ padding: 24 }}><p>Business not found.</p><Link href="/">← Back to map</Link></div>);
 
-  const premium = biz.tier === 'premium' || preview === 'premium';
-  const hero = photos[0];
+  const premium = isPaid(biz.tier) || preview === 'premium';
+  const hero = photos[0] || CATEGORY_PLACEHOLDER;
   const menu = Array.isArray(biz.menu_items) && biz.menu_items.length ? biz.menu_items : (preview === 'premium' ? SAMPLE_MENU : []);
   const sections: string[] = Array.from(new Set<string>(menu.map((m: any) => m.section || 'Menu')));
   const website = biz.website && /^https:\/\//.test(biz.website) ? biz.website : null;
-  const accessLabel = biz.accessible === true ? '♿ Accessible entrance' : biz.accessible === false ? 'Limited access' : 'Accessibility not reported';
+  const accessLabel = sourcedAccessible(biz) ? `♿ Accessible entrance — reported by ${biz.access_source}${biz.access_checked_at ? `, checked ${biz.access_checked_at}` : ''}. Please call ahead to confirm.` : 'Accessibility not reported — please call ahead.';
   const theme = getTheme((router.query.theme as string) || biz.template, biz.accent_color, biz.font_style);
   const btn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: theme.primary, color: 'white', textDecoration: 'none', padding: '11px 18px', borderRadius: Math.min(theme.radius, 12), fontSize: 14, fontWeight: 700, border: 'none', cursor: 'pointer', minHeight: 44, boxSizing: 'border-box' };
   const card: React.CSSProperties = { background: theme.card, border: '1px solid #D5DEE8', borderRadius: Math.min(theme.radius, 12), padding: 18, marginBottom: 14, color: theme.ink };
@@ -107,14 +109,14 @@ export default function BusinessPage() {
   }
 
   const sectionBlocks: Record<SectionKey, React.ReactNode> = {
-    special: biz.special ? (
+    special: visibleSpecial(biz) ? (
       <div key="special" style={{ ...card, borderTop: `4px solid ${theme.accent}`, color: theme.ink, overflow: 'hidden' }}>
         {safePhoto(biz.special_photo_url) && (
           <img src={safePhoto(biz.special_photo_url)!} alt={`Today's special at ${biz.name}`} loading="lazy"
             style={{ width: 'calc(100% + 36px)', height: 200, objectFit: 'cover', display: 'block', margin: '-18px -18px 14px' }} />
         )}
-        <strong>Today’s special:</strong> {biz.special}
-        {!coupon && biz.coupon_enabled !== false && (
+        <strong>Today’s special:</strong> {visibleSpecial(biz)}
+        {!coupon && couponOffered(biz) && (
           <div style={{ marginTop: 10 }}>
             <button type="button" onClick={getCoupon} style={{ ...btn, background: theme.accent, color: theme.dark && !biz.accent_color ? '#241A33' : 'white' }}>
               Get my coupon code
@@ -140,7 +142,7 @@ export default function BusinessPage() {
         <h2 style={{ marginTop: 0, fontSize: 20 }}>{premium ? 'Our story' : 'About'}</h2>
         <p style={{ color: '#444', lineHeight: 1.55 }}>{biz.story || biz.description || 'No description yet.'}</p>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {AMENITIES.filter((a) => biz[a.key] === true).map((a) => (
+          {AMENITIES.filter((a) => accessSourced(biz) && biz[a.key] === true).map((a) => (
             <span key={a.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: theme.bg, color: theme.primary, border: `1px solid ${theme.accent}`, borderRadius: 10, padding: '6px 12px', fontSize: 13, fontWeight: 600 }}>
               <AmenityIcon amenityKey={a.key} /> {a.label}
             </span>
@@ -155,7 +157,7 @@ export default function BusinessPage() {
         {biz.address && <p><strong>Find us:</strong> {biz.address}</p>}
         {biz.phone && <p><strong>Phone:</strong> <a href={`tel:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={{ color: theme.primary }}>{biz.phone}</a></p>}
         <p><strong>Accessibility:</strong> {accessLabel}</p>
-        {biz.accessibility_notes && <p style={{ color: '#555', fontSize: 14 }}>{biz.accessibility_notes}</p>}
+        {accessSourced(biz) && biz.accessibility_notes && <p style={{ color: '#555', fontSize: 14 }}>{biz.accessibility_notes}</p>}
       </div>
     ),
     menu: premium && menu.length > 0 ? (
@@ -199,7 +201,7 @@ export default function BusinessPage() {
         </div>
       </div>
     ) : null,
-    reviews: (
+    reviews: premium ? (
       <div key="reviews" style={card}>
         <h2 style={{ marginTop: 0, fontSize: 20 }}>Reviews{avgStars ? ` ★ ${avgStars.toFixed(1)}` : ''}</h2>
         {reviews.length === 0 && <p style={{ color: '#666' }}>No reviews yet — be the first.</p>}
@@ -226,7 +228,7 @@ export default function BusinessPage() {
           <button type="submit" style={btn}>Post review</button>
         </form>
       </div>
-    ),
+    ) : null,
   };
   const sectionOrder = normalizeSectionOrder(biz.section_order);
 
@@ -344,12 +346,12 @@ export default function BusinessPage() {
           </div>
         )}
         {hero && <img src={hero} alt={biz.name} style={{ width: '100%', height: premium ? 320 : 240, objectFit: 'cover', borderRadius: theme.heroStyle === 'band' ? 0 : 16, margin: '12px 0', border: theme.heroStyle === 'frame' ? `6px solid ${theme.card}` : 'none', boxShadow: theme.heroStyle === 'frame' ? '0 8px 24px rgba(16,26,46,0.18)' : 'none', boxSizing: 'border-box' }} />}
-        <h1 style={{ fontFamily: theme.headlineFont, color: theme.primary, fontSize: 34, margin: '4px 0' }}>{biz.name} {biz.accessible === true && <span title="Accessible" style={{ fontSize: 22 }}>♿</span>}</h1>
-        <p style={{ color: '#666', margin: '0 0 12px' }}>{avgStars ? `★ ${avgStars.toFixed(1)} · ${reviews.length} review${reviews.length === 1 ? '' : 's'} · ` : ''}{isService(biz) ? `${tradeIcon(biz.category)} ${biz.category}` : biz.category || 'Local business'}{biz.service_area ? ` · Serves ${biz.service_area}` : ' · Galena, IL'}{premium ? ' · ★ Premium page' : ''}</p>
+        <h1 style={{ fontFamily: theme.headlineFont, color: theme.primary, fontSize: 34, margin: '4px 0' }}>{biz.name} {sourcedAccessible(biz) && <span title="Accessible" style={{ fontSize: 22 }}>♿</span>}</h1>
+        <p style={{ color: '#666', margin: '0 0 12px' }}>{premium && avgStars ? `★ ${avgStars.toFixed(1)} · ${reviews.length} review${reviews.length === 1 ? '' : 's'} · ` : ''}{isService(biz) ? `${tradeIcon(biz.category)} ${biz.category}` : biz.category || 'Local business'}{biz.service_area ? ` · Serves ${biz.service_area}` : ' · Galena, IL'}{premium ? ' · ★ Premium page' : ''}</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
           {biz.phone && <a href={`tel:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={btn}>Call</a>}
           {biz.lat && biz.lng && <a href={`/?town=${biz.town || 'galena'}`} style={btn}>Directions on our map</a>}
-          {isService(biz) && biz.phone && <a href={`sms:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={btn}>Text</a>}
+          {biz.phone && <a href={`sms:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={btn}>Text</a>}
           {website && <a href={website} target="_blank" rel="noopener noreferrer" style={btn}>Website</a>}
           <button type="button" onClick={share} style={{ ...btn, background: 'white', color: '#1B2A4A', border: '1px solid #1B2A4A' }}>{shared ? 'Link copied ✓' : 'Share'}</button>
         </div>

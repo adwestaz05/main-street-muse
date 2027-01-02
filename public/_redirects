@@ -2,3 +2,7 @@
 /edit/*      /edit/%5Bslug%5D/index.html      200
 /welcome  /  301
 /welcome/  /  301
+/business/galena-candle-co /business/galena-candle-and-bath-co/ 301
+/business/galena-candle-co/ /business/galena-candle-and-bath-co/ 301
+/chamber /chambers/ 302
+/chamber/ /chambers/ 302

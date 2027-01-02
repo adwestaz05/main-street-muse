@@ -308,12 +308,6 @@ export function townFromUrl(): Town {
   return DEFAULT_TOWN;
 }
 
-// Featured on the landing page — rotate monthly (any town / any shop).
 export const FEATURED_TOWN_SLUG = 'galena';
-export const FEATURED_SHOP = {
-  slug: 'galena-candle-co', name: 'Galena Candle Co.', townSlug: 'galena',
-  townLabel: 'Galena, IL', category: 'Shopping',
-  blurb: 'Hand-poured candles in the heart of the historic district — the kind of shop you smell before you see.',
-  special: 'Shop of the Month',
-  photo: 'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=900',
-};
+// Shop of the Month hidden until a real shop consents (Section A).
+export const FEATURED_SHOP = null;

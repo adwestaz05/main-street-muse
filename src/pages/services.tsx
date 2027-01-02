@@ -7,6 +7,7 @@ import { TRADES, isService } from '../lib/services';
 import { townFromUrl } from '../lib/towns';
 import { LogoLockup } from '../components/Logo';
 import { TownSelect } from '../components/TownSelect';
+import { isPublished, isPaid, sourcedAccessible } from '../lib/trust';
 
 export default function Services() {
   const [town] = useState(() => townFromUrl());
@@ -17,8 +18,8 @@ export default function Services() {
   useEffect(() => {
     supabase.from('businesses').select(BUSINESS_COLUMNS).then(({ data }) => {
       const rows = ((data as any[]) || [])
-        .filter((b) => b.approved !== false && (b.town || 'galena') === town.slug && isService(b))
-        .sort((a, b) => Number(b.tier === 'premium') - Number(a.tier === 'premium') || a.name.localeCompare(b.name));
+        .filter((b) => isPublished(b) && (b.town || 'galena') === town.slug && isService(b))
+        .sort((a, b) => Number(isPaid(b.tier)) - Number(isPaid(a.tier)) || a.name.localeCompare(b.name));
       setProviders(rows);
       setLoading(false);
     });
@@ -75,10 +76,10 @@ export default function Services() {
         )}
 
         {shown.map((p) => (
-          <div key={p.id} style={{ background: 'white', border: p.tier === 'premium' ? '2px solid #C9973F' : '1px solid #D5DEE8', borderRadius: 18, padding: 18, marginBottom: 14 }}>
+          <div key={p.id} style={{ background: 'white', border: isPaid(p.tier) ? '2px solid #C9973F' : '1px solid #D5DEE8', borderRadius: 18, padding: 18, marginBottom: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
               <strong style={{ fontSize: 19 }}>{p.name}</strong>
-              {p.tier === 'premium' && <span style={{ color: '#7A5A14', fontWeight: 800, fontSize: 13 }}>★ PREMIUM</span>}
+              {isPaid(p.tier) && <span style={{ color: '#7A5A14', fontWeight: 800, fontSize: 13 }}>★ PREMIUM</span>}
             </div>
             <div style={{ color: '#666', fontSize: 14, marginTop: 2 }}>
               {p.category}{p.service_area ? ` · Serves ${p.service_area}` : ` · ${town.name} area`}
@@ -101,7 +102,7 @@ export default function Services() {
               )}
               <Link href={`/business/${p.slug}`}
                 style={{ background: '#E4EBF2', color: '#9A4E20', textDecoration: 'none', padding: '10px 18px', borderRadius: 12, fontWeight: 700 }}>
-                {p.tier === 'premium' ? '★ View page' : 'Details'}
+                {isPaid(p.tier) ? '★ View page' : 'Details'}
               </Link>
             </div>
           </div>

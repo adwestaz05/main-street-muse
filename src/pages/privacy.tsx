@@ -16,7 +16,7 @@ export default function Privacy() {
       <H2>Service providers</H2>
       <p>We use a small number of providers to run the guide: map tiles (Mapbox), hosting (Cloudflare), and our database (Supabase). They process data only to provide those services.</p>
       <H2>Photos and listings</H2>
-      <p>Seeded listings may include publicly available business information and photos as placeholders until the owner claims the page. Owners can replace photos, correct information, or request removal at any time — contact us and we'll act promptly.</p>
+      <p>Listings compiled from public sources are labeled as unclaimed until the owner claims the page. We only display a photo of a named business when its source and license are on record; otherwise we show a branded placeholder. Owners can replace photos, correct information, or request removal at any time — contact us and we'll act promptly.</p>
       <H2>Your choices</H2>
       <p>Ask us to correct or delete your business information, or to remove a listing, via the contact page. We'll confirm when it's done.</p>
     </TrustPage>

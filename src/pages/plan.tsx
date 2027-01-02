@@ -2,6 +2,7 @@ import Seo from '../components/Seo';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
+import { isPublished, couponOffered, sourcedAccessible, licensedPhoto, CATEGORY_PLACEHOLDER, isPaid } from '../lib/trust';
 import { townFromUrl } from '../lib/towns';
 import { isService } from '../lib/services';
 import { TownSelect } from '../components/TownSelect';
@@ -33,7 +34,7 @@ const INTERESTS: { key: string; label: string; cats: string[] }[] = [
 ];
 const DUR: Record<string, number> = { Cafe: 35, Shopping: 40, Winery: 60, Restaurant: 70, Bar: 60, 'Spa / Wellness': 75, 'Tours & Experiences': 90, 'Arts & Entertainment': 60, 'Bakery / Dessert': 25 };
 const EST: Record<string, number> = { Cafe: 12, Shopping: 35, Winery: 25, Restaurant: 32, Bar: 20, 'Spa / Wellness': 65, 'Tours & Experiences': 30, 'Arts & Entertainment': 20, 'Bakery / Dessert': 10 };
-const FALLBACK = 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400';
+const FALLBACK = CATEGORY_PLACEHOLDER;
 
 function parseHours(h: string | null): { open: number; close: number } | null {
   if (!h) return null;
@@ -94,13 +95,13 @@ export default function Plan() {
     (async () => {
       const { data } = await supabase.from('businesses').select(BUSINESS_COLUMNS);
       const list = ((data as Biz[]) || []).filter((b: any) =>
-        b.approved !== false && (b.town || 'galena') === town.slug && !isService(b));
+        isPublished(b) && (b.town || 'galena') === town.slug && !isService(b));
       const [{ data: photos }, { data: revs }] = await Promise.all([
-        supabase.from('business_photos').select('business_id,url,is_primary'),
+        supabase.from('business_photos').select('business_id,url,is_primary,photo_source,photo_credit,photo_license'),
         supabase.from('business_reviews').select('business_id,stars').eq('approved', true),
       ]);
       const photoBy: Record<string, string> = {};
-      (photos || []).filter((p: any) => /^https:\/\//.test(p.url || ''))
+      (photos || []).map((p:any)=>({...p,url:licensedPhoto(p)})).filter((p: any) => p.url)
         .sort((a: any, b: any) => Number(b.is_primary) - Number(a.is_primary))
         .forEach((p: any) => { if (!photoBy[p.business_id]) photoBy[p.business_id] = p.url; });
       const rateBy: Record<string, { sum: number; n: number }> = {};
@@ -166,13 +167,13 @@ export default function Plan() {
     if (b.tier === 'premium_plus') s += 4.5;                  // Plus featured placement
     else if (b.tier === 'premium') s += 2.5;                  // tier
     if (b.rating) s += (b.rating - 3.5) * 2 + Math.min(1, (b.reviews || 0) / 20); // rating
-    if (b.special && b.coupon_enabled !== false) s += 3;      // coupon / special
-    if (b.accessible === true) s += 0.5;
+    if (couponOffered(b)) s += 3;      // coupon / special
+    if (sourcedAccessible(b)) s += 0.5;
     return s;
   };
 
   const suggestions = useMemo(() =>
-    [...bizs].filter((b) => !accessibleOnly || b.accessible === true)
+    [...bizs].filter((b) => !accessibleOnly || sourcedAccessible(b))
       .sort((a, b) => scoreBase(b) - scoreBase(a)).slice(0, 8),
   [bizs, accessibleOnly]);
 
@@ -183,7 +184,7 @@ export default function Plan() {
     const endBy = clock + hoursAvail * 60;
     const wantedCats = new Set(INTERESTS.filter((i) => interests.includes(i.key)).flatMap((i) => i.cats));
     const pool = bizs.filter((b) =>
-      (!accessibleOnly || b.accessible === true) &&
+      (!accessibleOnly || sourcedAccessible(b)) &&
       (wantedCats.size === 0 || wantedCats.has(b.category || '') || pinned.includes(b.slug)));
     const score = (b: Biz, atMin: number, spent: number) => {
       let s = scoreBase(b);
@@ -228,7 +229,7 @@ export default function Plan() {
 
   const totalWalk = stops.reduce((a, s) => a + s.walkMin, 0);
   const estSpend = stops.reduce((a, s) => a + (EST[s.biz.category || ''] ?? 25), 0);
-  const coupons = stops.filter((s) => s.biz.special && s.biz.coupon_enabled !== false).length;
+  const coupons = stops.filter((s) => couponOffered(s.biz)).length;
 
   async function sharePlan() {
     const text = `My ${town.name} Main Street plan:\n` + stops.map((s) =>
@@ -358,16 +359,16 @@ export default function Plan() {
                 <div key={b.slug} style={{ minWidth: 190, maxWidth: 190, display: 'flex', flexDirection: 'column', background: 'white', border: pinned.includes(b.slug) ? `2px solid ${BRASS}` : '1px solid #D5DEE8', borderRadius: 16, overflow: 'hidden' }}>
                   <div style={{ position: 'relative' }}>
                     <img src={b.photoUrl} alt={b.name} style={{ width: '100%', height: 104, objectFit: 'cover', display: 'block' }} />
-                    {(b.tier === 'premium' || b.tier === 'premium_plus') && (
+                    {isPaid(b.tier) && (
                       <span style={{ position: 'absolute', top: 8, left: 8, background: BRASS, color: '#2E3440', fontWeight: 900, fontSize: 11, padding: '3px 9px', borderRadius: 10 }}>★ PREMIUM</span>
                     )}
                   </div>
                   <div style={{ padding: 12, display: 'flex', flexDirection: 'column', flex: 1 }}>
                     <div style={{ fontWeight: 800, fontSize: 15, color: NAVY }}>{b.name}</div>
                     <div style={{ fontSize: 13, color: '#5B6B7F' }}>
-                      {b.category}{b.rating ? ` · ★ ${b.rating.toFixed(1)} (${b.reviews})` : ''}{b.accessible === true ? ' · ♿' : ''}
+                      {b.category}{b.rating ? ` · ★ ${b.rating.toFixed(1)} (${b.reviews})` : ''}{sourcedAccessible(b) ? ' · ♿' : ''}
                     </div>
-                    {b.special && b.coupon_enabled !== false && (
+                    {couponOffered(b) && (
                       <div style={{ fontSize: 13, color: COPPER, fontWeight: 700, marginTop: 4 }}>{b.special}</div>
                     )}
                     <div style={{ height: 9 }} />
@@ -411,7 +412,7 @@ export default function Plan() {
                   <div style={{ padding: '12px 14px', flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                       <strong style={{ fontSize: 17, color: NAVY }}>
-                        {s.biz.name}{(s.biz.tier === 'premium' || s.biz.tier === 'premium_plus') ? ' ★' : ''}{s.biz.accessible === true ? ' ♿' : ''}
+                        {s.biz.name}{isPaid(s.biz.tier) ? ' ★' : ''}{sourcedAccessible(s.biz) ? ' ♿' : ''}
                       </strong>
                       <span style={{ color: COPPER, fontWeight: 800, whiteSpace: 'nowrap' }}>{fmt(s.start)}–{fmt(s.end)}</span>
                     </div>
@@ -419,11 +420,11 @@ export default function Plan() {
                       {s.biz.category}{s.biz.rating ? ` · ★ ${s.biz.rating.toFixed(1)}` : ''} · est. ${EST[s.biz.category || ''] ?? 25}
                       {s.biz.hours ? ` · ${s.biz.hours}` : ''}
                     </div>
-                    {s.biz.special && s.biz.coupon_enabled !== false && (
+                    {couponOffered(s.biz) && (
                       <div style={{ color: COPPER, fontSize: 14, fontWeight: 700, marginTop: 3 }}>{s.biz.special}</div>
                     )}
                     <Link href={`/business/${s.biz.slug}`} style={{ color: NAVY, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
-                      View page{s.biz.special && s.biz.coupon_enabled !== false ? ' + get coupon' : ''} →
+                      View page{couponOffered(s.biz) ? ' + get coupon' : ''} →
                     </Link>
                   </div>
                 </div>

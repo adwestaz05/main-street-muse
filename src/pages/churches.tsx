@@ -6,6 +6,7 @@ import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
 import { townFromUrl } from '../lib/towns';
 import { LogoLockup } from '../components/Logo';
 import { TownSelect } from '../components/TownSelect';
+import { isPublished, isPaid, sourcedAccessible } from '../lib/trust';
 
 export default function Churches() {
   const [town] = useState(() => townFromUrl());
@@ -14,7 +15,7 @@ export default function Churches() {
   useEffect(() => {
     supabase.from('businesses').select(BUSINESS_COLUMNS).then(({ data }) => {
       setChurches(((data as any[]) || [])
-        .filter((b) => b.approved !== false && (b.town || 'galena') === town.slug && b.category === 'Church')
+        .filter((b) => isPublished(b) && (b.town || 'galena') === town.slug && b.category === 'Church')
         .sort((a, b) => a.name.localeCompare(b.name)));
       setLoading(false);
     });
@@ -52,7 +53,7 @@ export default function Churches() {
             <strong style={{ fontSize: 19 }}>{c.name}</strong>
             <div style={{ color: '#666', fontSize: 14, marginTop: 2 }}>
               {c.hours ? `${c.hours}` : 'Worship times on request'}
-              {c.accessible === true ? ' · ♿' : ''}
+              {sourcedAccessible(c) ? ' · ♿' : ''}
             </div>
             {c.description && <p style={{ color: '#444', lineHeight: 1.55, margin: '8px 0' }}>{c.description}</p>}
             {c.special && <div style={{ color: '#9A4E20', fontWeight: 600, margin: '6px 0' }}>{c.special}</div>}

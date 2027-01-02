@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { supabase } from '../../lib/supabase';
 import { TOWNS, getTown } from '../../lib/towns';
+import { isPublished, visibleSpecial } from '../../lib/trust';
 import Seo from '../../components/Seo';
 import { isService } from '../../lib/services';
 import { LogoLockup } from '../../components/Logo';
@@ -42,13 +43,13 @@ export default function TownPage({ slug: staticSlug }: { slug?: string }) {
     if (!slug) return;
     if (town.slug === slug) trackPageView('town', town.slug, town.slug);
     setFactIdx(new Date().getDate() % town.didYouKnow.length);
-    supabase.from('businesses').select('category,listing_type,town,approved,special').then(({ data }) => {
-      const rows = ((data as any[]) || []).filter((b) => b.approved !== false && (b.town || 'galena') === town.slug);
+    supabase.from('businesses').select('slug,category,listing_type,town,approved,special').then(({ data }) => {
+      const rows = ((data as any[]) || []).filter((b) => isPublished(b) && (b.town || 'galena') === town.slug);
       setCounts({
         shops: rows.filter((b) => !isService(b) && b.category !== 'Church').length,
         services: rows.filter((b) => isService(b)).length,
         churches: rows.filter((b) => b.category === 'Church').length,
-        deals: rows.filter((b) => typeof b.special === 'string' && b.special.trim() !== '').length,
+        deals: rows.filter((b) => !!visibleSpecial(b)).length,
       });
     });
     supabase.from('town_events').select('*').eq('town', town.slug).eq('approved', true)
@@ -123,6 +124,7 @@ const eventPhoto = (ev: any) =>
             </p>
           </section>
         )}
+        <section aria-label="About these listings" style={{ background: '#FFF7E8', border: '1px solid #C9973F', borderRadius: 8, padding: '14px 16px', marginBottom: 18 }}><p style={{ margin: 0, color: '#4A5568', lineHeight: 1.6 }}><strong>About these listings:</strong> most listings here were compiled from public sources and have not been claimed by the business yet. Hours and details can change — please confirm with the business before you go. Own a shop here? <Link href="/claim" style={{ color: GREEN, fontWeight: 800 }}>Claim your listing free</Link>.</p></section>
         {/* Facts */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: 12 }}>
           {town.facts.map((f) => (

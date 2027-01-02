@@ -11,4 +11,4 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 // callers that need them retry with the base list on error.
 export const BUSINESS_COLUMNS =
   'id,slug,name,town,category,listing_type,description,story,hours,phone,email,website,lat,lng,accessible,accessibility_notes,family_friendly,vegetarian,vegan,gluten_free,alcohol,happy_hour,music,dancing,outdoor_seating,pet_friendly,wifi,parking,gift_cards,reservations,locally_owned,special,menu_items,template,accent_color,font_style,tier,approved,service_area,coupon_enabled,coupon_expires_days,coupon_max_redemptions,created_at';
-export const BUSINESS_COLUMNS_EXT = BUSINESS_COLUMNS + ',section_order,special_photo_url';
+export const BUSINESS_COLUMNS_EXT = BUSINESS_COLUMNS + ',section_order,special_photo_url,access_source,access_checked_at,address';

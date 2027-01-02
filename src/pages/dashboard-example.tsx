@@ -49,7 +49,7 @@ export default function DashboardExample() {
         <div style={{ maxWidth: 980, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
           <LogoMark size={52} />
           <div>
-            <p style={{ margin: 0, letterSpacing: 2.5, fontSize: 11, fontWeight: 800, color: '#FFD9A8' }}>OWNER DASHBOARD · SAMPLE DATA</p>
+            <p style={{ margin: 0, letterSpacing: 2.5, fontSize: 11, fontWeight: 800, color: '#FFD9A8' }}>OWNER DASHBOARD · SAMPLE DATA · COMING SOON</p>
             <h1 style={{ fontFamily: serif, fontSize: 30, margin: '2px 0 0' }}>The Copper Kettle Café</h1>
             <p style={{ margin: '2px 0 0', color: '#D7E1EE', fontSize: 14 }}>★ Premium Page · Galena, IL · Your foot traffic, counted.</p>
           </div>
@@ -120,8 +120,7 @@ export default function DashboardExample() {
             </table>
           </div>
           <p style={{ color: SLATE, fontSize: 14, lineHeight: 1.6, margin: '14px 0 0' }}>
-            Owners sign in with a private link/code — no password to forget. Stats update as visitors view, plan, and redeem.
-            Export anytime for your books or your chamber report.
+            Sample only: the live owner dashboard, private sign-in, stats and CSV export are coming soon. Until then, Premium owners get counts in a monthly report we prepare.
           </p>
         </section>
         {showSheet && (
@@ -148,7 +147,7 @@ export default function DashboardExample() {
           </div>
         )}
         <p style={{ textAlign: 'center', marginTop: 22 }}>
-          <Link href="/pricing" style={{ color: COPPER, fontWeight: 800 }}>Get this dashboard with Premium →</Link>
+          <Link href="/pricing" style={{ color: COPPER, fontWeight: 800 }}>Owner dashboard is coming soon — see Premium →</Link>
         </p>
       </main>
     </div>

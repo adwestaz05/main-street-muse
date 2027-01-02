@@ -36,7 +36,7 @@ export default function EditBusiness() {
       setForm({ description: dataAny.description || '', story: dataAny.story || '', special: dataAny.special || '', special_photo_url: dataAny.special_photo_url || '',
         hours: dataAny.hours || '', phone: dataAny.phone || '', email: dataAny.email || '', website: dataAny.website || '',
         accessibility_notes: dataAny.accessibility_notes || '', accessible: dataAny.accessible === true,
-        coupon_enabled: dataAny.coupon_enabled !== false,
+        coupon_enabled: dataAny.coupon_enabled === true,
         coupon_expires_days: dataAny.coupon_expires_days ?? 7,
         coupon_max_redemptions: dataAny.coupon_max_redemptions ?? '',
         template: dataAny.template || 'arch', accent_color: dataAny.accent_color || '', font_style: dataAny.font_style || '',
@@ -101,7 +101,7 @@ export default function EditBusiness() {
             You control it:
           </p>
           <label style={{ ...label, fontWeight: 400 }}>
-            <input type="checkbox" checked={form.coupon_enabled !== false}
+            <input type="checkbox" checked={form.coupon_enabled === true}
               onChange={(e) => setForm({ ...form, coupon_enabled: e.target.checked })} /> Offer a coupon for my special
           </label>
           <label style={label}>Coupon expires after (days)
@@ -122,7 +122,7 @@ export default function EditBusiness() {
 
         <div style={{ border: '1px solid #D5DEE8', borderRadius: 12, padding: 14, marginBottom: 14 }}>
           <h2 style={{ fontSize: 18, marginTop: 0 }}>Your design</h2>
-          <p style={{ color: '#3D4A5C', fontSize: 14, lineHeight: 1.55 }}>Pick a look, an accent, and a headline style. No two same-category shops in your town share a design.</p>
+          <p style={{ color: '#3D4A5C', fontSize: 14, lineHeight: 1.55 }}>Pick a look, an accent, and a headline style. We will help you avoid matching a same-category neighbor.</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(110px,1fr))', gap: 8 }}>
             {THEMES.map((t) => (
               <button key={t.id} type="button" onClick={() => setForm({ ...form, template: t.id })} aria-pressed={form.template === t.id}

@@ -4,6 +4,7 @@ import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
 import { LogoMark } from '../components/Logo';
 import { TOWNS, townFromUrl } from '../lib/towns';
 import { LineIcon } from '../components/Icons';
+import { isPublished, visibleSpecial, sourcedAccessible, licensedPhoto, CATEGORY_PLACEHOLDER, isPaid } from '../lib/trust';
 
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
@@ -44,7 +45,7 @@ function safeHttpsUrl(value: string | null | undefined): string | null {
   try { const u = new URL(value); return u.protocol === 'https:' ? u.href : null; } catch { return null; }
 }
 function safePhotoUrl(value: string | undefined): string {
-  return safeHttpsUrl(value) || 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400';
+  return safeHttpsUrl(value) || CATEGORY_PLACEHOLDER;
 }
 function safeTel(value: string): string { return value.replace(/[^+0-9]/g, ''); }
 function safeEmail(value: string): string | null { return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(value) ? value : null; }
@@ -132,18 +133,18 @@ export default function Home() {
         setDomStatus('No businesses loaded');
         return;
       }
-      const visible = data.filter((b: any) => b.approved !== false && (b.town || 'galena') === town.slug);
+      const visible = data.filter((b: any) => isPublished(b) && (b.town || 'galena') === town.slug);
       const withPhotos = await Promise.all(
         visible.map(async (b: any) => {
           const { data: photos } = await supabase
             .from('business_photos')
-            .select('url')
+            .select('url,photo_source,photo_credit,photo_license')
             .eq('business_id', b.id)
             .eq('is_primary', true)
             .limit(1);
           return {
             ...b,
-            photoUrl: safePhotoUrl(photos?.[0]?.url),
+            photoUrl: licensedPhoto(photos?.[0]) || CATEGORY_PLACEHOLDER, special: visibleSpecial(b),
           };
         })
       );
@@ -256,7 +257,7 @@ export default function Home() {
       if (!biz.lat || !biz.lng) return;
 
       // Larger photo marker
-      const isPremium = biz.tier === 'premium';
+      const isPremium = isPaid(biz.tier);
       const el = document.createElement('div');
       const size = isPremium ? '60px' : '46px';
       el.style.width = size;
@@ -362,7 +363,7 @@ export default function Home() {
     });
   }, [ready, showHistory]);
 
-  const shown = businesses.filter((b) => !accessibleOnly || b.accessible === true);
+  const shown = businesses.filter((b) => !accessibleOnly || sourcedAccessible(b));
   const nearest = userLoc
     ? [...shown].map((b) => ({ biz: b, dist: distanceMeters(userLoc, b) })).sort((x, y) => x.dist - y.dist).slice(0, 5)
     : [];
@@ -377,7 +378,7 @@ export default function Home() {
 
   useEffect(() => {
     Object.values(markersRef.current).forEach(({ el, biz }) => {
-      el.style.display = showShops && (!accessibleOnly || biz.accessible === true) ? '' : 'none';
+      el.style.display = showShops && (!accessibleOnly || sourcedAccessible(biz)) ? '' : 'none';
     });
     if (businesses.length) {
       setDomStatus(accessibleOnly
@@ -575,7 +576,7 @@ export default function Home() {
           {nearest.map(({ biz, dist }) => (
             <button key={biz.id} type="button" onClick={() => focusBusiness(biz)}
               style={{ display: 'flex', justifyContent: 'space-between', gap: 12, width: '100%', background: 'none', border: 'none', borderTop: '1px solid #eee', padding: '7px 0', fontSize: 13, cursor: 'pointer', textAlign: 'left' }}>
-              <span>{biz.accessible === true ? '♿ ' : ''}{biz.name}</span>
+              <span>{sourcedAccessible(biz) ? '♿ ' : ''}{biz.name}</span>
               <span style={{ color: '#666', whiteSpace: 'nowrap' }}>{formatDistance(dist)}</span>
             </button>
           ))}

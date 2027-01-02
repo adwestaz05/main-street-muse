@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Seo from '../components/Seo';
 import Link from 'next/link';
-import { TOWNS, FEATURED_TOWN_SLUG, FEATURED_SHOP, getTown } from '../lib/towns';
+import { TOWNS, FEATURED_TOWN_SLUG, getTown } from '../lib/towns';
 import { Snowfall } from '../components/Seasonal';
 import { LineIcon, IconTile } from '../components/Icons';
 
@@ -177,22 +177,7 @@ export default function Welcome() {
                   <span style={{ fontWeight: 800, color: COPPER }}>Explore {ft.name} →</span>
                 </div>
               </div>
-            </Link>
-            <Link href={`/map?town=${FEATURED_SHOP.townSlug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-              <div style={{ borderRadius: 8, overflow: 'hidden', background: 'white', border: '1px solid #D5DEE8', height: '100%' }}>
-                <div style={{ position: 'relative' }}>
-                  <img src={FEATURED_SHOP.photo} alt={FEATURED_SHOP.name} style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} />
-                  <span style={{ position: 'absolute', top: 14, left: 14, background: COPPER, color: 'white', fontWeight: 900, fontSize: 12, letterSpacing: 1, padding: '5px 10px', borderRadius: 4 }}>SHOP OF THE MONTH</span>
-                </div>
-                <div style={{ padding: 22 }}>
-                  <div style={{ fontFamily: serif, fontSize: 28, color: NAVY }}>{FEATURED_SHOP.name}</div>
-                  <p style={{ color: '#5B6B7F', fontWeight: 700, margin: '4px 0' }}>{FEATURED_SHOP.category} · {FEATURED_SHOP.townLabel}</p>
-                  <p style={{ color: '#4A5568', lineHeight: 1.6 }}>{FEATURED_SHOP.blurb}</p>
-                  <p style={{ fontWeight: 800, color: COPPER, display: 'flex', alignItems: 'center', gap: 8 }}><LineIcon name="ticket" size={18} /> {FEATURED_SHOP.special}</p>
-                  <span style={{ fontWeight: 800, color: COPPER }}>Find it on the map →</span>
-                </div>
-              </div>
-            </Link>
+            </Link> 
           </div>
         </section>
 

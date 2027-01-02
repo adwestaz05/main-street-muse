@@ -11,7 +11,7 @@ export default function Admin() {
   const [busy, setBusy] = useState(false);
   const [stats, setStats] = useState<any[] | null>(null);
   useEffect(() => {
-    supabase.rpc('coupon_stats').then(({ data, error }) => setStats(error ? [] : data));
+    supabase.rpc('coupon_stats', { p_town: null }).then(({ data, error }) => setStats(error ? [] : data));
   }, []);
 
   async function approve(e: React.FormEvent) {
@@ -40,7 +40,7 @@ export default function Admin() {
       </p>
       <form onSubmit={approve}>
         <label style={label}>Admin token *<input type="password" required value={form.token} onChange={(e) => setForm({ ...form, token: e.target.value })} style={input} autoComplete="off" /></label>
-        <label style={label}>Business slug *<input required placeholder="e.g. galena-candle-co" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} style={input} /></label>
+        <label style={label}>Business slug *<input required placeholder="e.g. galena-candle-and-bath-co" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} style={input} /></label>
         <label style={label}>Owner email *<input required type="email" value={form.ownerEmail} onChange={(e) => setForm({ ...form, ownerEmail: e.target.value })} style={input} /></label>
         {result && <p style={{ background: '#E4EBF2', borderRadius: 10, padding: 12, lineHeight: 1.5 }}>{result}</p>}
         <button disabled={busy} type="submit" style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '13px 22px', borderRadius: 12, fontWeight: 700, cursor: 'pointer' }}>
@@ -49,7 +49,7 @@ export default function Admin() {
       </form>
       <h2 style={{ fontSize: 20, marginTop: 32 }}>Coupon redemptions</h2>
       {stats === null && <p style={{ color: '#555' }}>Loading…</p>}
-      {stats !== null && stats.length === 0 && <p style={{ color: '#555' }}>Coupon system not activated yet (run the coupons migration).</p>}
+      {stats !== null && stats.length === 0 && <p style={{ color: '#555' }}>Redemption counts are private (service-role only) — check Supabase or the owner report.</p>}
       {stats !== null && stats.length > 0 && (
         <div>
           <p style={{ color: '#555' }}>
