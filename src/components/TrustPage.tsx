@@ -17,7 +17,7 @@ export default function TrustPage({ title, intro, children }: { title: string; i
       </main>
       <footer style={{ background: NAVY, color: '#B9C7D8', padding: '28px 20px', textAlign: 'center', fontSize: 14 }}>
         <p style={{ margin: '0 0 8px' }}>
-          <Link href="/welcome" style={{ color: '#FFD9A8' }}>Home</Link> · <Link href="/about" style={{ color: '#FFD9A8' }}>About</Link> ·{' '}
+          <Link href="/" style={{ color: '#FFD9A8' }}>Home</Link> · <Link href="/about" style={{ color: '#FFD9A8' }}>About</Link> ·{' '}
           <Link href="/pricing" style={{ color: '#FFD9A8' }}>Pricing</Link> · <Link href="/contact" style={{ color: '#FFD9A8' }}>Contact</Link> ·{' '}
           <Link href="/privacy" style={{ color: '#FFD9A8' }}>Privacy</Link> · <Link href="/terms" style={{ color: '#FFD9A8' }}>Terms</Link>
         </p>

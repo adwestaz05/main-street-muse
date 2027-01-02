@@ -43,7 +43,7 @@ export default function Churches() {
               Churches list free — worship times, location, accessibility, and community events.
               Help newcomers and visitors find you.
             </p>
-            <Link href="/add" style={{ display: 'inline-block', background: '#1B2A4A', color: 'white', textDecoration: 'none', padding: '13px 22px', borderRadius: 12, fontWeight: 800 }}>
+            <Link href={`/add/?town=${town.slug}`} style={{ display: 'inline-block', background: '#1B2A4A', color: 'white', textDecoration: 'none', padding: '13px 22px', borderRadius: 12, fontWeight: 800 }}>
               List our church free
             </Link>
           </div>

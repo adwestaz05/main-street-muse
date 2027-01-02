@@ -126,7 +126,7 @@ export default function AddBusiness() {
 
   return (
     <FormChrome title={`Add a business in ${town.name}`} sub="Free listing — your photo pin on the town map.">
-      <Link href="/" style={{ color: '#1B2A4A', fontSize: 14 }}>← Back to map</Link>
+      <Link href={`/map/?town=${town.slug}`} style={{ color: '#1B2A4A', fontSize: 14 }}>← Back to map</Link>
       
       <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
         {([['storefront', 'Storefront on the map'], ['service', 'Service provider']] as const).map(([v, t]) => (

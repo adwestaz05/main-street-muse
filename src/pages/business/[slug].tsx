@@ -65,7 +65,7 @@ export default function BusinessPage() {
   }, [slug]);
 
   if (loading) return <div style={{ padding: 24 }}>Loading…</div>;
-  if (!biz) return (<div style={{ padding: 24 }}><p>Business not found.</p><Link href="/">← Back to map</Link></div>);
+  if (!biz) return (<div style={{ padding: 24 }}><p>Business not found.</p><Link href="/map/">← Back to map</Link></div>);
 
   const premium = isPaid(biz.tier) || preview === 'premium';
   const hero = photos[0] || CATEGORY_PLACEHOLDER;
@@ -335,12 +335,12 @@ export default function BusinessPage() {
         {hero && <meta name="twitter:image" content={hero} />}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml }} />
       </Head>
-      <Link href="/" aria-label="Close and back to map"
+      <Link href={`/map/?town=${biz.town || 'galena'}&biz=${biz.slug}`} aria-label="Close and back to map"
         style={{ position: 'fixed', top: 14, right: 14, zIndex: 50, width: 42, height: 42, borderRadius: '50%', background: 'rgba(16,26,46,0.85)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, textDecoration: 'none', boxShadow: '0 3px 10px rgba(0,0,0,0.35)' }}>
         ✕
       </Link>
       <div style={{ maxWidth: 720, margin: '0 auto', padding: 16 }}>
-        <Link href="/" style={{ color: '#1B2A4A', fontSize: 14 }}>← Back to map</Link>
+        <Link href={`/map/?town=${biz.town || 'galena'}&biz=${biz.slug}`} style={{ color: '#1B2A4A', fontSize: 14 }}>← Back to map</Link>
         {preview === 'premium' && biz.tier !== 'premium' && (
           <div style={{ background: '#1B2A4A', color: 'white', borderRadius: 10, padding: '10px 14px', margin: '12px 0', fontSize: 14 }}>
             Preview: this is how the <strong>Premium page</strong> looks — a full mini-website for shops without one.
@@ -351,7 +351,9 @@ export default function BusinessPage() {
         <p style={{ color: '#666', margin: '0 0 12px' }}>{premium && avgStars ? `★ ${avgStars.toFixed(1)} · ${reviews.length} review${reviews.length === 1 ? '' : 's'} · ` : ''}{isService(biz) ? `${tradeIcon(biz.category)} ${biz.category}` : biz.category || 'Local business'}{biz.service_area ? ` · Serves ${biz.service_area}` : ` · ${(TOWNS.find((t) => t.slug === (biz.town || 'galena')) || TOWNS[0]).name}, ${(TOWNS.find((t) => t.slug === (biz.town || 'galena')) || TOWNS[0]).state}`}{premium ? ' · ★ Premium page' : ''}</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
           {biz.phone && <a href={`tel:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={btn}>Call</a>}
-          {biz.lat && biz.lng && <a href={`/?town=${biz.town || 'galena'}`} style={btn}>Directions on our map</a>}
+          {biz.lat && biz.lng && <a href={`/map/?town=${biz.town || 'galena'}&biz=${biz.slug}`} style={btn}>See on our map</a>}
+          {biz.lat && biz.lng && <a href={`https://www.google.com/maps/dir/?api=1&destination=${biz.lat},${biz.lng}`} target="_blank" rel="noopener noreferrer" style={btn}>Google Maps directions</a>}
+          {biz.lat && biz.lng && <a href={`https://maps.apple.com/?daddr=${biz.lat},${biz.lng}`} target="_blank" rel="noopener noreferrer" style={btn}>Apple Maps directions</a>}
           {biz.phone && <a href={`sms:${String(biz.phone).replace(/[^+0-9]/g, '')}`} style={btn}>Text</a>}
           {website && <a href={website} target="_blank" rel="noopener noreferrer" style={btn}>Website</a>}
           <button type="button" onClick={share} style={{ ...btn, background: 'white', color: '#1B2A4A', border: '1px solid #1B2A4A' }}>{shared ? 'Link copied ✓' : 'Share'}</button>

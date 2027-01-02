@@ -4,9 +4,13 @@ import { useRouter } from 'next/router';
 import { LogoLockup, LogoSeal } from './Logo';
 import { EarnedTrustRow } from './EarnedTrust';
 const NAVY='#1B2A4A', GOLD='#C9973F';
-const links:[string,string][]=[['Map','/map'],['Towns','/welcome'],['Deals','/deals'],['Plan my day','/plan'],['Museville','/museville'],['For shops','/pricing'],['For chambers','/chambers'],['About','/about']];
+const links:[string,string][]=[['Map','/map'],['Towns','/#towns'],['Deals','/deals'],['Plan my day','/plan'],['Museville','/museville'],['For shops','/pricing'],['For chambers','/chambers'],['About','/about']];
+// Carry the visitor's active town (saved by town/map pages) in town-scoped nav links.
+function useSavedTown(){ const [t,setT]=useState(''); useEffect(()=>{ try{ setT(localStorage.getItem('msm-town')||''); }catch(e){} },[]); return t; }
+function townHref(href:string,town:string){ return town && ['/map','/deals','/plan'].includes(href) ? `${href}/?town=${town}` : href; }
 export function SiteHeader(){
   const [open,setOpen]=useState(false);
+  const savedTown=useSavedTown();
   useEffect(()=>{
     if(!open) return;
     const onKey=(e:KeyboardEvent)=>{ if(e.key==='Escape') setOpen(false); };
@@ -19,12 +23,13 @@ export function SiteHeader(){
       <span aria-hidden="true" className="site-menu-icon"><span/><span/><span/></span>
     </button>
     <nav id="site-main-nav" aria-label="Main" className={`site-nav${open?' site-nav-open':''}`}>
-      {links.map(([label,href])=><Link key={href} href={href} onClick={()=>setOpen(false)}>{label}</Link>)}
+      {links.map(([label,href])=><Link key={href} href={townHref(href,savedTown)} onClick={()=>setOpen(false)}>{label}</Link>)}
     </nav>
   </header>;
 }
 export function SiteFooter(){
   const router=useRouter();
+  const savedTown=useSavedTown();
   // Trust row sits under the pricing CTA there — footer copy would duplicate it.
   const showTrust=router.pathname!=='/pricing';
   return <footer className="site-footer">
@@ -33,7 +38,7 @@ export function SiteFooter(){
     <p style={{maxWidth:560,margin:'8px auto',lineHeight:1.6}}>Hidden gems on main streets around the world.</p>
     {showTrust && <EarnedTrustRow dark />}
     <nav aria-label="Footer" className="site-footer-nav">
-      {[...links,['Contact','/contact'],['Privacy','/privacy'],['Terms','/terms']].map(([l,h])=><Link key={h+l} href={h}>{l}</Link>)}
+      {[...links,['List your business free',savedTown?`/add/?town=${savedTown}`:'/add/'],['Contact','/contact'],['Privacy','/privacy'],['Terms','/terms']].map(([l,h])=><Link key={h+l} href={townHref(h,savedTown)}>{l}</Link>)}
       <a href="https://www.trustpilot.com/review/mainandmuse.com" target="_blank" rel="noopener noreferrer">Reviews on Trustpilot</a>
     </nav>
     <p style={{fontSize:13,margin:'10px 0 0'}}>© 2027 Main &amp; Muse · contact@mainandmuse.com</p>

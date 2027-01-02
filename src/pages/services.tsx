@@ -38,7 +38,7 @@ export default function Services() {
         description={`Plumbers, mechanics, electricians, and the other folks who keep ${town.name} running — including pros without a storefront. Tap to call or text.`}
         path="/services/" />
       <div style={{ maxWidth: 720, margin: '0 auto', padding: 16 }}>
-        <Link href={`/?town=${town.slug}`} style={{ color: '#1B2A4A', fontSize: 14 }}>← Back to map</Link>
+        <Link href={`/map/?town=${town.slug}`} style={{ color: '#1B2A4A', fontSize: 14 }}>← Back to map</Link>
         <div style={{ margin: '14px 0 4px' }}><LogoLockup size={40} subtitle={`${town.name}, ${town.state}`} /></div>
         <div style={{ margin: '8px 0' }}><TownSelect current={town.slug} path='/services' /></div>
         <h1 style={{ fontFamily: "Georgia, serif", fontSize: 32, color: '#1B2A4A', margin: '8px 0 4px' }}>
@@ -69,7 +69,7 @@ export default function Services() {
               Are you the local pro everyone calls? Get listed free — no storefront needed.
               A premium page adds your services, prices, photos, and reviews.
             </p>
-            <Link href="/add" style={{ display: 'inline-block', background: '#1B2A4A', color: 'white', textDecoration: 'none', padding: '13px 22px', borderRadius: 12, fontWeight: 800 }}>
+            <Link href={`/add/?town=${town.slug}`} style={{ display: 'inline-block', background: '#1B2A4A', color: 'white', textDecoration: 'none', padding: '13px 22px', borderRadius: 12, fontWeight: 800 }}>
               List my service free
             </Link>
           </div>
@@ -110,7 +110,7 @@ export default function Services() {
 
         {!loading && providers.length > 0 && (
           <p style={{ textAlign: 'center', color: '#555' }}>
-            Run a local service? <Link href="/add" style={{ color: '#9A4E20', fontWeight: 700 }}>Get listed free →</Link>
+            Run a local service? <Link href={`/add/?town=${town.slug}`} style={{ color: '#9A4E20', fontWeight: 700 }}>Get listed free →</Link>
           </p>
         )}
       </div>

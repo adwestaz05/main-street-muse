@@ -172,7 +172,7 @@ footer a{color:#e8c987}
       <a href="#tiers">Confidence tiers</a>
       <a href="#sources">Where information comes from</a>
       <a href="#add-correct">Add or correct a listing</a>
-      <a href="/welcome/">Main &amp; Muse towns</a>
+      <a href="/">Main &amp; Muse towns</a>
     </div>
   </nav>
 </header>
@@ -382,7 +382,7 @@ footer a{color:#e8c987}
 <footer>
   <div class="wrap">
     <span>Main &amp; Muse · Accessible hotels directory · Listings checked Dec 29, 2026</span>
-    <span><a href="/welcome/">Explore Main &amp; Muse towns</a></span>
+    <span><a href="/">Explore Main &amp; Muse towns</a></span>
   </div>
 </footer>
 
@@ -485,8 +485,7 @@ function render(){
 
       '<p class="tier '+t[0]+'"><span class="sym" aria-hidden="true">'+t[1]+"</span>"+t[2]+"</p>"+
       '<p class="feats"><strong>Stated features:</strong> '+esc(feats)+"</p>"+
-      '<p class="src">'+src+" · Checked "+fmtDate(h.checked)+" · Added "+fmtDate(h.added)+" · Updated "+fmtDate(h.updated)+
-+"</p>"+
+      '<p class="src">'+src+" · Checked "+fmtDate(h.checked)+" · Added "+fmtDate(h.added)+" · Updated "+fmtDate(h.updated)+"</p>"+
       "<details><summary>What to ask when you call</summary><p>"+esc(h.note)+"</p><p>Ask: “Can you hold the exact accessible room type with "+
       (h.tier===1?"the roll-in shower":"an accessible bathroom — and is it a roll-in shower or a tub?")+
       "” Confirm bed height, shower seat, and step-free route from parking to the room.</p></details></li>";

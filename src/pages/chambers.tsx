@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { LogoSeal } from '../components/Logo';
 import { AiAnswerSection } from '../components/AiAnswer';
 import { VeteranSection } from '../components/Veteran';
+import { useState } from 'react';
+import { supabase } from '../lib/supabase';
 
 const NAVY = '#1B2A4A', DEEP = '#101A2E', COPPER = '#9A4E20', BRASS = '#C9973F', BG = '#F2F5F8', SLATE = '#3D4A5C';
 const serif = "Georgia, 'Times New Roman', serif";
@@ -20,6 +22,21 @@ const BENEFITS = [
 ];
 
 export default function Chambers() {
+  const [wf, setWf] = useState({ org: '', town: '', name: '', email: '', phone: '', message: '' });
+  const [wmsg, setWmsg] = useState('');
+  const [wsaving, setWsaving] = useState(false);
+  async function submitWalkthrough(e: React.FormEvent) {
+    e.preventDefault(); setWsaving(true); setWmsg('');
+    const { error } = await supabase.from('business_claims').insert({
+      business_slug: 'chamber-walkthrough', name: wf.name, email: wf.email, phone: wf.phone,
+      message: `Walkthrough request — ${wf.org}, ${wf.town}. ${wf.message}`.trim(),
+    });
+    setWsaving(false);
+    if (error) setWmsg('That did not send — please email contact@mainandmuse.com and mention your town.');
+    else { setWmsg('Received \u2713 We will reply within two business days to set up your 15-minute walkthrough.'); setWf({ org: '', town: '', name: '', email: '', phone: '', message: '' }); }
+  }
+  const wInput: React.CSSProperties = { width: '100%', padding: '13px 15px', minHeight: 50, borderRadius: 8, border: '1.5px solid #B9C7D8', marginTop: 6, boxSizing: 'border-box', fontSize: 16, background: 'white', color: '#2E3440' };
+  const wLabel: React.CSSProperties = { display: 'block', marginBottom: 14, fontSize: 15, fontWeight: 700, color: NAVY, textAlign: 'left' };
   return (
     <div style={{ background: BG, minHeight: '100vh', fontFamily: 'system-ui,-apple-system,sans-serif', color: '#2E3440' }}>
       <Seo title="For chambers & tourism bureaus — Main & Muse" description="A free visitor guide for your town: interactive map, day planner, deals board, and QR coupons that give chambers countable foot traffic to report." path="/chambers/" />
@@ -31,8 +48,8 @@ export default function Chambers() {
           Main & Muse is a free visitor guide built for small towns — and a measurable foot-traffic engine for the shops on your main street. No cost to your chamber. Ever.
         </p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link href="/welcome" style={{ background: BRASS, color: '#2E3440', textDecoration: 'none', padding: '14px 26px', borderRadius: 12, fontWeight: 900 }}>See a live town guide</Link>
-          <Link href="/contact" style={{ background: 'transparent', color: 'white', border: '2px solid #8FA5C0', textDecoration: 'none', padding: '12px 24px', borderRadius: 12, fontWeight: 800 }}>Book a 15-minute walkthrough</Link>
+          <Link href="/town/galena/" style={{ background: BRASS, color: '#2E3440', textDecoration: 'none', padding: '14px 26px', borderRadius: 12, fontWeight: 900 }}>See a live town guide</Link>
+          <Link href="#walkthrough" style={{ background: 'transparent', color: 'white', border: '2px solid #8FA5C0', textDecoration: 'none', padding: '12px 24px', borderRadius: 12, fontWeight: 800 }}>Book a 15-minute walkthrough</Link>
         </div>
       </header>
 
@@ -59,6 +76,22 @@ export default function Chambers() {
 
         <VeteranSection />
 
+
+        <section id="walkthrough" style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 12, padding: '28px 24px', margin: '26px auto', maxWidth: 640 }}>
+          <h2 style={{ fontFamily: serif, color: NAVY, fontSize: 26, margin: '0 0 8px', textAlign: 'center' }}>Book a 15-minute walkthrough</h2>
+          <p style={{ color: SLATE, lineHeight: 1.65, textAlign: 'center', margin: '0 0 20px' }}>Tell us your town and organization. A person answers — we reply within two business days.</p>
+          <form onSubmit={submitWalkthrough}>
+            <label style={wLabel}>Organization *<input required value={wf.org} onChange={(e) => setWf({ ...wf, org: e.target.value })} style={wInput} placeholder="Chamber, tourism board, EDC…" /></label>
+            <label style={wLabel}>Town &amp; state *<input required value={wf.town} onChange={(e) => setWf({ ...wf, town: e.target.value })} style={wInput} /></label>
+            <label style={wLabel}>Your name *<input required value={wf.name} onChange={(e) => setWf({ ...wf, name: e.target.value })} style={wInput} /></label>
+            <label style={wLabel}>Email *<input required type="email" value={wf.email} onChange={(e) => setWf({ ...wf, email: e.target.value })} style={wInput} /></label>
+            <label style={wLabel}>Phone<input value={wf.phone} onChange={(e) => setWf({ ...wf, phone: e.target.value })} style={wInput} /></label>
+            <label style={wLabel}>Anything we should know?<textarea rows={3} value={wf.message} onChange={(e) => setWf({ ...wf, message: e.target.value })} style={wInput} /></label>
+            {wmsg && <p role="status" style={{ color: wmsg.startsWith('Received') ? NAVY : '#b00', lineHeight: 1.55 }}>{wmsg}</p>}
+            <button disabled={wsaving} type="submit" style={{ background: COPPER, color: 'white', border: 'none', padding: '14px 26px', borderRadius: 12, fontWeight: 900, cursor: 'pointer', minHeight: 52, width: '100%' }}>{wsaving ? 'Sending…' : 'Request my walkthrough'}</button>
+          </form>
+        </section>
+
         <section style={{ textAlign: 'center', padding: '26px 0 36px' }}>
           <h2 style={{ fontFamily: serif, color: NAVY, fontSize: 26, margin: '0 0 8px' }}>Founding towns are onboarding now</h2>
           <p style={{ color: SLATE, lineHeight: 1.65, maxWidth: 560, margin: '0 auto 18px' }}>Galena, Illinois · Fredericksburg, Texas · Cottonwood, Arizona — and room for yours. A person answers, usually our founder.</p>
@@ -68,7 +101,7 @@ export default function Chambers() {
 
       <footer style={{ background: DEEP, color: '#B9C7D8', padding: '26px 20px', textAlign: 'center', fontSize: 14 }}>
         <p style={{ margin: 0 }}>
-          <Link href="/welcome" style={{ color: '#FFD9A8' }}>Home</Link> · <Link href="/about" style={{ color: '#FFD9A8' }}>About</Link> ·{' '}
+          <Link href="/" style={{ color: '#FFD9A8' }}>Home</Link> · <Link href="/about" style={{ color: '#FFD9A8' }}>About</Link> ·{' '}
           <Link href="/pricing" style={{ color: '#FFD9A8' }}>Pricing</Link> · <Link href="/contact" style={{ color: '#FFD9A8' }}>Contact</Link> ·{' '}
           <Link href="/privacy" style={{ color: '#FFD9A8' }}>Privacy</Link> · <Link href="/terms" style={{ color: '#FFD9A8' }}>Terms</Link>
         </p>

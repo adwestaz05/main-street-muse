@@ -300,6 +300,10 @@ export default function Home() {
             ${contactLines}
             <button type="button" data-route data-lat="${biz.lat}" data-lng="${biz.lng}" data-label="${escapeHtml(biz.name)}"
               style="display:block;width:100%;margin-top:12px;background:#1B2A4A;color:white;border:none;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer">Walking directions</button>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <a href="https://www.google.com/maps/dir/?api=1&destination=${biz.lat},${biz.lng}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:white;color:#1B2A4A;border:1.5px solid #1B2A4A;text-decoration:none;padding:10px 6px;border-radius:12px;font-size:13px;font-weight:800">Google Maps</a>
+              <a href="https://maps.apple.com/?daddr=${biz.lat},${biz.lng}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:white;color:#1B2A4A;border:1.5px solid #1B2A4A;text-decoration:none;padding:10px 6px;border-radius:12px;font-size:13px;font-weight:800">Apple Maps</a>
+            </div>
             <div style="margin-top:10px;text-align:center">
               <a href="/business/${encodeURIComponent(biz.slug)}" style="display:block;background:#9A4E20;color:white;text-decoration:none;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(154,78,32,0.4)">${isPremium ? '★ View details' : 'View details'}</a>
               ${isPremium ? '' : `<a href="/example" style="display:block;margin-top:8px;color:#5B6B7F;text-decoration:underline;font-size:12px">Own this shop? See premium pages</a>`}
@@ -456,6 +460,16 @@ export default function Home() {
     );
   }
 
+  const bizParamHandled = useRef(false);
+  useEffect(() => {
+    if (!ready || !businesses.length || bizParamHandled.current) return;
+    const slug = new URLSearchParams(window.location.search).get('biz');
+    if (!slug) { bizParamHandled.current = true; return; }
+    const biz = businesses.find((b) => b.slug === slug);
+    if (biz && markersRef.current[biz.id]) { bizParamHandled.current = true; focusBusiness(biz); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, businesses]);
+
   function focusBusiness(biz: Business) {
     const entry = markersRef.current[biz.id];
     const map = mapRef.current;
@@ -494,7 +508,7 @@ export default function Home() {
         </nav>
         <nav aria-label="Explore Main & Muse">
           <ul>
-            <li><Link href="/welcome/">Welcome to Main &amp; Muse</Link></li>
+            <li><Link href="/">Welcome to Main &amp; Muse</Link></li>
             <li><Link href="/deals/">Today&rsquo;s deals</Link></li>
             <li><Link href="/plan/">Plan my day</Link></li>
             <li><Link href="/services/">Local services</Link></li>
@@ -513,13 +527,13 @@ export default function Home() {
             {TOWNS.filter((t) => !t.comingSoon).map((t) => (
               <li key={t.slug}><a href={`/town/${t.slug}/`}>{t.name}, {t.state}</a></li>
             ))}
-            <li><a href="/welcome/">Welcome to Main &amp; Muse</a></li>
+            <li><a href="/">Welcome to Main &amp; Muse</a></li>
           </ul>
         </div>
       </noscript>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.97), rgba(27,42,74,0.94))', padding: '10px 16px 12px', zIndex: 10, borderBottom: '2px solid #C9973F', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 4px 18px rgba(16,26,46,0.4)' }}>
-        <Link href="/welcome" aria-label="Change town / About Main & Muse" style={{ flexShrink: 0, display: 'block', borderRadius: '50%', overflow: 'hidden', border: '2px solid #C9973F', lineHeight: 0 }}>
+        <Link href="/" aria-label="Change town / About Main & Muse" style={{ flexShrink: 0, display: 'block', borderRadius: '50%', overflow: 'hidden', border: '2px solid #C9973F', lineHeight: 0 }}>
           <LogoMark size={44} />
         </Link>
         <div style={{ minWidth: 0, flex: 1 }}>
@@ -529,7 +543,7 @@ export default function Home() {
           </div>
           <div ref={statusRef} style={{ fontSize: 11.5, color: '#B9C7D8', fontWeight: 600, marginTop: 1 }}>Starting…</div>
         </div>
-        <Link href="/welcome" style={{ fontSize: 12, color: '#FFD9A8', fontWeight: 800, textDecoration: 'none', flexShrink: 0 }}>Change town ›</Link>
+        <Link href="/" style={{ fontSize: 12, color: '#FFD9A8', fontWeight: 800, textDecoration: 'none', flexShrink: 0 }}>Change town ›</Link>
       </div>
       {/* Labeled square toggles — History lives here only */}
       <div role="group" aria-label="Map layers" style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 92, zIndex: 10, display: 'flex', gap: 6, maxWidth: '96vw', flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -592,7 +606,7 @@ export default function Home() {
       )}
       <nav aria-label="Main" style={{ position: 'absolute', left: 12, right: 12, bottom: 14, zIndex: 10, background: 'rgba(16,26,46,0.97)', border: '1px solid rgba(201,151,63,0.45)', borderRadius: 12, boxShadow: '0 6px 22px rgba(16,26,46,0.45)', display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', padding: 6, gap: 4 }}>
         {([
-          ['map', 'Map', `/?town=${town.slug}`, true],
+          ['map', 'Map', `/map/?town=${town.slug}`, true],
           ['ticket', 'Deals', `/deals?town=${town.slug}`, false],
           ['spark', 'Plan', `/plan?town=${town.slug}`, false],
           ['town', 'Town', `/town/${town.slug}`, false],

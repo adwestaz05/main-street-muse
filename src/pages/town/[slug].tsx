@@ -41,7 +41,7 @@ export default function TownPage({ slug: staticSlug }: { slug?: string }) {
 
   useEffect(() => {
     if (!slug) return;
-    if (town.slug === slug) trackPageView('town', town.slug, town.slug);
+    if (town.slug === slug) { trackPageView('town', town.slug, town.slug); try { localStorage.setItem('msm-town', town.slug); } catch (e) {} }
     setFactIdx(new Date().getDate() % town.didYouKnow.length);
     supabase.from('businesses').select('slug,category,listing_type,town,approved,special').then(({ data }) => {
       const rows = ((data as any[]) || []).filter((b) => isPublished(b) && (b.town || 'galena') === town.slug);
@@ -97,8 +97,8 @@ const eventPhoto = (ev: any) =>
           style={{ width: '100%', height: 'min(56vh, 480px)', objectFit: 'cover', display: 'block' }} />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(16,26,46,0.45), rgba(16,26,46,0.15) 45%, rgba(16,26,46,0.8))' }} />
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <Link href="/welcome" style={{ textDecoration: 'none' }}><LogoLockup size={40} dark /></Link>
-          <Link href={`/?town=${town.slug}`} style={{ background: 'white', color: GREEN, textDecoration: 'none', padding: '10px 18px', borderRadius: 12, fontWeight: 700 }}>
+          <Link href="/" style={{ textDecoration: 'none' }}><LogoLockup size={40} dark /></Link>
+          <Link href={`/map/?town=${town.slug}`} style={{ background: 'white', color: GREEN, textDecoration: 'none', padding: '10px 18px', borderRadius: 12, fontWeight: 700 }}>
             Open the map
           </Link>
         </div>
@@ -124,7 +124,7 @@ const eventPhoto = (ev: any) =>
             </p>
           </section>
         )}
-        <section aria-label="About these listings" style={{ background: '#FFF7E8', border: '1px solid #C9973F', borderRadius: 8, padding: '14px 16px', marginBottom: 18 }}><p style={{ margin: 0, color: '#4A5568', lineHeight: 1.6 }}><strong>About these listings:</strong> most listings here were compiled from public sources and have not been claimed by the business yet. Hours and details can change — please confirm with the business before you go. Own a shop here? <Link href="/claim" style={{ color: GREEN, fontWeight: 800 }}>Claim your listing free</Link>.</p></section>
+        <section aria-label="About these listings" style={{ background: '#FFF7E8', border: '1px solid #C9973F', borderRadius: 8, padding: '14px 16px', marginBottom: 18 }}><p style={{ margin: 0, color: '#4A5568', lineHeight: 1.6 }}><strong>About these listings:</strong> most listings here were compiled from public sources and have not been claimed by the business yet. Hours and details can change — please confirm with the business before you go. Own a shop here? <Link href={`/claim/?town=${town.slug}`} style={{ color: GREEN, fontWeight: 800 }}>Claim your listing free</Link>.</p></section>
         {/* Facts */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: 12 }}>
           {town.facts.map((f) => (
@@ -138,7 +138,7 @@ const eventPhoto = (ev: any) =>
         {/* Quick links */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, margin: '22px 0' }}>
           {[
-            [`/?town=${town.slug}`, 'map', `${counts.shops} shops & restaurants`, 'Map, coupons & specials'],
+            [`/map/?town=${town.slug}`, 'map', `${counts.shops} shops & restaurants`, 'Map, coupons & specials'],
             [`/services?town=${town.slug}`, 'wrench', `${counts.services} local services`, 'Plumbers, mechanics, realtors…'],
             [`/churches?town=${town.slug}`, 'church', `${counts.churches} churches`, 'Worship & community'],
             [`/deals?town=${town.slug}`, 'ticket', counts.deals ? `${counts.deals} deal${counts.deals === 1 ? '' : 's'} today` : 'Deals today', counts.deals ? 'Specials from local shops' : 'Shops post specials anytime'],

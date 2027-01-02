@@ -136,7 +136,7 @@ export default function Deals({ townSlug }: { townSlug?: string } = {}) {
       <header style={{ background: `linear-gradient(180deg, ${DEEP}, ${NAVY})`, color: 'white', borderBottom: `2px solid ${BRASS}` }}>
         <div style={{ maxWidth: 980, margin: '0 auto', padding: '14px 20px 26px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <Link href="/welcome" aria-label="Main & Muse home" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'white', minHeight: 44 }}>
+            <Link href="/" aria-label="Main & Muse home" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'white', minHeight: 44 }}>
               <span style={{ borderRadius: '50%', overflow: 'hidden', border: `2px solid ${BRASS}`, lineHeight: 0 }}><LogoMark size={40} /></span>
               <span style={{ fontFamily: serif, fontWeight: 700, fontSize: 19 }}>Main &amp; Muse</span>
             </Link>
@@ -195,7 +195,7 @@ export default function Deals({ townSlug }: { townSlug?: string } = {}) {
             <p style={{ color: '#3D4A5C', lineHeight: 1.6, margin: '0 0 16px' }}>
               Something interrupted the connection. The map still shows every shop and its special.
             </p>
-            <Link href={`/?town=${town.slug}`} style={{ display: 'inline-flex', alignItems: 'center', background: COPPER, color: 'white', textDecoration: 'none', padding: '12px 22px', borderRadius: 12, fontWeight: 800, minHeight: 44, boxSizing: 'border-box' }}>
+            <Link href={`/map/?town=${town.slug}`} style={{ display: 'inline-flex', alignItems: 'center', background: COPPER, color: 'white', textDecoration: 'none', padding: '12px 22px', borderRadius: 12, fontWeight: 800, minHeight: 44, boxSizing: 'border-box' }}>
               Open the {town.name} map
             </Link>
           </div>
@@ -210,7 +210,7 @@ export default function Deals({ townSlug }: { townSlug?: string } = {}) {
               Shops add specials anytime, so check back — or browse the map for every
               shop, café, and tasting room in town.
             </p>
-            <Link href={`/?town=${town.slug}`} style={{ display: 'inline-flex', alignItems: 'center', background: COPPER, color: 'white', textDecoration: 'none', padding: '12px 22px', borderRadius: 12, fontWeight: 800, minHeight: 44, boxSizing: 'border-box' }}>
+            <Link href={`/map/?town=${town.slug}`} style={{ display: 'inline-flex', alignItems: 'center', background: COPPER, color: 'white', textDecoration: 'none', padding: '12px 22px', borderRadius: 12, fontWeight: 800, minHeight: 44, boxSizing: 'border-box' }}>
               Browse the {town.name} map
             </Link>
           </div>
@@ -263,7 +263,7 @@ export default function Deals({ townSlug }: { townSlug?: string } = {}) {
 
         <nav aria-label="More in town" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 32 }}>
           {[
-            [`/?town=${town.slug}`, `${town.name} map`],
+            [`/map/?town=${town.slug}`, `${town.name} map`],
             [`/plan?town=${town.slug}`, 'Plan my day'],
             [`/town/${town.slug}`, `About ${town.name}`],
           ].map(([href, label]) => (

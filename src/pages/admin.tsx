@@ -31,7 +31,7 @@ export default function Admin() {
 
   return (
     <div style={{ maxWidth: 520, margin: '0 auto', padding: 16 }}>
-      <Link href="/" style={{ color: '#1B2A4A', fontSize: 14 }}>← Map</Link>
+      <Link href="/map/" style={{ color: '#1B2A4A', fontSize: 14 }}>← Map</Link>
       <h1 style={{ fontSize: 26 }}>Approve a premium claim</h1>
       <p style={{ color: '#555', lineHeight: 1.55 }}>
         After verifying the owner (check the claim in Supabase → business_claims), enter the shop slug and

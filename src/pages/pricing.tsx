@@ -238,7 +238,7 @@ export default function Pricing() {
           <p style={{ color: '#5B6B7F', lineHeight: 1.6 }}>
             Hidden gems on main streets around the world.<br />
             <span className="no-print">
-              <Link href="/welcome" style={{ color: BRICK, fontWeight: 700 }}>About</Link> ·{' '}
+              <Link href="/about" style={{ color: BRICK, fontWeight: 700 }}>About</Link> ·{' '}
               <Link href="/town/galena" style={{ color: BRICK, fontWeight: 700 }}>Visit Galena</Link> ·{' '}
               <Link href="/add" style={{ color: BRICK, fontWeight: 700 }}>List free</Link>
             </span>

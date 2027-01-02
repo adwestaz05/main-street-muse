@@ -261,7 +261,7 @@ export default function Plan() {
           style={{ width: '100%', height: 'min(46vh, 380px)', objectFit: 'cover', display: 'block' }} />
         <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(180deg, rgba(16,26,46,0.55), rgba(16,26,46,0.15) 45%, rgba(16,26,46,0.88))` }} />
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <Link href="/" style={{ color: 'white', textDecoration: 'none', fontWeight: 700, fontSize: 15 }}>← Map</Link>
+          <Link href={`/map/?town=${town.slug}`} style={{ color: 'white', textDecoration: 'none', fontWeight: 700, fontSize: 15 }}>← Map</Link>
           <TownSelect current={town.slug} path="/plan" />
         </div>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '24px 20px 26px', maxWidth: 760, margin: '0 auto', textAlign: 'center' }}>
