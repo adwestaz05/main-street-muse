@@ -8,7 +8,7 @@ import { TOWNS, getTown, validTownSlugFromUrl } from '../lib/towns';
 import { AMENITIES } from '../lib/amenities';
 import { getRef } from '../lib/ref';
 import { submitForm } from '../lib/submit';
-import { NoIndex } from '../components/Seo';
+import Seo from '../components/Seo';
 
 const input = formInput;
 const label = formLabel;
@@ -215,7 +215,7 @@ export default function AddBusiness() {
 
   return (
     <FormChrome title={town ? `Add a business in ${town.name}` : 'Add your business'} sub="Free listing — your photo pin on the town map.">
-      <NoIndex />
+      <Seo title="Add your business — Main & Muse" description="List your shop or service free on Main & Muse." path="/add/" noindex />
       <Link href={town ? `/map/?town=${town.slug}` : '/'} style={{ color: '#1B2A4A', fontSize: 14 }}>← Back</Link>
 
       <div style={{ display: 'flex', gap: 8, margin: '16px 0' }}>

@@ -7,7 +7,7 @@ import { THEMES, ACCENTS } from '../../lib/themes';
 import { AMENITIES, AmenityIcon } from '../../lib/amenities';
 import { normalizeSectionOrder, SECTION_LABELS, SectionKey } from '../../lib/sections';
 import { OwnerKeyCompact } from '../../components/OwnerKey';
-import { NoIndex } from '../../components/Seo';
+import Seo from '../../components/Seo';
 
 type Item = { section: string; name: string; description: string; price: string; photo_url?: string };
 const input = formInput;
@@ -147,7 +147,7 @@ export default function EditBusiness() {
 
   return (
     <FormChrome title={`Edit ${name || 'your page'}`} sub="Premium owners: changes go live when you save.">
-      <NoIndex />
+      <Seo title="Edit your page — Main & Muse" description="Edit your Main & Muse business page." path="/edit/" noindex />
       <Link href={slug ? `/business/${slug}` : '/'} style={{ color: '#1B2A4A', fontSize: 14 }}>← View page</Link>
       
       <p style={{ color: '#555' }}>Premium owners: update your story, specials, menu/offerings, and photos. Changes go live when you save.</p>

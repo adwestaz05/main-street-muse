@@ -46,7 +46,7 @@ function loadSaved(): string[] {
 }
 
 export default function Deals({ townSlug }: { townSlug?: string } = {}) {
-  const { town } = useTown(townSlug ? getTown(townSlug) : undefined);
+  const { town, ready } = useTown(townSlug ? getTown(townSlug) : undefined);
   const [deals, setDeals] = useState<Deal[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [category, setCategory] = useState('All');
@@ -130,11 +130,17 @@ export default function Deals({ townSlug }: { townSlug?: string } = {}) {
 
   return (
     <div style={{ background: '#F2F5F8', minHeight: '100vh', color: '#2E3440' }}>
-      <Seo title={`Today's deals in ${town.name} — Main & Muse`}
-        description={`Shop specials and coupon deals posted by local businesses in ${town.name}, ${town.state} — grab a one-time QR coupon and show it at the counter.`}
-        path={townSlug ? `/deals/${town.slug}/` : '/deals/'}
-        image={`/og/town-${town.slug}.jpg`}
-        locale={town.country === 'GB' ? 'en_GB' : 'en_US'} />
+      {townSlug ? (
+        <Seo title={`Today's deals in ${town.name} — Main & Muse`}
+          description={`Shop specials and coupon deals posted by local businesses in ${town.name}, ${town.state} — grab a one-time QR coupon and show it at the counter.`}
+          path={`/deals/${town.slug}/`}
+          image={`/og/town-${town.slug}.jpg`}
+          locale={town.country === 'GB' ? 'en_GB' : 'en_US'} />
+      ) : (
+        <Seo title="Today's small-town deals — Main & Muse"
+          description="Shop specials and coupon deals posted by local businesses in small historic towns — pick your town, grab a one-time QR coupon and show it at the counter."
+          path="/deals/" />
+      )}
 
       <header style={{ background: `linear-gradient(180deg, ${DEEP}, ${NAVY})`, color: 'white', borderBottom: `2px solid ${BRASS}` }}>
         <div style={{ maxWidth: 980, margin: '0 auto', padding: '14px 20px 26px' }}>
@@ -146,7 +152,7 @@ export default function Deals({ townSlug }: { townSlug?: string } = {}) {
             <TownSelect current={town.slug} path="/deals" />
           </div>
           <h1 style={{ fontFamily: serif, fontSize: 'clamp(30px, 6vw, 44px)', lineHeight: 1.12, margin: '18px 0 8px' }}>
-            Today&rsquo;s deals in {town.name}
+            {townSlug || ready ? <>Today&rsquo;s deals in {town.name}</> : <>Today&rsquo;s deals in small towns</>}
           </h1>
           <p style={{ color: '#D7E1EE', fontSize: 16, lineHeight: 1.55, margin: 0, maxWidth: 640 }}>
             Picture your afternoon in {town.name} — coffee on a sunny corner, a quiet

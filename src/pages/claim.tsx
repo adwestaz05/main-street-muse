@@ -9,7 +9,7 @@ import { OwnerKeyCompact } from '../components/OwnerKey';
 import { FormChrome, formInput, formLabel } from '../components/SiteChrome';
 import { Turnstile } from '../components/Turnstile';
 import { submitForm } from '../lib/submit';
-import { NoIndex } from '../components/Seo';
+import Seo from '../components/Seo';
 
 const input = formInput;
 const label = formLabel;
@@ -61,7 +61,7 @@ export default function Claim() {
 
   return (
     <FormChrome title="Claim your listing" sub="Free listing or Premium page — claim it, verify it's yours, and edit it yourself with a private code.">
-      <NoIndex />
+      <Seo title="Claim your listing — Main & Muse" description="Claim your Main & Muse business listing." path="/claim/" noindex />
       <Link href={slug ? `/business/${slug}` : '/'} style={{ color: '#1B2A4A', fontSize: 14 }}>← Back</Link>
 
       <p style={{ color: '#555', lineHeight: 1.55 }}>

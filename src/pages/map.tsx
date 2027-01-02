@@ -5,6 +5,7 @@ import { parseOpeningHours } from '../lib/seo-data';
 import { LogoMark } from '../components/Logo';
 import { TOWNS, useTown } from '../lib/towns';
 import { LineIcon } from '../components/Icons';
+import Seo from '../components/Seo';
 import { isPublished, visibleSpecial, sourcedAccessible, licensedPhoto, CATEGORY_PLACEHOLDER, isPaid } from '../lib/trust';
 
 
@@ -631,13 +632,16 @@ export default function Home() {
 
   return (
     <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
+      <Seo title="Small-town map — shops, deals & history | Main & Muse"
+        description="Explore small historic towns on the Main & Muse map: shops, today's deals, local history and step-free access notes with sources. Free for visitors, no app download, no account."
+        path="/map/" />
       {/* Crawlable homepage fallback: this route is a full-screen map PWA
           shell, so the served HTML carries the value proposition and town/key
           links for search engines, AI answer engines, screen readers, and
           no-JS visitors. Visually hidden (sr-only clip, not display:none);
           no visual change for map users. */}
       <section aria-label="About Main & Muse" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}>
-        <h1>Main &amp; Muse — your guide to America&rsquo;s main streets</h1>
+        <h1>Small-town map — Main &amp; Muse</h1>
         <p>
           Main &amp; Muse turns a historic downtown into your pocket guide — shops, coupon
           specials, local history, and a day planned around your time, budget, and
@@ -666,7 +670,7 @@ export default function Home() {
       </section>
       <noscript>
         <div style={{ position: 'absolute', inset: 0, background: '#F2F5F8', color: '#1B2A4A', padding: 24, zIndex: 50 }}>
-          <p><strong>Main &amp; Muse</strong> — small towns, beautifully easy to explore. The interactive map needs JavaScript, but you can still browse our town guides:</p>
+          <p><strong>Main &amp; Muse</strong> — hidden gems on main streets around the world. The interactive map needs JavaScript, but you can still browse our town guides:</p>
           <ul>
             {TOWNS.filter((t) => !t.comingSoon).map((t) => (
               <li key={t.slug}><a href={`/town/${t.slug}/`}>{t.name}, {t.state}</a></li>

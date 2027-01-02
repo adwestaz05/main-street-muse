@@ -274,7 +274,7 @@ export default function Museville() {
             <Link href="/claim" style={{ background: GOLD, color: DEEP, textDecoration: 'none', fontWeight: 900, padding: '15px 22px', borderRadius: 10, minHeight: 52, display: 'inline-flex', alignItems: 'center' }}>Claim a free listing</Link>
             <Link href="/" style={{ background: 'white', color: NAVY, border: `1.5px solid ${NAVY}`, textDecoration: 'none', fontWeight: 900, padding: '15px 22px', borderRadius: 10, minHeight: 52, display: 'inline-flex', alignItems: 'center' }}>Explore real towns</Link>
           </div>
-          <p style={{ color: '#5B6B7F', fontSize: 14, marginTop: 22 }}>Museville is a fictional sample showcase town. Photos are illustrative. Main &amp; Muse — your guide to America’s main streets.</p>
+          <p style={{ color: '#5B6B7F', fontSize: 14, marginTop: 22 }}>Museville is a fictional sample showcase town. Photos are illustrative. Hidden gems on main streets around the world.</p>
         </div>
       </main>
     </div>
