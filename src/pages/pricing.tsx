@@ -17,8 +17,8 @@ type Tier = {
 };
 const TIERS: Tier[] = [
   {
-    name: 'Free Listing', price: '$0', per: 'forever',
-    tagline: 'Get on the map. Every shop, service, and church in town belongs here.',
+    name: 'Free Listing', price: '$0', per: 'no card, no contract',
+    tagline: 'Free listing — no card, no contract; free while your town is in the guide. Get on the map: every shop, service, and church in town belongs here.',
     cta: 'Add your business free', href: '/add',
     features: [
       'Map pin (or services / churches directory) — branded placeholder until you supply a photo we may use',
@@ -51,7 +51,7 @@ const TIERS: Tier[] = [
   },
   {
     name: 'Premium Plus', price: '$99.99', per: 'per month', promo: 'First 3 months — then $149.99/mo', featured: true,
-    tagline: 'Founding early access for anchors of Main Street. Live now: featured planner boost + done-for-you help. Coming soon: campaign templates + automated reports — founding members get them first, at this price.',
+    tagline: 'Founding early access for anchors of Main Street. Live now: featured planner boost + done-for-you help. Coming soon: campaign templates + automated reports — founding members get them first.',
     cta: 'Join founding Plus', href: 'https://buy.stripe.com/3cI9AT4HhdNR59H97l1Jm0a', code: 'FOUNDING99',
     features: [
       'Everything in Premium — including the SEO + AI-visibility foundation — plus:',
@@ -61,7 +61,7 @@ const TIERS: Tier[] = [
       'Seasonal refresh of facts, FAQ & specials — we do it, within your 2 done-for-you updates a month',
       'Live now: priority support + up to 2 done-for-you page updates a month',
       'Coming soon: seasonal campaign templates + automated monthly report',
-      'Founding price locked while you stay subscribed; first access to new towns',
+      'Intro price for your first 3 months, then the regular Plus rate; first access to new towns',
     ],
   },
 ];
@@ -88,7 +88,7 @@ export default function Pricing() {
   }, []);
   return (
     <div style={{ background: CREAM, minHeight: '100vh', color: '#2E3440' }}>
-      <Seo title="Pricing for shops & services — Main & Muse" description="List your business free forever, or choose a Premium Page mini-website with coupon controls and a gold map marker. No setup fee, no long-term contract." path="/pricing/" />
+      <Seo title="Pricing for shops & services — Main & Muse" description="Free listing — no card, no contract; free while your town is in the guide. Or choose a Premium Page mini-website with coupon controls and a gold map marker. No setup fee, no long-term contract." path="/pricing/" />
       <style>{`@media print { .no-print { display: none !important; } body { background: white; } }`}</style>
       <div style={{ maxWidth: 1020, margin: '0 auto', padding: '22px 20px 56px' }}>
         <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
@@ -181,7 +181,7 @@ export default function Pricing() {
         <EarnedTrustRow />
 
         <p style={{ textAlign: 'center', color: '#5B6B7F', fontSize: 14 }}>
-          Founding intro pricing for our first towns — use the code shown on each plan at Stripe checkout; codes end Mar 31, 2027 or after the first 100 shops per plan. No setup fee, no long-term contract. Premium renews monthly at the then-current rate after any intro period; Premium Plus founding price stays locked while you stay continuously subscribed; cancel anytime before renewal and you keep access through the paid month — no cancellation fee.
+          Founding intro pricing for our first towns — use the code shown on each plan at Stripe checkout; codes end Mar 31, 2027 or after the first 100 shops per plan. No setup fee, no long-term contract. After the first 3 intro months, Premium renews at $79.99/mo and Premium Plus at $149.99/mo (the then-current regular rates); cancel anytime before renewal and you keep access through the paid month — no cancellation fee.
         </p>
 
         <section style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 12, padding: '26px 22px', marginTop: 26, overflowX: 'auto' }}>

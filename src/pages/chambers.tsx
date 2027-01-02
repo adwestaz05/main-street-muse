@@ -12,7 +12,7 @@ const BENEFITS = [
   { icon: 'map', title: 'A visitor guide your town deserves', body: 'Interactive map with licensed shop photos where owners supply them (branded placeholders otherwise), a talk-to-it day planner, historic markers, events, churches, and services — free for visitors, no app download, works on any phone.' },
   { icon: 'chart', title: 'Numbers you can report', body: 'QR coupons redeemed in-store give you countable foot traffic — real numbers for your city and your grant reports, not impressions.' },
   { icon: 'ticket', title: 'A living deals board', body: 'Today’s specials from member shops in one place, moving visitors shop to shop as they plan their day — with private per-shop counts and town totals shared only with permission.' },
-  { icon: 'shop', title: 'Member value you can point to', body: 'Every member lists free forever. Shops without websites get a premium mini-website they control. Churches and nonprofits always free.' },
+  { icon: 'shop', title: 'Member value you can point to', body: 'Every member gets a free listing — no card, no contract; free while your town is in the guide. Shops without websites get a premium mini-website they control. Churches and nonprofits list free.' },
   { icon: 'accessible', title: 'Accessible by design', body: 'Step-free filtering where access is reported with a source and date, plus accessible-only planning — a guide every visitor can use, including the ones other guides forget.' },
   { icon: 'palette', title: 'A website for every member shop', body: 'Shops without websites choose from six premium designs, edit their own content, and we help them avoid matching a same-category neighbor. Your main street looks as good online as it does in person.' },
   { icon: 'handshake', title: 'Founding-town partnership', body: 'We seed your town, verify listings by hand, and keep events current weekly. You introduce us to members — we do the work.' },
@@ -52,7 +52,7 @@ export default function Chambers() {
           <p style={{ color: '#D7E1EE', lineHeight: 1.7, maxWidth: 680, margin: '0 auto 18px' }}>
             1. We build your town guide and seed verified listings. &nbsp;2. You link to it from your visitor page and introduce member shops. &nbsp;3. Visitors plan days and redeem coupons in-store. &nbsp;4. You get town-level redemption totals shops agree to share — and a $50 finder’s fee for every referred shop that goes Premium, paid after its first full-price paid month clears.
           </p>
-          <Link href="/pricing" style={{ color: '#FFD9A8', fontWeight: 800 }}>See what shops pay (free listing forever) →</Link>
+          <Link href="/pricing" style={{ color: '#FFD9A8', fontWeight: 800 }}>See what shops pay (free listing included) →</Link>
         </section>
 
         <AiAnswerSection />

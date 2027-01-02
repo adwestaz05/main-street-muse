@@ -12,7 +12,7 @@ export default function About() {
       <p>Big travel apps are built for big cities. Small towns — the historic, walkable, family-shop kind — get a pin and a paragraph. Meanwhile the shops on those main streets often have no website at all, and no way to know whether visitor marketing actually brings anyone through the door.</p>
       <p>So we built the guide we'd want as visitors, and the proof shops deserve as businesses: premium pages that act as a mini-website for shops without one, and QR coupons visitors redeem in-store, so owners can count the foot traffic instead of guessing.</p>
       <H2>How it works</H2>
-      <p><strong>Visitors</strong> use it free — no account needed. <strong>Businesses</strong> list free forever; churches and nonprofits always list free. Shops that want a full page, a gold map marker, and coupon controls choose a <Link href="/pricing">Premium plan</Link> — no setup fee, no long-term contract, cancel anytime.</p>
+      <p><strong>Visitors</strong> use it free — no account needed. <strong>Businesses</strong> get a free listing — no card, no contract; free while your town is in the guide. Churches and nonprofits list free. Shops that want a full page, a gold map marker, and coupon controls choose a <Link href="/pricing">Premium plan</Link> — no setup fee, no long-term contract, cancel anytime.</p>
       <p><strong>Chambers and tourism partners</strong> get a better visitor guide for their town at no cost, with member discovery, a shared events calendar, and real redemption numbers to report.</p>
       <H2>Accessibility is first-class</H2>
       <p>Step-free filtering, accessible-only planning, and honest labels when accessibility is unknown — because a great day in a small town should be plannable by everyone.</p>
