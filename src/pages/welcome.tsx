@@ -32,7 +32,7 @@ const FEATURES = [
   { icon: 'spark', title: 'Plan my day', text: 'Say your time, budget and mood — “romantic afternoon, under $100, step-free” — and get a simple day plan built around opening hours.' },
   { icon: 'landmark', title: 'History where you stand', text: "Markers tell the town's story on the spot — the oldest building, the old jail, the hotel where Lincoln spoke." },
   { icon: 'accessible', title: 'Easy for everyone', text: 'Filter for step-free entrances — no steps at the door — and check access notes before you go.' },
-  { icon: 'install', title: 'Save it to your phone', text: 'Add it to your home screen in seconds. It opens like an app and keeps working when signal gets spotty.' },
+  { icon: 'install', title: 'Save it to your phone', text: 'Add it to your home screen in seconds. It opens like an app, and listings you’ve already loaded stay handy when signal gets spotty.' },
 ];
 
 export default function Welcome() {

@@ -23,7 +23,7 @@ export default function CouponGuide() {
         <section style={step}>
           <h2 style={h2}>1. You write your special</h2>
           <p style={p}>Open your edit page (we send you a private code) and type your special in one line — for example, “Free cinnamon roll with any entrée.” That line is your coupon offer.</p>
-          <p style={p}>You choose: coupon on or off, how many days a code stays good (1–90), and a limit like “first 50 customers.”</p>
+          <p style={p}>You choose: coupon on or off, how many days a code stays good (1–90), and a limit like “first 50 customers.” You also set a <strong>staff PIN</strong> there — your counter staff enter it to redeem, so a customer can’t redeem their own code.</p>
         </section>
 
         <section style={step}>
@@ -33,13 +33,13 @@ export default function CouponGuide() {
 
         <section style={step}>
           <h2 style={h2}>3. At your counter</h2>
-          <p style={p}>They show the QR code. Your staff opens <strong>/redeem</strong> on any phone or tablet and either scans it or types the short code. It says <strong>“Valid — apply the special”</strong> or tells you if it was already used or expired.</p>
+          <p style={p}>They show the QR code. Your staff opens <strong>/redeem</strong> on any phone or tablet, scans it or types the short code, then enters your <strong>staff PIN</strong> to redeem. It tells you if the code was already used, expired, or your limit was reached.</p>
           <p style={p}>Each code works <strong>once</strong>. Nobody can screenshot and reuse it.</p>
         </section>
 
         <section style={step}>
           <h2 style={h2}>4. You see the proof</h2>
-          <p style={p}>Your redemption counts stay private to your shop and arrive in your monthly report (owner dashboard coming soon). That is foot traffic you can count — not a promise, a number.</p>
+          <p style={p}>Your counts — codes given out, redeemed, and still out there — stay private to your shop and show right in your edit page under “Your coupon.” That is foot traffic you can count — not a promise, a number.</p>
         </section>
 
         <section style={step}>
