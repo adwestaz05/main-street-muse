@@ -6,6 +6,8 @@ import { AiAnswerSection } from '../components/AiAnswer';
 import { VeteranSection } from '../components/Veteran';
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { Turnstile } from '../components/Turnstile';
+import { submitForm } from '../lib/submit';
 
 const NAVY = '#1B2A4A', DEEP = '#101A2E', COPPER = '#9A4E20', BRASS = '#C9973F', BG = '#F2F5F8', SLATE = '#3D4A5C';
 const serif = "Georgia, 'Times New Roman', serif";
@@ -25,14 +27,19 @@ export default function Chambers() {
   const [wf, setWf] = useState({ org: '', town: '', name: '', email: '', phone: '', message: '' });
   const [wmsg, setWmsg] = useState('');
   const [wsaving, setWsaving] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
   async function submitWalkthrough(e: React.FormEvent) {
     e.preventDefault(); setWsaving(true); setWmsg('');
-    const { error } = await supabase.from('business_claims').insert({
+    const payload = {
       business_slug: 'chamber-walkthrough', name: wf.name, email: wf.email, phone: wf.phone,
       message: `Walkthrough request — ${wf.org}, ${wf.town}. ${wf.message}`.trim(),
+    };
+    const result = await submitForm('chamber-walkthrough', payload, turnstileToken, async () => {
+      const { error } = await supabase.from('business_claims').insert(payload);
+      return { error };
     });
     setWsaving(false);
-    if (error) setWmsg('That did not send — please email contact@mainandmuse.com and mention your town.');
+    if (!result.ok) setWmsg('That did not send — please email contact@mainandmuse.com and mention your town.');
     else { setWmsg('Received \u2713 We will reply within two business days to set up your 15-minute walkthrough.'); setWf({ org: '', town: '', name: '', email: '', phone: '', message: '' }); }
   }
   const wInput: React.CSSProperties = { width: '100%', padding: '13px 15px', minHeight: 50, borderRadius: 8, border: '1.5px solid #B9C7D8', marginTop: 6, boxSizing: 'border-box', fontSize: 16, background: 'white', color: '#2E3440' };
@@ -87,6 +94,7 @@ export default function Chambers() {
             <label style={wLabel}>Email *<input required type="email" value={wf.email} onChange={(e) => setWf({ ...wf, email: e.target.value })} style={wInput} /></label>
             <label style={wLabel}>Phone<input value={wf.phone} onChange={(e) => setWf({ ...wf, phone: e.target.value })} style={wInput} /></label>
             <label style={wLabel}>Anything we should know?<textarea rows={3} value={wf.message} onChange={(e) => setWf({ ...wf, message: e.target.value })} style={wInput} /></label>
+            <Turnstile onToken={setTurnstileToken} />
             {wmsg && <p role="status" style={{ color: wmsg.startsWith('Received') ? NAVY : '#b00', lineHeight: 1.55 }}>{wmsg}</p>}
             <button disabled={wsaving} type="submit" style={{ background: COPPER, color: 'white', border: 'none', padding: '14px 26px', borderRadius: 12, fontWeight: 900, cursor: 'pointer', minHeight: 52, width: '100%' }}>{wsaving ? 'Sending…' : 'Request my walkthrough'}</button>
           </form>

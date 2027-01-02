@@ -7,6 +7,7 @@ import { THEMES, ACCENTS } from '../../lib/themes';
 import { AMENITIES, AmenityIcon } from '../../lib/amenities';
 import { normalizeSectionOrder, SECTION_LABELS, SectionKey } from '../../lib/sections';
 import { OwnerKeyCompact } from '../../components/OwnerKey';
+import { NoIndex } from '../../components/Seo';
 
 type Item = { section: string; name: string; description: string; price: string; photo_url?: string };
 const input = formInput;
@@ -14,8 +15,12 @@ const label = formLabel;
 
 export default function EditBusiness() {
   const router = useRouter();
-  const pathSlug = typeof window !== 'undefined' ? decodeURIComponent(window.location.pathname.split('/').filter(Boolean).pop() || '') : '';
-  const slug = (router.query.slug as string) || (pathSlug !== '[slug]' ? pathSlug : '');
+  // Hydration-safe: slug resolves after mount (router query, else path).
+  const [slug, setSlug] = useState('');
+  useEffect(() => {
+    const pathSlug = decodeURIComponent(window.location.pathname.split('/').filter(Boolean).pop() || '');
+    setSlug((router.query.slug as string) || (pathSlug !== '[slug]' ? pathSlug : ''));
+  }, [router.query.slug]);
   const [name, setName] = useState('');
   const [form, setForm] = useState<any>({});
   const [menu, setMenu] = useState<Item[]>([]);
@@ -54,7 +59,7 @@ export default function EditBusiness() {
     if (photoUrl && !/^https:\/\//.test(photoUrl)) { setMsg('Photo link must start with https://'); return; }
     setSaving(true); setMsg('');
     if (menu.some((m) => m.photo_url && !/^https:\/\//.test(m.photo_url))) { setMsg('Menu photo links must start with https://'); return; }
-    const fields = { ...form, section_order: order, menu_items: menu.filter((m) => m.name.trim()).map((m) => ({ ...m, photo_url: m.photo_url || undefined })), photo_url: photoUrl || null };
+    const fields = { ...form, ...(form.email && form.email.trim() ? {} : { email: undefined }), section_order: order, menu_items: menu.filter((m) => m.name.trim()).map((m) => ({ ...m, photo_url: m.photo_url || undefined })), photo_url: photoUrl || null };
     const { data, error } = await supabase.rpc('update_business_page', { p_slug: slug, p_token: token.trim(), p_fields: fields });
     setSaving(false);
     if (error) setMsg('Could not save yet — premium editing may not be activated for this page. Contact Main & Muse.');
@@ -73,6 +78,7 @@ export default function EditBusiness() {
 
   return (
     <FormChrome title={`Edit ${name || 'your page'}`} sub="Premium owners: changes go live when you save.">
+      <NoIndex />
       <Link href={slug ? `/business/${slug}` : '/'} style={{ color: '#1B2A4A', fontSize: 14 }}>← View page</Link>
       
       <p style={{ color: '#555' }}>Premium owners: update your story, specials, menu/offerings, and photos. Changes go live when you save.</p>
@@ -115,7 +121,7 @@ export default function EditBusiness() {
         </div>
         <label style={label}>Hours<input value={form.hours || ''} onChange={(e) => setForm({ ...form, hours: e.target.value })} style={input} placeholder="e.g. Mon–Sat 10am–6pm, Sun 11am–4pm" /></label>
         <label style={label}>Phone<input value={form.phone || ''} onChange={(e) => setForm({ ...form, phone: e.target.value })} style={input} /></label>
-        <label style={label}>Email<input type="email" value={form.email || ''} onChange={(e) => setForm({ ...form, email: e.target.value })} style={input} /></label>
+        <label style={label}>Email (private — never shown on your page)<input type="email" value={form.email || ''} onChange={(e) => setForm({ ...form, email: e.target.value })} style={input} /></label>
         <label style={label}>Website (if you have one)<input value={form.website || ''} onChange={(e) => setForm({ ...form, website: e.target.value })} style={input} placeholder="https://" /></label>
         <label style={{ ...label, fontWeight: 400 }}><input type="checkbox" checked={!!form.accessible} onChange={(e) => setForm({ ...form, accessible: e.target.checked })} /> ♿ Accessible entrance</label>
         <label style={label}>Accessibility notes<textarea rows={2} value={form.accessibility_notes || ''} onChange={(e) => setForm({ ...form, accessibility_notes: e.target.value })} style={input} placeholder="Step-free entry, accessible restroom, parking…" /></label>

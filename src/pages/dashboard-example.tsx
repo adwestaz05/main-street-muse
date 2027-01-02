@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { LogoMark } from '../components/Logo';
+import { NoIndex } from '../components/Seo';
 
 const NAVY = '#1B2A4A', DEEP = '#101A2E', COPPER = '#9A4E20', BRASS = '#C9973F', BG = '#F2F5F8', SLATE = '#3D4A5C';
 const serif = "Georgia, 'Times New Roman', serif";
@@ -45,6 +46,8 @@ export default function DashboardExample() {
   }
   return (
     <div style={{ background: BG, minHeight: '100vh', fontFamily: 'system-ui,-apple-system,sans-serif', color: '#2E3440' }}>
+      {/* Sample-data preview — never indexed as a real shop dashboard. */}
+      <NoIndex />
       <header style={{ background: `linear-gradient(135deg,${DEEP},${NAVY})`, color: 'white', padding: '26px 20px', borderBottom: `3px solid ${BRASS}` }}>
         <div style={{ maxWidth: 980, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
           <LogoMark size={52} />

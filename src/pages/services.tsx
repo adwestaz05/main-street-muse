@@ -4,13 +4,21 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
 import { TRADES, isService } from '../lib/services';
-import { townFromUrl } from '../lib/towns';
+import { fetchPublishedBusinesses } from '../lib/seo-data';
+import { useTown } from '../lib/towns';
 import { LogoLockup } from '../components/Logo';
 import { TownSelect } from '../components/TownSelect';
 import { isPublished, isPaid, sourcedAccessible } from '../lib/trust';
 
-export default function Services() {
-  const [town] = useState(() => townFromUrl());
+// Empty-state pages are noindex (and out of the sitemap) until a real
+// listing exists; the next build after one is added flips this back.
+export async function getStaticProps() {
+  const all = await fetchPublishedBusinesses();
+  return { props: { hasAny: all.some((b: any) => isService(b)) } };
+}
+
+export default function Services({ hasAny }: { hasAny?: boolean }) {
+  const { town } = useTown();
   const [providers, setProviders] = useState<any[]>([]);
   const [trade, setTrade] = useState('All');
   const [loading, setLoading] = useState(true);
@@ -36,7 +44,7 @@ export default function Services() {
     <div style={{ background: '#F2F5F8', minHeight: '100vh' }}>
       <Seo title={`Local services in ${town.name}, ${town.state} — Main & Muse`}
         description={`Plumbers, mechanics, electricians, and the other folks who keep ${town.name} running — including pros without a storefront. Tap to call or text.`}
-        path="/services/" />
+        path="/services/" noindex={!hasAny} />
       <div style={{ maxWidth: 720, margin: '0 auto', padding: 16 }}>
         <Link href={`/map/?town=${town.slug}`} style={{ color: '#1B2A4A', fontSize: 14 }}>← Back to map</Link>
         <div style={{ margin: '14px 0 4px' }}><LogoLockup size={40} subtitle={`${town.name}, ${town.state}`} /></div>

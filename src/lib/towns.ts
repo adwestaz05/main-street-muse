@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 // Town registry — adding a town = one entry here + seeded businesses with
 // that town slug in Supabase. See docs/NEW-TOWN.md for the full playbook.
 export type HistoricSite = {
@@ -5,6 +7,10 @@ export type HistoricSite = {
 };
 export type Town = {
   slug: string; name: string; state: string; tagline: string;
+  // ISO country + currency for structured data / prices. Never assume
+  // US/USD: St Andrews is GB/GBP. `state` is the display region
+  // (US state code, or 'Scotland').
+  country: string; currency: string;
   center: { lat: number; lng: number }; zoom: number;
   heroPhoto: string; history: HistoricSite[]; comingSoon?: boolean;
   // Showcase/preview town: fully explorable, but labeled everywhere as a
@@ -24,6 +30,8 @@ export const TOWNS: Town[] = [
     slug: 'galena',
     name: 'Galena',
     state: 'IL',
+    country: 'US',
+    currency: 'USD',
     tagline: 'The town that time forgot — in the best way.',
     center: { lat: 42.4167, lng: -90.4290 },
     zoom: 16.8,
@@ -79,6 +87,8 @@ export const TOWNS: Town[] = [
     slug: 'fredericksburg-tx',
     name: 'Fredericksburg',
     state: 'TX',
+    country: 'US',
+    currency: 'USD',
     tagline: 'German heritage, Texas wine, one very wide Main Street.',
     center: { lat: 30.2752, lng: -98.8720 },
     zoom: 16.2,
@@ -132,6 +142,8 @@ export const TOWNS: Town[] = [
     slug: 'cottonwood-az',
     name: 'Cottonwood',
     state: 'AZ',
+    country: 'US',
+    currency: 'USD',
     tagline: 'The walkable heart of Arizona wine country.',
     center: { lat: 34.7474, lng: -112.0272 },
     zoom: 16.4,
@@ -184,6 +196,8 @@ export const TOWNS: Town[] = [
     slug: 'tuba-city-az',
     name: 'Tuba City',
     state: 'AZ',
+    country: 'US',
+    currency: 'USD',
     tagline: 'Gateway to the Hopi Mesas, heart of the Western Navajo Nation.',
     center: { lat: 36.1245, lng: -111.2340 },
     zoom: 14.2,
@@ -233,6 +247,8 @@ export const TOWNS: Town[] = [
     slug: 'st-andrews-scotland',
     name: 'St Andrews',
     state: 'Scotland',
+    country: 'GB',
+    currency: 'GBP',
     showcase: true,
     tagline: 'Medieval streets, Scotland’s first university, and the home of golf.',
     center: { lat: 56.3406, lng: -2.7974 },
@@ -309,5 +325,40 @@ export function townFromUrl(): Town {
 }
 
 export const FEATURED_TOWN_SLUG = 'galena';
+
+// 1200x630 share image per town (scripts/make-og.py from heroPhoto).
+export function townOgImage(town: Town): string {
+  return `/og/town-${town.slug}.jpg`;
+}
+export function townLocale(town: Town): string {
+  return town.country === 'GB' ? 'en-GB' : 'en-US';
+}
+export function currencySymbol(currency: string): string {
+  return currency === 'GBP' ? '£' : currency === 'EUR' ? '€' : '$';
+}
 // Shop of the Month hidden until a real shop consents (Section A).
 export const FEATURED_SHOP = null;
+
+// Hydration-safe town resolution (Section C-19): first render always
+// matches the prerendered HTML (DEFAULT_TOWN, or a static-prop town);
+// ?town= / localStorage are read only after mount, in useEffect.
+// Pages whose data effects key off the town must depend on town.slug
+// (or gate on `ready`) so they refetch once the real town resolves.
+export function useTown(initial?: Town): { town: Town; ready: boolean } {
+  const [town, setTown] = useState<Town>(initial || DEFAULT_TOWN);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!initial) setTown(townFromUrl());
+    setReady(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return { town, ready };
+}
+
+// Valid ?town= slug only (no localStorage, no default): forms that must
+// start blank use this to preselect solely from an explicit valid link.
+export function validTownSlugFromUrl(): string | null {
+  if (typeof window === 'undefined') return null;
+  const slug = new URLSearchParams(window.location.search).get('town');
+  return slug && TOWNS.some((t) => t.slug === slug && !t.comingSoon) ? slug : null;
+}

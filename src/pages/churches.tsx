@@ -3,13 +3,21 @@ import { LineIcon, IconTile } from '../components/Icons';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
-import { townFromUrl } from '../lib/towns';
+import { useTown } from '../lib/towns';
 import { LogoLockup } from '../components/Logo';
 import { TownSelect } from '../components/TownSelect';
 import { isPublished, isPaid, sourcedAccessible } from '../lib/trust';
+import { fetchPublishedBusinesses } from '../lib/seo-data';
 
-export default function Churches() {
-  const [town] = useState(() => townFromUrl());
+// Empty-state pages are noindex (and out of the sitemap) until a real
+// listing exists; the next build after one is added flips this back.
+export async function getStaticProps() {
+  const all = await fetchPublishedBusinesses();
+  return { props: { hasAny: all.some((b: any) => b.category === 'Church') } };
+}
+
+export default function Churches({ hasAny }: { hasAny?: boolean }) {
+  const { town } = useTown();
   const [churches, setChurches] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -25,7 +33,7 @@ export default function Churches() {
     <div style={{ background: '#F2F5F8', minHeight: '100vh' }}>
       <Seo title={`Churches in ${town.name}, ${town.state} — Main & Muse`}
         description={`Churches in ${town.name}, ${town.state}: worship times, locations, accessibility, and a warm welcome for residents, newcomers, and visitors alike.`}
-        path="/churches/" />
+        path="/churches/" noindex={!hasAny} />
       <div style={{ maxWidth: 720, margin: '0 auto', padding: 16 }}>
         <Link href={`/town/${town.slug}`} style={{ color: '#1B2A4A', fontSize: 14 }}>← {town.name} town page</Link>
         <div style={{ margin: '14px 0 4px' }}><LogoLockup size={40} subtitle={`${town.name}, ${town.state}`} /></div>

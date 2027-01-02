@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import Link from 'next/link';
+import { NoIndex } from '../components/Seo';
 
 const input: React.CSSProperties = { width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ccc', marginTop: 4, boxSizing: 'border-box' };
 const label: React.CSSProperties = { display: 'block', marginBottom: 12, fontSize: 14, fontWeight: 600 };
@@ -31,6 +32,7 @@ export default function Admin() {
 
   return (
     <div style={{ maxWidth: 520, margin: '0 auto', padding: 16 }}>
+      <NoIndex />
       <Link href="/map/" style={{ color: '#1B2A4A', fontSize: 14 }}>← Map</Link>
       <h1 style={{ fontSize: 26 }}>Approve a premium claim</h1>
       <p style={{ color: '#555', lineHeight: 1.55 }}>

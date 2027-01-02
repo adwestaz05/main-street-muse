@@ -13,7 +13,7 @@ const btn: React.CSSProperties = {
 export default function NotFound() {
   return (
     <div style={{ background: '#F2F5F8', minHeight: '100vh', fontFamily: 'system-ui,-apple-system,sans-serif', color: '#2E3440' }}>
-      <Seo title="Page not found — Main & Muse" description="That page wandered off main street. Explore small historic towns, shops, deals, and history — free, no app download." path="/404/" />
+      <Seo title="Page not found — Main & Muse" description="That page wandered off main street. Explore small historic towns, shops, deals, and history — free, no app download." path="/404/" noindex />
       <header style={{ background: `linear-gradient(135deg,${DEEP},${NAVY})`, color: 'white', padding: '48px 20px 40px', textAlign: 'center', borderBottom: `3px solid ${GOLD}` }}>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}><LogoLockup size={52} dark /></div>
         <p style={{ letterSpacing: 3, fontSize: 12, fontWeight: 800, color: '#FFD9A8', margin: '0 0 10px' }}>404 · OFF THE MAP</p>

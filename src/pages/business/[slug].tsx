@@ -3,7 +3,9 @@ import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Link from 'next/link';
 import { supabase, BUSINESS_COLUMNS_EXT, BUSINESS_COLUMNS } from '../../lib/supabase';
-import { TOWNS } from '../../lib/towns';
+import { TOWNS, townOgImage, townLocale, currencySymbol } from '../../lib/towns';
+import { fetchPublishedBusinesses, fetchBusinessExtras, parseOpeningHours } from '../../lib/seo-data';
+import { SITE_URL, absoluteUrl } from '../../components/Seo';
 import QRCode from 'qrcode';
 import { isService, tradeIcon } from '../../lib/services';
 import { getTheme } from '../../lib/themes';
@@ -12,24 +14,54 @@ import { normalizeSectionOrder, safePhoto, SectionKey } from '../../lib/sections
 import { trackPageView } from '../../lib/track';
 import { isPaid, isPublished, visibleSpecial, couponOffered, accessSourced, sourcedAccessible, licensedPhoto, CATEGORY_PLACEHOLDER } from '../../lib/trust';
 
+// Preview-only sample menu. Prices are formatted with the town's currency
+// symbol at render time (GBP for St Andrews, never a hard-coded $).
 const SAMPLE_MENU = [
-  { section: 'Favorites', name: 'House Special', description: 'Your signature item, described in your words.', price: '$12', photo_url: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400' },
-  { section: 'Favorites', name: 'Seasonal Offering', description: 'Rotate specials whenever you like — you edit this page.', price: '$9', photo_url: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400' },
-  { section: 'More', name: 'Gift Cards & Merch', description: 'List products, services, or experiences here.', price: 'From $25' },
+  { section: 'Favorites', name: 'House Special', description: 'Your signature item, described in your words.', priceAmount: 12, photo_url: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400' },
+  { section: 'Favorites', name: 'Seasonal Offering', description: 'Rotate specials whenever you like — you edit this page.', priceAmount: 9, photo_url: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400' },
+  { section: 'More', name: 'Gift Cards & Merch', description: 'List products, services, or experiences here.', priceAmount: 25, pricePrefix: 'From ' },
 ];
 
-export default function BusinessPage() {
+// Prerender every published business at build time (anon REST, public
+// columns only) so crawlers/unfurlers get unique title/description/
+// canonical/OG/H1/LocalBusiness JSON-LD in the HTML. Static export has no
+// fallback:'blocking', so functions/business/[slug].js serves the
+// prerendered file when it exists and falls back to the
+// /business-shell/ page for slugs created after the build (that shell
+// loads live data client-side, as this page did before prerendering).
+export async function getStaticPaths() {
+  const businesses = await fetchPublishedBusinesses();
+  return {
+    paths: businesses.map((b: any) => ({ params: { slug: b.slug } })),
+    fallback: false,
+  };
+}
+export async function getStaticProps({ params }: { params: { slug: string } }) {
+  const businesses = await fetchPublishedBusinesses();
+  const biz = businesses.find((b: any) => b.slug === params.slug) || null;
+  if (!biz) return { props: { initialBiz: null, initialPhotos: [], initialReviews: [] } };
+  const { photos, reviews } = await fetchBusinessExtras(biz.id);
+  return { props: { initialBiz: biz, initialPhotos: photos, initialReviews: reviews } };
+}
+
+export default function BusinessPage({ initialBiz, initialPhotos, initialReviews }: {
+  initialBiz?: any; initialPhotos?: string[]; initialReviews?: any[];
+} = {}) {
   const router = useRouter();
-  const pathSlug = typeof window !== 'undefined' ? decodeURIComponent(window.location.pathname.split('/').filter(Boolean).pop() || '') : '';
-  const slug = (router.query.slug as string) || (pathSlug !== '[slug]' ? pathSlug : '');
+  // Hydration-safe: slug resolves after mount (router query, else path).
+  const [slug, setSlug] = useState('');
+  useEffect(() => {
+    const pathSlug = decodeURIComponent(window.location.pathname.split('/').filter(Boolean).pop() || '');
+    setSlug((router.query.slug as string) || (pathSlug !== '[slug]' ? pathSlug : ''));
+  }, [router.query.slug]);
   const { preview } = router.query;
-  const [biz, setBiz] = useState<any>(null);
-  const [photos, setPhotos] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [biz, setBiz] = useState<any>(initialBiz || null);
+  const [photos, setPhotos] = useState<string[]>(initialPhotos || []);
+  const [loading, setLoading] = useState(!initialBiz);
   const [coupon, setCoupon] = useState<{ code: string; qr: string; expires_at: string } | null>(null);
   const [couponMsg, setCouponMsg] = useState('');
   const [shared, setShared] = useState(false);
-  const [reviews, setReviews] = useState<any[]>([]);
+  const [reviews, setReviews] = useState<any[]>(initialReviews || []);
   const [reviewForm, setReviewForm] = useState({ name: '', stars: 5, text: '' });
   const [reviewMsg, setReviewMsg] = useState('');
 
@@ -45,7 +77,7 @@ export default function BusinessPage() {
       if (error) {
         ({ data, error } = await supabase.from('businesses').select(BUSINESS_COLUMNS).eq('slug', slug).single());
       }
-      if (error || !data || !isPublished(data)) { setBiz(null); setLoading(false); return; }
+      if (error || !data || !isPublished(data)) { if (!initialBiz) setBiz(null); setLoading(false); return; }
       trackPageView('business', data.slug, data.town || 'galena');
       let { data: rows }: { data: any } = await supabase.from('business_photos').select('url,is_primary,photo_source,photo_credit,photo_license').eq('business_id', data.id);
       if (!rows) ({ data: rows } = await supabase.from('business_photos').select('url,is_primary').eq('business_id', data.id));
@@ -65,11 +97,23 @@ export default function BusinessPage() {
   }, [slug]);
 
   if (loading) return <div style={{ padding: 24 }}>Loading…</div>;
-  if (!biz) return (<div style={{ padding: 24 }}><p>Business not found.</p><Link href="/map/">← Back to map</Link></div>);
+  if (!biz) return (
+    <div style={{ padding: 24 }}>
+      <Head>
+        <title>Business not found — Main &amp; Muse</title>
+        <meta key="robots" name="robots" content="noindex,follow" />
+      </Head>
+      <p>Business not found.</p><Link href="/map/">← Back to map</Link>
+    </div>
+  );
 
   const premium = isPaid(biz.tier) || preview === 'premium';
   const hero = photos[0] || CATEGORY_PLACEHOLDER;
-  const menu = Array.isArray(biz.menu_items) && biz.menu_items.length ? biz.menu_items : (preview === 'premium' ? SAMPLE_MENU : []);
+  const townForCurrency = TOWNS.find((t) => t.slug === biz.town);
+  const sampleMenu = SAMPLE_MENU.map((m) => ({
+    ...m, price: `${m.pricePrefix || ''}${currencySymbol(townForCurrency?.currency || 'USD')}${m.priceAmount}`,
+  }));
+  const menu = Array.isArray(biz.menu_items) && biz.menu_items.length ? biz.menu_items : (preview === 'premium' ? sampleMenu : []);
   const sections: string[] = Array.from(new Set<string>(menu.map((m: any) => m.section || 'Menu')));
   const website = biz.website && /^https:\/\//.test(biz.website) ? biz.website : null;
   const accessLabel = sourcedAccessible(biz) ? `♿ Accessible entrance — reported by ${biz.access_source}${biz.access_checked_at ? `, checked ${biz.access_checked_at}` : ''}. Please call ahead to confirm.` : 'Accessibility not reported — please call ahead.';
@@ -233,33 +277,55 @@ export default function BusinessPage() {
   };
   const sectionOrder = normalizeSectionOrder(biz.section_order);
 
-  // Per-shop SEO + structured data. NOTE: this page is a client-rendered
-  // static export, so these tags only enter the DOM after the business
-  // loads in the browser — crawlers that don't run JS see the _app
-  // defaults instead. JS-rendering crawlers (Google) and link unfurlers
-  // that execute JS will pick them up.
+  // Per-shop SEO + structured data. Prerendered into the HTML at build
+  // time (getStaticProps above); the client refresh keeps it current for
+  // slugs served from the business shell.
   const townObj = TOWNS.find((t) => t.slug === biz.town);
   const townLabel = townObj ? `${townObj.name}, ${townObj.state}`
     : String(biz.town || 'Galena').replace(/-/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase());
   const seoTitle = `${biz.name} — ${townLabel} | Main & Muse`;
+  const special = visibleSpecial(biz);
   const rawDescription = biz.description
-    || (biz.special ? `Today's special at ${biz.name} in ${townLabel}: ${biz.special}` : null)
+    || (special ? `Today's special at ${biz.name} in ${townLabel}: ${special}` : null)
     || `${biz.name} is a ${biz.category || 'local business'} in ${townLabel}. See hours, specials, photos and reviews on Main & Muse.`;
   const flatDescription = String(rawDescription).replace(/\s+/g, ' ').trim();
   const seoDescription = flatDescription.length > 160
     ? `${flatDescription.slice(0, 157).replace(/\s+\S*$/, '')}…`
     : flatDescription;
-  const canonicalUrl = `https://mainandmuse.com/business/${encodeURIComponent(biz.slug)}`;
+  const canonicalUrl = `${SITE_URL}/business/${encodeURIComponent(biz.slug)}/`;
+  // Share image: licensed business photo if there is one, else the town's
+  // 1200x630 og image. Always absolute (relative og:image is ignored by
+  // most unfurlers); the category placeholder SVG is never a share image.
+  const ogImage = photos[0] || absoluteUrl(townObj ? townOgImage(townObj) : '/og-default.jpg');
+  const ogIsAsset = /\/(og-default\.jpg|og\/town-[a-z0-9-]+\.jpg)$/.test(ogImage);
+  const ogLocale = townObj && townLocale(townObj) === 'en-GB' ? 'en_GB' : 'en_US';
   // Real menu only — never publish the SAMPLE_MENU preview as structured data.
   const realMenu = Array.isArray(biz.menu_items) && biz.menu_items.length ? biz.menu_items : null;
   const menuSections: string[] = realMenu
     ? Array.from(new Set<string>(realMenu.map((m: any) => m.section || 'Menu'))) : [];
+  // Price currency comes from the town (GBP for St Andrews). A symbol
+  // that disagrees with the town currency is omitted, never converted.
+  const townCurrency = townObj?.currency || 'USD';
   const priceOffer = (price: any) => {
-    const m = String(price || '').trim().match(/^\$?(\d+(?:\.\d{1,2})?)$/);
-    return m ? { '@type': 'Offer', price: Number(m[1]), priceCurrency: 'USD' } : undefined;
+    const m = String(price || '').trim().match(/^([$£€])?\s?(\d+(?:\.\d{1,2})?)$/);
+    if (!m) return undefined;
+    const symbolCurrency = m[1] === '£' ? 'GBP' : m[1] === '€' ? 'EUR' : m[1] === '$' ? 'USD' : townCurrency;
+    if (symbolCurrency !== townCurrency) return undefined;
+    return { '@type': 'Offer', price: Number(m[2]), priceCurrency: townCurrency };
   };
   const lat = Number(biz.lat);
   const lng = Number(biz.lng);
+  // Address is free text ("235 N Main St, Galena, IL"). Keep the street
+  // part as streetAddress, locality/region/country from the town record,
+  // and lift a postcode/ZIP out only when one is actually written there.
+  const postalCode = biz.address
+    ? (String(biz.address).match(/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i)
+      || String(biz.address).match(/\b\d{5}(?:-\d{4})?\b/) || [null])[0]
+    : null;
+  const streetAddress = biz.address
+    ? String(biz.address).split(',')[0].trim() || String(biz.address)
+    : null;
+  const openingHours = parseOpeningHours(biz.hours);
   const jsonLd: Record<string, any> = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
@@ -267,21 +333,26 @@ export default function BusinessPage() {
     description: biz.description || seoDescription,
     url: canonicalUrl,
     ...(biz.phone ? { telephone: biz.phone } : {}),
-    // Public listing email only — owner_email is never selected.
-    ...(biz.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(biz.email) ? { email: biz.email } : {}),
-    ...(hero ? { image: hero } : {}),
+    // No email in structured data: the contact email collected on /add
+    // is private (owner_email) and is never displayed or published.
+    image: ogImage,
     ...(biz.address ? {
       address: {
         '@type': 'PostalAddress',
-        streetAddress: biz.address,
-        ...(townObj ? { addressLocality: townObj.name, addressRegion: townObj.state } : {}),
-        addressCountry: 'US',
+        streetAddress,
+        ...(townObj ? { addressLocality: townObj.name } : {}),
+        ...(townObj && townObj.country === 'US' ? { addressRegion: townObj.state } : {}),
+        ...(postalCode ? { postalCode } : {}),
+        addressCountry: townObj?.country || 'US',
       },
     } : {}),
     ...(Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0)
       ? { geo: { '@type': 'GeoCoordinates', latitude: lat, longitude: lng } } : {}),
+    // Only when the free-text hours parse strictly (see seo-data.ts);
+    // seasonal/qualified hours are omitted rather than guessed.
+    ...(openingHours ? { openingHoursSpecification: openingHours } : {}),
     ...(website ? { sameAs: [website] } : {}),
-    ...(biz.special ? { makesOffer: { '@type': 'Offer', name: biz.special } } : {}),
+    ...(special ? { makesOffer: { '@type': 'Offer', name: special } } : {}),
     ...(realMenu ? {
       hasMenu: {
         '@type': 'Menu',
@@ -299,7 +370,8 @@ export default function BusinessPage() {
         })),
       },
     } : {}),
-    ...(reviews.length && avgStars ? {
+    // Rating only when reviews are actually visible on the page (premium).
+    ...(premium && reviews.length && avgStars ? {
       aggregateRating: {
         '@type': 'AggregateRating',
         ratingValue: Number(avgStars.toFixed(1)),
@@ -318,21 +390,22 @@ export default function BusinessPage() {
     <div style={{ background: theme.bg, minHeight: '100vh', color: theme.ink }}>
       <Head>
         <title>{seoTitle}</title>
-        <meta name="description" content={seoDescription} />
-        {/* key="canonical": _app also emits a homepage canonical and
-            next/head does not dedupe link tags — _app's needs the same
-            key (or removal) or both canonicals will be in the DOM. */}
+        <meta key="description" name="description" content={seoDescription} />
         <link key="canonical" rel="canonical" href={canonicalUrl} />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Main & Muse" />
-        <meta property="og:title" content={seoTitle} />
-        <meta property="og:description" content={seoDescription} />
-        <meta property="og:url" content={canonicalUrl} />
-        {hero && <meta property="og:image" content={hero} />}
-        <meta name="twitter:card" content={hero ? 'summary_large_image' : 'summary'} />
-        <meta name="twitter:title" content={seoTitle} />
-        <meta name="twitter:description" content={seoDescription} />
-        {hero && <meta name="twitter:image" content={hero} />}
+        <meta key="og:type" property="og:type" content="website" />
+        <meta key="og:site_name" property="og:site_name" content="Main & Muse" />
+        <meta key="og:locale" property="og:locale" content={ogLocale} />
+        <meta key="og:title" property="og:title" content={seoTitle} />
+        <meta key="og:description" property="og:description" content={seoDescription} />
+        <meta key="og:url" property="og:url" content={canonicalUrl} />
+        <meta key="og:image" property="og:image" content={ogImage} />
+        {ogIsAsset && <meta key="og:image:width" property="og:image:width" content="1200" />}
+        {ogIsAsset && <meta key="og:image:height" property="og:image:height" content="630" />}
+        {ogIsAsset && <meta key="og:image:type" property="og:image:type" content="image/jpeg" />}
+        <meta key="twitter:card" name="twitter:card" content="summary_large_image" />
+        <meta key="twitter:title" name="twitter:title" content={seoTitle} />
+        <meta key="twitter:description" name="twitter:description" content={seoDescription} />
+        <meta key="twitter:image" name="twitter:image" content={ogImage} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml }} />
       </Head>
       <Link href={`/map/?town=${biz.town || 'galena'}&biz=${biz.slug}`} aria-label="Close and back to map"

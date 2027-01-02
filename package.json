@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "prebuild": "node scripts/make-icons.js && node scripts/make-photos.js && node scripts/make-video.js && node scripts/make-sitemap.js"
+    "prebuild": "node scripts/make-icons.js && node scripts/make-photos.js && node scripts/make-video.js && node scripts/make-og-assets.js && node scripts/make-sitemap.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

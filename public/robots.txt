@@ -3,131 +3,153 @@ Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: GPTBot
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: Perplexity-User
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: Claude-User
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: Googlebot
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: Applebot
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: Meta-ExternalAgent
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: Amazonbot
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: YouBot
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: DuckDuckBot
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: DuckAssistBot
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: Bravebot
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: cohere-ai
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: MistralAI-User
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /admin/
 Disallow: /edit/
 Disallow: /redeem/
+Disallow: /business-shell/
 
 Sitemap: https://mainandmuse.com/sitemap.xml

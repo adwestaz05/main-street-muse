@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../lib/supabase';
+import { NoIndex } from '../components/Seo';
 
 type Coupon = {
   status: string; business?: string; special?: string;
@@ -45,6 +46,7 @@ export default function Redeem() {
 
   return (
     <div style={{ background: '#F2F5F8', minHeight: '100vh' }}>
+      <NoIndex />
       <div style={{ maxWidth: 520, margin: '0 auto', padding: 16 }}>
         <Link href="/map/" style={{ color: '#1B2A4A', fontSize: 14 }}>← Back to map</Link>
         <h1 style={{ fontSize: 28, margin: '10px 0 4px' }}>Redeem a coupon</h1>

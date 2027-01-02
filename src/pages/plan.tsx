@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
 import { isPublished, couponOffered, sourcedAccessible, licensedPhoto, CATEGORY_PLACEHOLDER, isPaid } from '../lib/trust';
-import { townFromUrl } from '../lib/towns';
+import { useTown } from '../lib/towns';
 import { isService } from '../lib/services';
 import { TownSelect } from '../components/TownSelect';
 import { LogoMark } from '../components/Logo';
@@ -60,7 +60,7 @@ const fmt = (min: number) => {
 };
 
 export default function Plan() {
-  const [town] = useState(() => townFromUrl());
+  const { town } = useTown();
   const [bizs, setBizs] = useState<Biz[]>([]);
   const [prompt, setPrompt] = useState('');
   const [heard, setHeard] = useState('');
@@ -115,7 +115,7 @@ export default function Plan() {
         reviews: rateBy[b.id]?.n || 0,
       })));
     })();
-  }, []);
+  }, [town.slug]);
 
   // Natural-language prompt -> planner controls.
   function applyPrompt(text: string) {
@@ -254,7 +254,7 @@ export default function Plan() {
     <div style={{ background: '#F2F5F8', minHeight: '100vh', color: '#2E3440' }}>
       <Seo title={`Plan my ${town.name} day — Main & Muse`}
         description={`Build a walkable ${town.name}, ${town.state} itinerary around your time, interests, budget, and accessibility needs — coffee, lunch, shops, and history.`}
-        path="/plan/" image={town.heroPhoto} />
+        path="/plan/" image={`/og/town-${town.slug}.jpg`} />
       {/* Hero */}
       <header style={{ position: 'relative', color: 'white' }}>
         <img src={town.heroPhoto} alt={`Illustrative main-street photo for ${town.name}`}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase, BUSINESS_COLUMNS } from '../lib/supabase';
 import { LogoMark } from '../components/Logo';
-import { TOWNS, townFromUrl } from '../lib/towns';
+import { TOWNS, useTown } from '../lib/towns';
 import { LineIcon } from '../components/Icons';
 import { isPublished, visibleSpecial, sourcedAccessible, licensedPhoto, CATEGORY_PLACEHOLDER, isPaid } from '../lib/trust';
 
@@ -21,7 +21,6 @@ interface Business {
   description: string | null;
   hours: string | null;
   phone: string | null;
-  email: string | null;
   website: string | null;
   accessible: boolean | null;
   family_friendly?: boolean | null;
@@ -48,7 +47,6 @@ function safePhotoUrl(value: string | undefined): string {
   return safeHttpsUrl(value) || CATEGORY_PLACEHOLDER;
 }
 function safeTel(value: string): string { return value.replace(/[^+0-9]/g, ''); }
-function safeEmail(value: string): string | null { return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(value) ? value : null; }
 
 function distanceMeters(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
   const R = 6371000, rad = Math.PI / 180;
@@ -76,7 +74,7 @@ const AMENITY_ICONS: { key: keyof Business; icon: string; label: string }[] = [
 
 
 export default function Home() {
-  const [town] = useState(() => townFromUrl());
+  const { town, ready: townReady } = useTown();
   const MAIN_STREET = town.center;
   const containerRef = useRef<HTMLDivElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
@@ -151,10 +149,10 @@ export default function Home() {
       setBusinesses(withPhotos);
     }
     loadBusinesses();
-  }, []);
+  }, [town.slug]);
 
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
+    if (!townReady || !containerRef.current || mapRef.current) return;
 
     if (!MAPBOX_TOKEN) {
       setDomStatus('Add Mapbox token');
@@ -185,7 +183,7 @@ export default function Home() {
           container: containerRef.current,
           style: 'mapbox://styles/mapbox/standard',
           center: [MAIN_STREET.lng, MAIN_STREET.lat],
-          zoom: 16.8,
+          zoom: town.zoom,
           pitch: 60,
           bearing: 5,
           antialias: true,
@@ -246,12 +244,14 @@ export default function Home() {
         mapRef.current = null;
       }
     };
-  }, []);
+  }, [townReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!ready || !mapRef.current || businesses.length === 0) return;
     const map = mapRef.current;
     const mapboxgl = (window as any).mapboxgl;
+    Object.values(markersRef.current).forEach(({ marker }) => marker.remove());
+    markersRef.current = {};
 
     businesses.forEach((biz) => {
       if (!biz.lat || !biz.lng) return;
@@ -280,11 +280,9 @@ export default function Home() {
         : '';
 
       const website = safeHttpsUrl(biz.website);
-      const email = biz.email ? safeEmail(biz.email) : null;
       const contactLines = [
         biz.hours ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Hours:</strong> ${escapeHtml(biz.hours)}</div>` : '',
         biz.phone ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Phone:</strong> <a href="tel:${escapeHtml(safeTel(biz.phone))}" style="color:#1B2A4A">${escapeHtml(biz.phone)}</a></div>` : '',
-        email ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}" style="color:#1B2A4A">${escapeHtml(email)}</a></div>` : '',
         website ? `<div style="font-size:13px;color:#333;margin:3px 0"><strong>Web:</strong> <a href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer" style="color:#1B2A4A">${escapeHtml(website.replace(/^https:\/\//, ''))}</a></div>` : '',
       ].filter(Boolean).join('');
 
@@ -365,7 +363,7 @@ export default function Home() {
       const marker = new mapboxgl.Marker({ element: el }).setLngLat([h.lng, h.lat]).setPopup(popup).addTo(map);
       historyMarkersRef.current.push(marker);
     });
-  }, [ready, showHistory]);
+  }, [ready, showHistory, town]);
 
   const shown = businesses.filter((b) => !accessibleOnly || sourcedAccessible(b));
   const nearest = userLoc

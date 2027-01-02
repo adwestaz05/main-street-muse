@@ -7,6 +7,9 @@ import { TOWNS } from '../lib/towns';
 import { isPublished } from '../lib/trust';
 import { OwnerKeyCompact } from '../components/OwnerKey';
 import { FormChrome, formInput, formLabel } from '../components/SiteChrome';
+import { Turnstile } from '../components/Turnstile';
+import { submitForm } from '../lib/submit';
+import { NoIndex } from '../components/Seo';
 
 const input = formInput;
 const label = formLabel;
@@ -23,6 +26,7 @@ export default function Claim() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
   const [msg, setMsg] = useState('');
   const [saving, setSaving] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
 
   useEffect(() => { if (querySlug) setSlug(querySlug); }, [querySlug]);
 
@@ -41,13 +45,15 @@ export default function Claim() {
       business_slug: slug, ...form,
       message: `[${plan === 'free' ? 'Free claim' : 'Premium claim'}] ${form.message}`.trim(),
     };
-    let { error } = await supabase.from('business_claims').insert({ ...payload, ref_code: getRef() });
-    if (error && /ref_code/.test(error.message || '')) {
-      // Pre-migration database: retry without ref_code
-      ({ error } = await supabase.from('business_claims').insert(payload));
-    }
+    const result = await submitForm('claim', { ...payload, ref_code: getRef() }, turnstileToken, async () => {
+      let { error } = await supabase.from('business_claims').insert({ ...payload, ref_code: getRef() });
+      if (error && /ref_code/.test(error.message || '')) {
+        ({ error } = await supabase.from('business_claims').insert(payload));
+      }
+      return { error };
+    });
     setSaving(false);
-    if (error) setMsg('Online claim is not activated yet — please reach out to Main & Muse and mention your shop name.');
+    if (!result.ok) setMsg('Online claim is not activated yet — please reach out to Main & Muse and mention your shop name.');
     else setMsg(plan === 'free'
       ? 'Claim received ✓ We verify ownership by hand, then send your free listing setup + private edit code. No card, no contract.'
       : 'Claim received ✓ We will verify ownership and send your premium page setup + edit code.');
@@ -55,6 +61,7 @@ export default function Claim() {
 
   return (
     <FormChrome title="Claim your listing" sub="Free listing or Premium page — claim it, verify it's yours, and edit it yourself with a private code.">
+      <NoIndex />
       <Link href={slug ? `/business/${slug}` : '/'} style={{ color: '#1B2A4A', fontSize: 14 }}>← Back</Link>
 
       <p style={{ color: '#555', lineHeight: 1.55 }}>
@@ -96,6 +103,7 @@ export default function Claim() {
         <label style={label}>Email *<input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} style={input} /></label>
         <label style={label}>Phone<input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} style={input} /></label>
         <label style={label}>Anything we should know?<textarea rows={3} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} style={input} placeholder="Best way to verify it's your shop, best time to reach me…" /></label>
+        <Turnstile onToken={setTurnstileToken} />
         {msg && <p role="status" style={{ color: msg.startsWith('Claim received') ? '#1B2A4A' : '#b00', lineHeight: 1.55 }}>{msg}</p>}
         <button disabled={saving} type="submit" style={{ background: '#1B2A4A', color: 'white', border: 'none', padding: '13px 22px', borderRadius: 12, fontWeight: 700, cursor: 'pointer', minHeight: 52 }}>
           {saving ? 'Sending…' : plan === 'free' ? 'Claim my free listing' : 'Claim my premium page'}

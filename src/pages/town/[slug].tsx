@@ -3,12 +3,14 @@ import { LineIcon, IconTile } from '../../components/Icons';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { supabase } from '../../lib/supabase';
-import { TOWNS, getTown } from '../../lib/towns';
+import { TOWNS, getTown, townOgImage, townLocale } from '../../lib/towns';
+import { fetchPublishedBusinesses, fetchTownEvents } from '../../lib/seo-data';
+import Seo, { SITE_URL, absoluteUrl } from '../../components/Seo';
 import { isPublished, visibleSpecial } from '../../lib/trust';
-import Seo from '../../components/Seo';
 import { isService } from '../../lib/services';
 import { LogoLockup } from '../../components/Logo';
 import { trackPageView } from '../../lib/track';
+import { submitForm } from '../../lib/submit';
 
 const GREEN = '#1B2A4A', BRICK = '#9A4E20', GOLD = '#C9973F';
 const serif = "Georgia, 'Times New Roman', serif";
@@ -25,16 +27,42 @@ export async function getStaticPaths() {
   };
 }
 export async function getStaticProps({ params }: { params: { slug: string } }) {
-  return { props: { slug: params.slug } };
+  // Crawlable business list / counts / events in the static HTML (anon
+  // REST, public columns). The client refresh below keeps them live
+  // between deploys; a fetch failure degrades to empty, never a dead build.
+  const [all, events] = await Promise.all([
+    fetchPublishedBusinesses(),
+    fetchTownEvents(params.slug),
+  ]);
+  const businesses = all
+    .filter((b: any) => (b.town || 'galena') === params.slug)
+    .map((b: any) => ({
+      slug: b.slug, name: b.name, category: b.category || null,
+      listing_type: b.listing_type || null, town: b.town || params.slug,
+      approved: b.approved ?? null, special: b.special || null,
+    }))
+    .sort((a: any, b: any) => a.name.localeCompare(b.name));
+  return { props: { slug: params.slug, initialBusinesses: businesses, initialEvents: events } };
 }
 
-export default function TownPage({ slug: staticSlug }: { slug?: string }) {
+function countsFor(rows: any[]) {
+  return {
+    shops: rows.filter((b) => !isService(b) && b.category !== 'Church').length,
+    services: rows.filter((b) => isService(b)).length,
+    churches: rows.filter((b) => b.category === 'Church').length,
+    deals: rows.filter((b) => !!visibleSpecial(b)).length,
+  };
+}
+
+export default function TownPage({ slug: staticSlug, initialBusinesses, initialEvents }: {
+  slug?: string; initialBusinesses?: any[]; initialEvents?: any[];
+}) {
   const router = useRouter();
-  const pathSlug = typeof window !== 'undefined' ? decodeURIComponent(window.location.pathname.split('/').filter(Boolean).pop() || '') : '';
-  const slug = (router.query.slug as string) || staticSlug || (pathSlug !== '[slug]' ? pathSlug : '');
+  const slug = (router.query.slug as string) || staticSlug || '';
   const town = getTown(slug);
-  const [counts, setCounts] = useState({ shops: 0, services: 0, churches: 0, deals: 0 });
-  const [events, setEvents] = useState<any[]>([]);
+  const [businesses, setBusinesses] = useState<any[]>(initialBusinesses || []);
+  const [counts, setCounts] = useState(() => countsFor(initialBusinesses || []));
+  const [events, setEvents] = useState<any[]>(initialEvents || []);
   const [factIdx, setFactIdx] = useState(0);
   const [evForm, setEvForm] = useState({ title: '', event_date: '', event_time: '', location: '', description: '', submitted_by: '' });
   const [evMsg, setEvMsg] = useState('');
@@ -43,14 +71,10 @@ export default function TownPage({ slug: staticSlug }: { slug?: string }) {
     if (!slug) return;
     if (town.slug === slug) { trackPageView('town', town.slug, town.slug); try { localStorage.setItem('msm-town', town.slug); } catch (e) {} }
     setFactIdx(new Date().getDate() % town.didYouKnow.length);
-    supabase.from('businesses').select('slug,category,listing_type,town,approved,special').then(({ data }) => {
-      const rows = ((data as any[]) || []).filter((b) => isPublished(b) && (b.town || 'galena') === town.slug);
-      setCounts({
-        shops: rows.filter((b) => !isService(b) && b.category !== 'Church').length,
-        services: rows.filter((b) => isService(b)).length,
-        churches: rows.filter((b) => b.category === 'Church').length,
-        deals: rows.filter((b) => !!visibleSpecial(b)).length,
-      });
+    supabase.from('businesses').select('slug,name,category,listing_type,town,approved,special').then(({ data }) => {
+      const rows = ((data as any[]) || []).filter((b) => isPublished(b) && (b.town || 'galena') === town.slug)
+        .sort((a: any, b: any) => String(a.name).localeCompare(String(b.name)));
+      if (rows.length) { setBusinesses(rows); setCounts(countsFor(rows)); }
     });
     supabase.from('town_events').select('*').eq('town', town.slug).eq('approved', true)
       .gte('event_date', new Date().toISOString().slice(0, 10))
@@ -61,14 +85,18 @@ export default function TownPage({ slug: staticSlug }: { slug?: string }) {
 
   async function submitEvent(e: React.FormEvent) {
     e.preventDefault();
-    const { error } = await supabase.from('town_events').insert({ ...evForm, town: town.slug });
-    if (error) setEvMsg('Event calendar is not activated yet — check back soon.');
+    const payload = { ...evForm, town: town.slug };
+    const result = await submitForm('event', payload, '', async () => {
+      const { error } = await supabase.from('town_events').insert(payload);
+      return { error };
+    });
+    if (!result.ok) setEvMsg('Event calendar is not activated yet — check back soon.');
     else {
       setEvMsg('Thanks! Your event will appear after a quick review.');
       setEvForm({ title: '', event_date: '', event_time: '', location: '', description: '', submitted_by: '' });
     }
   }
-  const fmtDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  const fmtDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString(townLocale(town), { weekday: 'short', month: 'short', day: 'numeric' });
 // Event photo: event's own image_url if present, else a category-matched
 // Unsplash scene (free license). Decorative mood photo, not the event itself.
 const EVENT_PHOTOS: [RegExp, string][] = [
@@ -91,7 +119,38 @@ const eventPhoto = (ev: any) =>
     <div style={{ background: '#F2F5F8', minHeight: '100vh', color: '#2E3440' }}>
       <Seo title={`${town.name}, ${town.state} visitor guide${town.showcase ? ' (showcase town)' : ''} — shops, deals & history | Main & Muse`}
         description={`${town.showcase ? 'Showcase town. ' : ''}${town.tagline} Explore ${town.name} shops, coupon specials, historic sites, churches, services, and events — free, no app download.`}
-        path={`/town/${town.slug}/`} image={town.heroPhoto} />
+        path={`/town/${town.slug}/`} image={townOgImage(town)}
+        locale={townLocale(town) === 'en-GB' ? 'en_GB' : 'en_US'} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'TouristDestination',
+            name: `${town.name}, ${town.state}`,
+            description: town.tagline,
+            url: `${SITE_URL}/town/${town.slug}/`,
+            image: absoluteUrl(townOgImage(town)),
+            geo: { '@type': 'GeoCoordinates', latitude: town.center.lat, longitude: town.center.lng },
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: town.name,
+              ...(town.country === 'US' ? { addressRegion: town.state } : {}),
+              addressCountry: town.country,
+            },
+          },
+          ...(businesses.length ? [{
+            '@type': 'ItemList',
+            name: `Shops & places in ${town.name}, ${town.state}`,
+            numberOfItems: businesses.length,
+            itemListElement: businesses.map((b: any, i: number) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              name: b.name,
+              url: `${SITE_URL}/business/${b.slug}/`,
+            })),
+          }] : []),
+        ],
+      }).replace(/</g, '\\u003c') }} />
       <header style={{ position: 'relative', color: 'white' }}>
         <img src={town.heroPhoto} alt={`Illustrative main-street photo for ${town.name}, ${town.state}`}
           style={{ width: '100%', height: 'min(56vh, 480px)', objectFit: 'cover', display: 'block' }} />
@@ -154,6 +213,32 @@ const eventPhoto = (ev: any) =>
           ))}
         </div>
 
+        {/* Crawlable business list — prerendered at build time so search
+            engines and no-JS visitors see every listing + count. */}
+        <section aria-label={`Shops and places in ${town.name}`} style={{ margin: '26px 0' }}>
+          <h2 style={{ fontFamily: serif, fontSize: 32, color: GREEN, margin: '0 0 6px' }}>
+            Shops &amp; places in {town.name}
+          </h2>
+          <p style={{ color: '#5B6B7F', lineHeight: 1.6, margin: '0 0 14px' }}>
+            {businesses.length > 0
+              ? `${businesses.length} listed place${businesses.length === 1 ? '' : 's'} in ${town.name}, ${town.state} — tap a name for hours, specials, and directions.`
+              : `Listings for ${town.name} are being gathered — check back soon, or list your business free.`}
+          </p>
+          {businesses.length > 0 && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(210px,1fr))', gap: 12 }}>
+              {businesses.map((b: any) => (
+                <Link key={b.slug} href={`/business/${b.slug}/`}
+                  style={{ textDecoration: 'none', color: 'inherit', background: 'white', border: '1px solid #D5DEE8', borderRadius: 12, padding: '14px 16px', display: 'block' }}>
+                  <strong style={{ color: GREEN, fontSize: 16, lineHeight: 1.3, display: 'block' }}>{b.name}</strong>
+                  <span style={{ color: '#5B6B7F', fontSize: 13.5, display: 'block', marginTop: 3 }}>
+                    {b.category || 'Local business'}{visibleSpecial(b) ? ' · Special today' : ''}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+
         {/* Did you know */}
         <section style={{ background: GREEN, color: 'white', borderRadius: 12, padding: '26px 24px', margin: '26px 0' }}>
           <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: 2, color: '#7A5A14' }}>DID YOU KNOW?</div>
@@ -213,11 +298,11 @@ const eventPhoto = (ev: any) =>
           <div key={ev.id} style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 16, padding: 18, marginBottom: 12, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
             <div style={{ width: 92, height: 92, flexShrink: 0, borderRadius: 12, overflow: 'hidden', border: '1px solid #D5DEE8', display: 'flex', flexDirection: 'column', boxSizing: 'border-box', boxShadow: '0 3px 8px rgba(16,26,46,0.12)' }}>
               <div style={{ background: BRICK, color: 'white', textAlign: 'center', fontWeight: 800, fontSize: 13, letterSpacing: 2, padding: '5px 0', textTransform: 'uppercase' }}>
-                {new Date(ev.event_date + 'T12:00:00').toLocaleDateString([], { month: 'short' })}
+                {new Date(ev.event_date + 'T12:00:00').toLocaleDateString(townLocale(town), { month: 'short' })}
               </div>
               <div style={{ flex: 1, background: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
                 <div style={{ fontFamily: serif, fontWeight: 800, color: GREEN, fontSize: 34, lineHeight: 1 }}>{new Date(ev.event_date + 'T12:00:00').getDate()}</div>
-                <div style={{ fontSize: 11, color: '#5B6B7F', marginTop: 2 }}>{new Date(ev.event_date + 'T12:00:00').toLocaleDateString([], { weekday: 'short' })}{ev.event_time ? ` · ${ev.event_time}` : ''}</div>
+                <div style={{ fontSize: 11, color: '#5B6B7F', marginTop: 2 }}>{new Date(ev.event_date + 'T12:00:00').toLocaleDateString(townLocale(town), { weekday: 'short' })}{ev.event_time ? ` · ${ev.event_time}` : ''}</div>
               </div>
             </div>
             <img src={eventPhoto(ev)} alt="" aria-hidden="true" loading="lazy"

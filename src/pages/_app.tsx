@@ -25,7 +25,15 @@ export default function App({ Component, pageProps }: AppProps) {
         <meta key="og:title" property="og:title" content="Main & Muse — Hidden gems on main streets around the world" />
         <meta key="og:description" property="og:description" content="Explore small-town main streets: shops, coupon specials, history, accessibility, and a day planner." />
         <meta key="og:url" property="og:url" content="https://mainandmuse.com/" />
-        <meta key="og:image" property="og:image" content="https://mainandmuse.com/icons/icon-512.png" />
+        <meta key="og:locale" property="og:locale" content="en_US" />
+        <meta key="og:image" property="og:image" content="https://mainandmuse.com/og-default.jpg" />
+        <meta key="og:image:width" property="og:image:width" content="1200" />
+        <meta key="og:image:height" property="og:image:height" content="630" />
+        <meta key="og:image:type" property="og:image:type" content="image/jpeg" />
+        <meta key="twitter:card" name="twitter:card" content="summary_large_image" />
+        <meta key="twitter:title" name="twitter:title" content="Main & Muse — Hidden gems on main streets around the world" />
+        <meta key="twitter:description" name="twitter:description" content="Explore small-town main streets: shops, coupon specials, history, accessibility, and a day planner." />
+        <meta key="twitter:image" name="twitter:image" content="https://mainandmuse.com/og-default.jpg" />
         <meta key="description" name="description" content="Explore small-town main streets: shops, coupon specials, history, accessibility, and a day planner." />
         <script
           type="application/ld+json"
@@ -58,8 +66,11 @@ export default function App({ Component, pageProps }: AppProps) {
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#1B2A4A" />
         <link rel="manifest" href="/manifest.webmanifest" />
-        <link rel="icon" href="/icons/icon-192.png" />
-        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+        <link rel="icon" href="/favicon.ico" sizes="48x48" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Main & Muse" />

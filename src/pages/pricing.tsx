@@ -7,6 +7,7 @@ import { OwnerKeySection } from '../components/OwnerKey';
 import { AiAnswerSection } from '../components/AiAnswer';
 import { VeteranSection } from '../components/Veteran';
 import { EarnedTrustRow } from '../components/EarnedTrust';
+import { getRef } from '../lib/ref';
 
 const GREEN = '#1B2A4A', BRICK = '#9A4E20', GOLD = '#C9973F', CREAM = '#F2F5F8';
 const serif = "Georgia, 'Times New Roman', serif";
@@ -81,11 +82,29 @@ const COMPARE: [string, string, string, string][] = [
   ['Featured events placement', '—', '—', 'Coming soon'],
 ];
 
+const PORTAL_URL = process.env.NEXT_PUBLIC_STRIPE_PORTAL_URL || '';
+
 export default function Pricing() {
   const [checkout, setCheckout] = useState<string | null>(null);
+  // Stripe Payment Link params, resolved after mount (hydration-safe):
+  // prefilled_promo_code applies the intro code automatically, and
+  // client_reference_id carries the sales-rep ref code (else the town)
+  // so the subscription can be attributed in Stripe.
+  const [clientRef, setClientRef] = useState<string | null>(null);
   useEffect(() => {
-    setCheckout(new URLSearchParams(window.location.search).get('checkout'));
+    const params = new URLSearchParams(window.location.search);
+    setCheckout(params.get('checkout'));
+    const town = params.get('town') || (() => { try { return localStorage.getItem('msm-town'); } catch { return null; } })();
+    const ref = getRef() || (town && /^[a-z0-9-]{2,60}$/.test(town) ? town : null);
+    setClientRef(ref);
   }, []);
+  const tierHref = (t: Tier) => {
+    if (!t.code) return t.href;
+    const u = new URL(t.href);
+    u.searchParams.set('prefilled_promo_code', t.code);
+    if (clientRef) u.searchParams.set('client_reference_id', clientRef);
+    return u.href;
+  };
   return (
     <div style={{ background: CREAM, minHeight: '100vh', color: '#2E3440' }}>
       <Seo title="Pricing for shops & services — Main & Muse" description="Free listing — no card, no contract; free while your town is in the guide. Or choose a Premium Page mini-website with coupon controls and a gold map marker. No setup fee, no long-term contract." path="/pricing/" />
@@ -152,7 +171,7 @@ export default function Pricing() {
                   </li>
                 ))}
               </ul>
-              <a href={t.href} className="no-print" style={{
+              <a href={tierHref(t)} className="no-print" style={{
                 display: 'block', textAlign: 'center', textDecoration: 'none', fontWeight: 900, fontSize: 16,
                 padding: '14px 18px', borderRadius: 12,
                 background: t.featured ? GOLD : GREEN, color: t.featured ? '#2E3440' : 'white',
@@ -161,9 +180,9 @@ export default function Pricing() {
               </a>
               {t.code && (
                 <p className="no-print" style={{ textAlign: 'center', fontSize: 13.5, lineHeight: 1.55, margin: '10px 0 0', color: t.featured ? '#CBD8E6' : '#5B6B7F' }}>
-                  Enter code{' '}
+                  Intro code{' '}
                   <strong style={{ color: t.featured ? GOLD : BRICK, letterSpacing: 0.5 }}>{t.code}</strong>{' '}
-                  for the intro price — ends Mar 31, 2027 or first 100 shops.
+                  is applied for you at checkout — ends Mar 31, 2027 or first 100 shops.
                 </p>
               )}
               {t.secondary && (
@@ -181,7 +200,7 @@ export default function Pricing() {
         <EarnedTrustRow />
 
         <p style={{ textAlign: 'center', color: '#5B6B7F', fontSize: 14 }}>
-          Founding intro pricing for our first towns — use the code shown on each plan at Stripe checkout; codes end Mar 31, 2027 or after the first 100 shops per plan. No setup fee, no long-term contract. After the first 3 intro months, Premium renews at $79.99/mo and Premium Plus at $149.99/mo (the then-current regular rates); cancel anytime before renewal and you keep access through the paid month — no cancellation fee.
+          Founding intro pricing for our first towns — the code shown on each plan is applied automatically at Stripe checkout; codes end Mar 31, 2027 or after the first 100 shops per plan. No setup fee, no long-term contract. After the first 3 intro months, Premium renews at $79.99/mo and Premium Plus at $149.99/mo (the then-current regular rates); cancel anytime before renewal and you keep access through the paid month — no cancellation fee.
         </p>
 
         <section style={{ background: 'white', border: '1px solid #D5DEE8', borderRadius: 12, padding: '26px 22px', marginTop: 26, overflowX: 'auto' }}>
@@ -227,6 +246,14 @@ export default function Pricing() {
             </div>
           ))}
         </section>
+
+        {PORTAL_URL && (
+          <p className="no-print" style={{ textAlign: 'center', marginTop: 26 }}>
+            Already a member?{' '}
+            <a href={PORTAL_URL} style={{ color: BRICK, fontWeight: 800 }}>Manage or cancel your subscription</a>
+            {' '}— self-serve, no phone call needed.
+          </p>
+        )}
 
         <OwnerKeySection />
         <AiAnswerSection />
